@@ -2,6 +2,14 @@
 
 *****************
 
+## Release ONDEWO VTSI Go Client 9.7.0
+
+### Improvements
+
+* Tracking API Version [9.7.0](https://github.com/ondewo/ondewo-vtsi-api/releases/tag/9.7.0) ( [Documentation](https://ondewo.github.io/ondewo-vtsi-api/) )
+
+*****************
+
 ## Release ONDEWO VTSI Go Client 9.6.0
 
 ### New Features

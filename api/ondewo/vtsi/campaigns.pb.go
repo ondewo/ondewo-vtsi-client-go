@@ -576,6 +576,67 @@ func (StreamEndReason) EnumDescriptor() ([]byte, []int) {
 	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{7}
 }
 
+// How the values of one conversation outcome (<code>CampaignOutcomeConfiguration</code>) are summed up over the calls of a campaign. The server stores it and never applies it: a client that calculates the values aggregates them.
+type CampaignOutcomeAggregation int32
+
+const (
+	// Not set. Refused in a stored configuration with <code>INVALID_ARGUMENT</code>.
+	CampaignOutcomeAggregation_CAMPAIGN_OUTCOME_AGGREGATION_UNSPECIFIED CampaignOutcomeAggregation = 0
+	// The mean of the calls&apos; values.
+	CampaignOutcomeAggregation_CAMPAIGN_OUTCOME_AGGREGATION_AVERAGE CampaignOutcomeAggregation = 1
+	// The median of the calls&apos; values.
+	CampaignOutcomeAggregation_CAMPAIGN_OUTCOME_AGGREGATION_MEDIAN CampaignOutcomeAggregation = 2
+	// The sum of the calls&apos; values; for a 0/1 outcome, the number of calls that reached it.
+	CampaignOutcomeAggregation_CAMPAIGN_OUTCOME_AGGREGATION_SUM CampaignOutcomeAggregation = 3
+	// The number of calls with a value: a number other than 0, or a non-empty text (an LLM analysis).
+	CampaignOutcomeAggregation_CAMPAIGN_OUTCOME_AGGREGATION_COUNT CampaignOutcomeAggregation = 4
+)
+
+// Enum value maps for CampaignOutcomeAggregation.
+var (
+	CampaignOutcomeAggregation_name = map[int32]string{
+		0: "CAMPAIGN_OUTCOME_AGGREGATION_UNSPECIFIED",
+		1: "CAMPAIGN_OUTCOME_AGGREGATION_AVERAGE",
+		2: "CAMPAIGN_OUTCOME_AGGREGATION_MEDIAN",
+		3: "CAMPAIGN_OUTCOME_AGGREGATION_SUM",
+		4: "CAMPAIGN_OUTCOME_AGGREGATION_COUNT",
+	}
+	CampaignOutcomeAggregation_value = map[string]int32{
+		"CAMPAIGN_OUTCOME_AGGREGATION_UNSPECIFIED": 0,
+		"CAMPAIGN_OUTCOME_AGGREGATION_AVERAGE":     1,
+		"CAMPAIGN_OUTCOME_AGGREGATION_MEDIAN":      2,
+		"CAMPAIGN_OUTCOME_AGGREGATION_SUM":         3,
+		"CAMPAIGN_OUTCOME_AGGREGATION_COUNT":       4,
+	}
+)
+
+func (x CampaignOutcomeAggregation) Enum() *CampaignOutcomeAggregation {
+	p := new(CampaignOutcomeAggregation)
+	*p = x
+	return p
+}
+
+func (x CampaignOutcomeAggregation) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (CampaignOutcomeAggregation) Descriptor() protoreflect.EnumDescriptor {
+	return file_ondewo_vtsi_campaigns_proto_enumTypes[8].Descriptor()
+}
+
+func (CampaignOutcomeAggregation) Type() protoreflect.EnumType {
+	return &file_ondewo_vtsi_campaigns_proto_enumTypes[8]
+}
+
+func (x CampaignOutcomeAggregation) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use CampaignOutcomeAggregation.Descriptor instead.
+func (CampaignOutcomeAggregation) EnumDescriptor() ([]byte, []int) {
+	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{8}
+}
+
 // A campaign: a set of outbound calls started with a limit on how many run at the same time.
 //
 // Besides when and how often calls are placed (<code>max_parallel_calls</code>, <code>max_attempts</code>, <code>retry_delay</code>, <code>calling_window</code>), a campaign can carry call defaults (<code>campaign_common_services_config</code>, <code>campaign_sip_caller_config</code>) that decide how each of its calls behaves: which agent answers, which voice, whether the callee may interrupt the bot, and so on. Every call takes them unless it sets its own value.
@@ -815,8 +876,22 @@ type Campaign struct {
 	// <code>VTSI_EVENT_CAMPAIGN_CALLING_WINDOW_OPENED</code> / <code>..._CLOSED</code> report the edges of a
 	// running campaign. Returned like <code>calling_window</code>.
 	OutsideCallingWindow bool `protobuf:"varint,23,opt,name=outside_calling_window,json=outsideCallingWindow,proto3" json:"outside_calling_window,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// Optional. The conversation outcomes a client calculates for every call of the campaign, e.g. whether the
+	// callee was interested, see
+	// <a href="index.html#ondewo.vtsi.CampaignOutcomeConfiguration">CampaignOutcomeConfiguration</a>. The server
+	// stores and returns the list and never evaluates it: no outcome changes how a call is placed. Empty (the
+	// default) means none. At most 50 outcomes, each <code>display_name</code> unique in the campaign; an invalid
+	// list is rejected with <code>INVALID_ARGUMENT</code> naming the problem, e.g.
+	// <code>outcome_configurations[2].display_name</code>. Settable on <code>CreateCampaign</code>,
+	// <code>CampaignAssignment.new_campaign</code> and copied by <code>CloneCampaign</code>; updatable with the
+	// <code>update_mask</code> path <code>outcome_configurations</code>, which replaces the whole list (an empty
+	// list removes every outcome); a path below it is rejected. Returned by every RPC that returns a
+	// <code>Campaign</code>, except: <code>ListCampaigns</code> returns it ONLY when its <code>field_mask</code>
+	// names it, and it is left empty in <code>StreamCampaignStatusResponse.campaigns</code> and in the
+	// <code>campaign</code> of the <code>Add*ToCampaign</code> responses (read it with <code>GetCampaign</code>).
+	OutcomeConfigurations []*CampaignOutcomeConfiguration `protobuf:"bytes,24,rep,name=outcome_configurations,json=outcomeConfigurations,proto3" json:"outcome_configurations,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
 }
 
 func (x *Campaign) Reset() {
@@ -1010,6 +1085,13 @@ func (x *Campaign) GetOutsideCallingWindow() bool {
 	return false
 }
 
+func (x *Campaign) GetOutcomeConfigurations() []*CampaignOutcomeConfiguration {
+	if x != nil {
+		return x.OutcomeConfigurations
+	}
+	return nil
+}
+
 // When the calls of a campaign may be started: a set of weekly slots, each a day of the week and a range of minutes of that day, in one time zone.
 //
 // Effect: the campaign engine starts an attempt (a first attempt, a retry, or a due scheduled call) only while the current time, converted to <code>time_zone</code>, lies inside a slot. Outside every slot a <code>RUNNING</code> campaign stays <code>RUNNING</code>, reports <code>Campaign.outside_calling_window = true</code> and starts nothing; calls keep their state (<code>NOT_STARTED</code> / <code>RETRY_PENDING</code>) and are started from the next slot on, under <code>max_parallel_calls</code>, in their usual order. A call already started when a slot ends is NEVER ended by it and may run past the slot; its retry, if any, waits for the next slot. Statistics and the campaign&apos;s state machine are otherwise unaffected; stop, hard stop and resume work as without a window.
@@ -1149,6 +1231,435 @@ func (x *CallingWindowSlot) GetEndMinute() int32 {
 	return 0
 }
 
+// One conversation outcome of a campaign (<code>Campaign.outcome_configurations</code>): a named value a client calculates for each call from the call&apos;s NLU conversation, and how the values of the calls are summed up. The rule is the member set in <code>rule</code>; exactly one must be set.
+//
+// Example: an outcome "Interested", counted over the calls, that is 1 for a call whose conversation matched the intent <code>projects/&lt;agent_uuid&gt;/agent/intents/&lt;intent_uuid&gt;</code> and 0 otherwise: <code>{display_name: "Interested", aggregation: CAMPAIGN_OUTCOME_AGGREGATION_SUM, specific_intents: {intents: [{name: "projects/.../intents/...", display_name: "i_interested_yes"}]}}</code>.
+//
+// Validation (<code>INVALID_ARGUMENT</code> naming the field, on <code>CreateCampaign</code>, <code>UpdateCampaign</code> and <code>CampaignAssignment.new_campaign</code>): <code>display_name</code> 1 to 128 characters after trimming, unique in the campaign; <code>aggregation</code> set; exactly one <code>rule</code>; 1 to 50 intents, each with <code>name</code> and <code>display_name</code>; a non-empty regex <code>pattern</code> of at most 2000 characters (ECMAScript syntax, a <code>/pattern/flags</code> literal included; the server does not compile it); <code>context_name</code>, <code>parameter_name</code> and <code>parameter_value</code> non-empty, at most 256 characters each; <code>ccai_service_name</code> non-empty and <code>llm_prompt</code> 1 to 16000 characters. The whole list is at most 256 KiB.
+type CampaignOutcomeConfiguration struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The name the outcome is shown under, 1 to 128 characters, unique in the campaign.
+	DisplayName string `protobuf:"bytes,1,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	// Required. How the values of the calls are summed up.
+	Aggregation CampaignOutcomeAggregation `protobuf:"varint,2,opt,name=aggregation,proto3,enum=ondewo.vtsi.CampaignOutcomeAggregation" json:"aggregation,omitempty"`
+	// Required. How the value of one call is calculated.
+	//
+	// Types that are valid to be assigned to Rule:
+	//
+	//	*CampaignOutcomeConfiguration_SpecificIntents
+	//	*CampaignOutcomeConfiguration_RegexUserInput
+	//	*CampaignOutcomeConfiguration_RegexBotAnswer
+	//	*CampaignOutcomeConfiguration_MatchedParameterValue
+	//	*CampaignOutcomeConfiguration_LlmAnalysis
+	Rule          isCampaignOutcomeConfiguration_Rule `protobuf_oneof:"rule"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CampaignOutcomeConfiguration) Reset() {
+	*x = CampaignOutcomeConfiguration{}
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CampaignOutcomeConfiguration) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CampaignOutcomeConfiguration) ProtoMessage() {}
+
+func (x *CampaignOutcomeConfiguration) ProtoReflect() protoreflect.Message {
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CampaignOutcomeConfiguration.ProtoReflect.Descriptor instead.
+func (*CampaignOutcomeConfiguration) Descriptor() ([]byte, []int) {
+	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *CampaignOutcomeConfiguration) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
+}
+
+func (x *CampaignOutcomeConfiguration) GetAggregation() CampaignOutcomeAggregation {
+	if x != nil {
+		return x.Aggregation
+	}
+	return CampaignOutcomeAggregation_CAMPAIGN_OUTCOME_AGGREGATION_UNSPECIFIED
+}
+
+func (x *CampaignOutcomeConfiguration) GetRule() isCampaignOutcomeConfiguration_Rule {
+	if x != nil {
+		return x.Rule
+	}
+	return nil
+}
+
+func (x *CampaignOutcomeConfiguration) GetSpecificIntents() *CampaignOutcomeIntents {
+	if x != nil {
+		if x, ok := x.Rule.(*CampaignOutcomeConfiguration_SpecificIntents); ok {
+			return x.SpecificIntents
+		}
+	}
+	return nil
+}
+
+func (x *CampaignOutcomeConfiguration) GetRegexUserInput() *CampaignOutcomeRegex {
+	if x != nil {
+		if x, ok := x.Rule.(*CampaignOutcomeConfiguration_RegexUserInput); ok {
+			return x.RegexUserInput
+		}
+	}
+	return nil
+}
+
+func (x *CampaignOutcomeConfiguration) GetRegexBotAnswer() *CampaignOutcomeRegex {
+	if x != nil {
+		if x, ok := x.Rule.(*CampaignOutcomeConfiguration_RegexBotAnswer); ok {
+			return x.RegexBotAnswer
+		}
+	}
+	return nil
+}
+
+func (x *CampaignOutcomeConfiguration) GetMatchedParameterValue() *CampaignOutcomeParameterValue {
+	if x != nil {
+		if x, ok := x.Rule.(*CampaignOutcomeConfiguration_MatchedParameterValue); ok {
+			return x.MatchedParameterValue
+		}
+	}
+	return nil
+}
+
+func (x *CampaignOutcomeConfiguration) GetLlmAnalysis() *CampaignOutcomeLlmAnalysis {
+	if x != nil {
+		if x, ok := x.Rule.(*CampaignOutcomeConfiguration_LlmAnalysis); ok {
+			return x.LlmAnalysis
+		}
+	}
+	return nil
+}
+
+type isCampaignOutcomeConfiguration_Rule interface {
+	isCampaignOutcomeConfiguration_Rule()
+}
+
+type CampaignOutcomeConfiguration_SpecificIntents struct {
+	// 1 when the conversation matched every one of these intents, 0 otherwise.
+	SpecificIntents *CampaignOutcomeIntents `protobuf:"bytes,3,opt,name=specific_intents,json=specificIntents,proto3,oneof"`
+}
+
+type CampaignOutcomeConfiguration_RegexUserInput struct {
+	// 1 when the pattern matches what the callee said in any turn, 0 otherwise.
+	RegexUserInput *CampaignOutcomeRegex `protobuf:"bytes,4,opt,name=regex_user_input,json=regexUserInput,proto3,oneof"`
+}
+
+type CampaignOutcomeConfiguration_RegexBotAnswer struct {
+	// 1 when the pattern matches what the bot answered in any turn, 0 otherwise.
+	RegexBotAnswer *CampaignOutcomeRegex `protobuf:"bytes,5,opt,name=regex_bot_answer,json=regexBotAnswer,proto3,oneof"`
+}
+
+type CampaignOutcomeConfiguration_MatchedParameterValue struct {
+	// 1 when the context parameter held the value in any turn, 0 otherwise.
+	MatchedParameterValue *CampaignOutcomeParameterValue `protobuf:"bytes,6,opt,name=matched_parameter_value,json=matchedParameterValue,proto3,oneof"`
+}
+
+type CampaignOutcomeConfiguration_LlmAnalysis struct {
+	// A text: the answer of an LLM to the prompt about the conversation, for a finished call.
+	LlmAnalysis *CampaignOutcomeLlmAnalysis `protobuf:"bytes,7,opt,name=llm_analysis,json=llmAnalysis,proto3,oneof"`
+}
+
+func (*CampaignOutcomeConfiguration_SpecificIntents) isCampaignOutcomeConfiguration_Rule() {}
+
+func (*CampaignOutcomeConfiguration_RegexUserInput) isCampaignOutcomeConfiguration_Rule() {}
+
+func (*CampaignOutcomeConfiguration_RegexBotAnswer) isCampaignOutcomeConfiguration_Rule() {}
+
+func (*CampaignOutcomeConfiguration_MatchedParameterValue) isCampaignOutcomeConfiguration_Rule() {}
+
+func (*CampaignOutcomeConfiguration_LlmAnalysis) isCampaignOutcomeConfiguration_Rule() {}
+
+// The intents of a <code>CampaignOutcomeConfiguration.specific_intents</code> rule.
+type CampaignOutcomeIntents struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. 1 to 50 intents; the outcome is 1 only when the conversation matched all of them.
+	Intents       []*CampaignOutcomeIntent `protobuf:"bytes,1,rep,name=intents,proto3" json:"intents,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CampaignOutcomeIntents) Reset() {
+	*x = CampaignOutcomeIntents{}
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CampaignOutcomeIntents) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CampaignOutcomeIntents) ProtoMessage() {}
+
+func (x *CampaignOutcomeIntents) ProtoReflect() protoreflect.Message {
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CampaignOutcomeIntents.ProtoReflect.Descriptor instead.
+func (*CampaignOutcomeIntents) Descriptor() ([]byte, []int) {
+	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *CampaignOutcomeIntents) GetIntents() []*CampaignOutcomeIntent {
+	if x != nil {
+		return x.Intents
+	}
+	return nil
+}
+
+// One intent of a <code>CampaignOutcomeIntents</code> rule.
+type CampaignOutcomeIntent struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Resource name of the intent; the conversation is compared by it.
+	// The format is: <pre><code>projects/&lt;project_uuid&gt;/agent/intents/&lt;intent_uuid&gt;</code></pre>
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Required. Display name of the intent, shown to the operator.
+	DisplayName   string `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CampaignOutcomeIntent) Reset() {
+	*x = CampaignOutcomeIntent{}
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CampaignOutcomeIntent) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CampaignOutcomeIntent) ProtoMessage() {}
+
+func (x *CampaignOutcomeIntent) ProtoReflect() protoreflect.Message {
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CampaignOutcomeIntent.ProtoReflect.Descriptor instead.
+func (*CampaignOutcomeIntent) Descriptor() ([]byte, []int) {
+	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *CampaignOutcomeIntent) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *CampaignOutcomeIntent) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
+}
+
+// The pattern of a <code>CampaignOutcomeConfiguration.regex_user_input</code> or <code>regex_bot_answer</code> rule.
+type CampaignOutcomeRegex struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. ECMAScript regular expression, at most 2000 characters, either plain (<code>yes|ja</code>) or
+	// as a <code>/pattern/flags</code> literal (<code>/yes|ja/i</code>). Not compiled by the server.
+	Pattern       string `protobuf:"bytes,1,opt,name=pattern,proto3" json:"pattern,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CampaignOutcomeRegex) Reset() {
+	*x = CampaignOutcomeRegex{}
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CampaignOutcomeRegex) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CampaignOutcomeRegex) ProtoMessage() {}
+
+func (x *CampaignOutcomeRegex) ProtoReflect() protoreflect.Message {
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CampaignOutcomeRegex.ProtoReflect.Descriptor instead.
+func (*CampaignOutcomeRegex) Descriptor() ([]byte, []int) {
+	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *CampaignOutcomeRegex) GetPattern() string {
+	if x != nil {
+		return x.Pattern
+	}
+	return ""
+}
+
+// The parameter of a <code>CampaignOutcomeConfiguration.matched_parameter_value</code> rule.
+type CampaignOutcomeParameterValue struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Name of the context, as its last segment (<code>c-input</code>) or as the full context resource
+	// name; compared by its last segment. At most 256 characters.
+	ContextName string `protobuf:"bytes,1,opt,name=context_name,json=contextName,proto3" json:"context_name,omitempty"`
+	// Required. Name or display name of the parameter. At most 256 characters.
+	ParameterName string `protobuf:"bytes,2,opt,name=parameter_name,json=parameterName,proto3" json:"parameter_name,omitempty"`
+	// Required. The value the parameter must hold (its value or its original value). At most 256 characters.
+	ParameterValue string `protobuf:"bytes,3,opt,name=parameter_value,json=parameterValue,proto3" json:"parameter_value,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *CampaignOutcomeParameterValue) Reset() {
+	*x = CampaignOutcomeParameterValue{}
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CampaignOutcomeParameterValue) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CampaignOutcomeParameterValue) ProtoMessage() {}
+
+func (x *CampaignOutcomeParameterValue) ProtoReflect() protoreflect.Message {
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CampaignOutcomeParameterValue.ProtoReflect.Descriptor instead.
+func (*CampaignOutcomeParameterValue) Descriptor() ([]byte, []int) {
+	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *CampaignOutcomeParameterValue) GetContextName() string {
+	if x != nil {
+		return x.ContextName
+	}
+	return ""
+}
+
+func (x *CampaignOutcomeParameterValue) GetParameterName() string {
+	if x != nil {
+		return x.ParameterName
+	}
+	return ""
+}
+
+func (x *CampaignOutcomeParameterValue) GetParameterValue() string {
+	if x != nil {
+		return x.ParameterValue
+	}
+	return ""
+}
+
+// The prompt of a <code>CampaignOutcomeConfiguration.llm_analysis</code> rule.
+type CampaignOutcomeLlmAnalysis struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Resource name of the CCAI service whose LLM answers the prompt. A name, never a credential.
+	CcaiServiceName string `protobuf:"bytes,1,opt,name=ccai_service_name,json=ccaiServiceName,proto3" json:"ccai_service_name,omitempty"`
+	// Required. The question asked about the conversation, 1 to 16000 characters.
+	LlmPrompt     string `protobuf:"bytes,2,opt,name=llm_prompt,json=llmPrompt,proto3" json:"llm_prompt,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CampaignOutcomeLlmAnalysis) Reset() {
+	*x = CampaignOutcomeLlmAnalysis{}
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CampaignOutcomeLlmAnalysis) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CampaignOutcomeLlmAnalysis) ProtoMessage() {}
+
+func (x *CampaignOutcomeLlmAnalysis) ProtoReflect() protoreflect.Message {
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CampaignOutcomeLlmAnalysis.ProtoReflect.Descriptor instead.
+func (*CampaignOutcomeLlmAnalysis) Descriptor() ([]byte, []int) {
+	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *CampaignOutcomeLlmAnalysis) GetCcaiServiceName() string {
+	if x != nil {
+		return x.CcaiServiceName
+	}
+	return ""
+}
+
+func (x *CampaignOutcomeLlmAnalysis) GetLlmPrompt() string {
+	if x != nil {
+		return x.LlmPrompt
+	}
+	return ""
+}
+
 // Progress of a campaign. Every call of the campaign is counted in exactly one of <code>not_started</code>, <code>in_progress</code>, <code>retry_pending</code>, <code>completed</code>, <code>failed</code> and <code>cancelled</code>; their sum is <code>total</code>.
 //
 // Read as the four buckets "completed / failed / in progress / not started" (e.g. 100 calls: 20 completed, 30 failed, 10 in progress, 40 not started):
@@ -1197,7 +1708,7 @@ type CampaignStatistics struct {
 
 func (x *CampaignStatistics) Reset() {
 	*x = CampaignStatistics{}
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[3]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1209,7 +1720,7 @@ func (x *CampaignStatistics) String() string {
 func (*CampaignStatistics) ProtoMessage() {}
 
 func (x *CampaignStatistics) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[3]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1222,7 +1733,7 @@ func (x *CampaignStatistics) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CampaignStatistics.ProtoReflect.Descriptor instead.
 func (*CampaignStatistics) Descriptor() ([]byte, []int) {
-	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{3}
+	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *CampaignStatistics) GetCampaignName() string {
@@ -1351,7 +1862,7 @@ type CampaignCallAttempt struct {
 
 func (x *CampaignCallAttempt) Reset() {
 	*x = CampaignCallAttempt{}
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[4]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1363,7 +1874,7 @@ func (x *CampaignCallAttempt) String() string {
 func (*CampaignCallAttempt) ProtoMessage() {}
 
 func (x *CampaignCallAttempt) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[4]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1376,7 +1887,7 @@ func (x *CampaignCallAttempt) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CampaignCallAttempt.ProtoReflect.Descriptor instead.
 func (*CampaignCallAttempt) Descriptor() ([]byte, []int) {
-	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{4}
+	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *CampaignCallAttempt) GetAttemptNumber() int32 {
@@ -1503,7 +2014,7 @@ type CampaignCall struct {
 
 func (x *CampaignCall) Reset() {
 	*x = CampaignCall{}
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[5]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1515,7 +2026,7 @@ func (x *CampaignCall) String() string {
 func (*CampaignCall) ProtoMessage() {}
 
 func (x *CampaignCall) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[5]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1528,7 +2039,7 @@ func (x *CampaignCall) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CampaignCall.ProtoReflect.Descriptor instead.
 func (*CampaignCall) Descriptor() ([]byte, []int) {
-	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{5}
+	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *CampaignCall) GetName() string {
@@ -1715,7 +2226,7 @@ type CampaignAssignment struct {
 
 func (x *CampaignAssignment) Reset() {
 	*x = CampaignAssignment{}
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[6]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1727,7 +2238,7 @@ func (x *CampaignAssignment) String() string {
 func (*CampaignAssignment) ProtoMessage() {}
 
 func (x *CampaignAssignment) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[6]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1740,7 +2251,7 @@ func (x *CampaignAssignment) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CampaignAssignment.ProtoReflect.Descriptor instead.
 func (*CampaignAssignment) Descriptor() ([]byte, []int) {
-	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{6}
+	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *CampaignAssignment) GetCampaignSelector() isCampaignAssignment_CampaignSelector {
@@ -1798,7 +2309,8 @@ type CampaignAssignment_NewCampaign struct {
 	// Create a new campaign with these settings, in the enclosing request&apos;s project, and add the
 	// calls to it. Only <code>display_name</code>, <code>max_parallel_calls</code>,
 	// <code>max_attempts</code>, <code>retry_delay</code>, <code>campaign_common_services_config</code>,
-	// <code>campaign_sip_caller_config</code> and <code>calling_window</code> are read; output-only fields
+	// <code>campaign_sip_caller_config</code>, <code>calling_window</code> and
+	// <code>outcome_configurations</code> are read; output-only fields
 	// (<code>calling_window.next_window_start</code> included) must be unset. Its call defaults are
 	// checked as on <code>CreateCampaign</code> and then apply to the calls of this request and to every
 	// later call of the campaign exactly as described at
@@ -1868,7 +2380,7 @@ type CreateCampaignRequest struct {
 
 func (x *CreateCampaignRequest) Reset() {
 	*x = CreateCampaignRequest{}
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[7]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1880,7 +2392,7 @@ func (x *CreateCampaignRequest) String() string {
 func (*CreateCampaignRequest) ProtoMessage() {}
 
 func (x *CreateCampaignRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[7]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1893,7 +2405,7 @@ func (x *CreateCampaignRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateCampaignRequest.ProtoReflect.Descriptor instead.
 func (*CreateCampaignRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{7}
+	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *CreateCampaignRequest) GetVtsiProjectName() string {
@@ -1956,7 +2468,7 @@ type GetCampaignRequest struct {
 
 func (x *GetCampaignRequest) Reset() {
 	*x = GetCampaignRequest{}
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[8]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1968,7 +2480,7 @@ func (x *GetCampaignRequest) String() string {
 func (*GetCampaignRequest) ProtoMessage() {}
 
 func (x *GetCampaignRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[8]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1981,7 +2493,7 @@ func (x *GetCampaignRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCampaignRequest.ProtoReflect.Descriptor instead.
 func (*GetCampaignRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{8}
+	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *GetCampaignRequest) GetCampaign() isGetCampaignRequest_Campaign {
@@ -2055,7 +2567,9 @@ type UpdateCampaignRequest struct {
 	// <code>retry_delay</code>, <code>campaign_common_services_config</code> and
 	// <code>campaign_sip_caller_config</code>, the last two also as any nested sub-path (e.g.
 	// <code>campaign_common_services_config.nlu_vtsi_config.agent_name</code>,
-	// <code>campaign_sip_caller_config.sip_headers</code>). An empty mask, or an unknown, output-only
+	// <code>campaign_sip_caller_config.sip_headers</code>), <code>calling_window</code> (see
+	// <code>Campaign.calling_window</code>) and <code>outcome_configurations</code>, which replaces the whole
+	// list (a path below it is rejected). An empty mask, or an unknown, output-only
 	// or immutable path (a nested path is checked against the message type it names), is rejected
 	// with <code>INVALID_ARGUMENT</code> naming the path. A path in the mask with an unset value
 	// writes the create default (<code>display_name</code> empty writes
@@ -2117,7 +2631,7 @@ type UpdateCampaignRequest struct {
 
 func (x *UpdateCampaignRequest) Reset() {
 	*x = UpdateCampaignRequest{}
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[9]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2129,7 +2643,7 @@ func (x *UpdateCampaignRequest) String() string {
 func (*UpdateCampaignRequest) ProtoMessage() {}
 
 func (x *UpdateCampaignRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[9]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2142,7 +2656,7 @@ func (x *UpdateCampaignRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateCampaignRequest.ProtoReflect.Descriptor instead.
 func (*UpdateCampaignRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{9}
+	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *UpdateCampaignRequest) GetCampaign() *Campaign {
@@ -2202,7 +2716,7 @@ type DeleteCampaignRequest struct {
 
 func (x *DeleteCampaignRequest) Reset() {
 	*x = DeleteCampaignRequest{}
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[10]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2214,7 +2728,7 @@ func (x *DeleteCampaignRequest) String() string {
 func (*DeleteCampaignRequest) ProtoMessage() {}
 
 func (x *DeleteCampaignRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[10]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2227,7 +2741,7 @@ func (x *DeleteCampaignRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteCampaignRequest.ProtoReflect.Descriptor instead.
 func (*DeleteCampaignRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{10}
+	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *DeleteCampaignRequest) GetCampaign() isDeleteCampaignRequest_Campaign {
@@ -2312,7 +2826,7 @@ type DeleteCampaignResponse struct {
 
 func (x *DeleteCampaignResponse) Reset() {
 	*x = DeleteCampaignResponse{}
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[11]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2324,7 +2838,7 @@ func (x *DeleteCampaignResponse) String() string {
 func (*DeleteCampaignResponse) ProtoMessage() {}
 
 func (x *DeleteCampaignResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[11]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2337,7 +2851,7 @@ func (x *DeleteCampaignResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteCampaignResponse.ProtoReflect.Descriptor instead.
 func (*DeleteCampaignResponse) Descriptor() ([]byte, []int) {
-	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{11}
+	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *DeleteCampaignResponse) GetName() string {
@@ -2391,7 +2905,7 @@ type CampaignFilter struct {
 
 func (x *CampaignFilter) Reset() {
 	*x = CampaignFilter{}
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[12]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2403,7 +2917,7 @@ func (x *CampaignFilter) String() string {
 func (*CampaignFilter) ProtoMessage() {}
 
 func (x *CampaignFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[12]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2416,7 +2930,7 @@ func (x *CampaignFilter) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CampaignFilter.ProtoReflect.Descriptor instead.
 func (*CampaignFilter) Descriptor() ([]byte, []int) {
-	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{12}
+	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *CampaignFilter) GetStates() []CampaignState {
@@ -2488,9 +3002,10 @@ type ListCampaignsRequest struct {
 	// relative to the <code>Campaign</code> message (no <code>campaigns.</code> prefix), as in
 	// <a href="index.html#ondewo.vtsi.GetCampaignRequest">GetCampaignRequest.field_mask</a>.
 	// <code>name</code> is always populated. Unset or empty returns every field EXCEPT
-	// <code>campaign_callers</code> and <code>campaign_callers_truncated</code>, which are populated only when
-	// the mask names them explicitly (a page of full caller lists could exceed gRPC&apos;s default 4 MiB message
-	// limit). When the mask names either of them, the page holds at most 20 campaigns: a larger
+	// <code>campaign_callers</code>, <code>campaign_callers_truncated</code> and
+	// <code>outcome_configurations</code>, which are populated only when the mask names them explicitly (a page
+	// of full caller lists or outcome lists could exceed gRPC&apos;s default 4 MiB message limit). When the mask
+	// names either of the caller fields, the page holds at most 20 campaigns: a larger
 	// <code>page_size</code> is clamped to 20 (not rejected). For the complete, paginated callers of one
 	// campaign use <code>Calls.ListCallers</code> with the campaign selector. An unknown path is rejected with
 	// <code>INVALID_ARGUMENT</code> naming it. Not part of the paging contract: a <code>page_token</code> stays
@@ -2507,7 +3022,7 @@ type ListCampaignsRequest struct {
 
 func (x *ListCampaignsRequest) Reset() {
 	*x = ListCampaignsRequest{}
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[13]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2519,7 +3034,7 @@ func (x *ListCampaignsRequest) String() string {
 func (*ListCampaignsRequest) ProtoMessage() {}
 
 func (x *ListCampaignsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[13]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2532,7 +3047,7 @@ func (x *ListCampaignsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCampaignsRequest.ProtoReflect.Descriptor instead.
 func (*ListCampaignsRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{13}
+	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *ListCampaignsRequest) GetVtsiProjectName() string {
@@ -2590,7 +3105,7 @@ type ListCampaignsResponse struct {
 
 func (x *ListCampaignsResponse) Reset() {
 	*x = ListCampaignsResponse{}
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[14]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2602,7 +3117,7 @@ func (x *ListCampaignsResponse) String() string {
 func (*ListCampaignsResponse) ProtoMessage() {}
 
 func (x *ListCampaignsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[14]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2615,7 +3130,7 @@ func (x *ListCampaignsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCampaignsResponse.ProtoReflect.Descriptor instead.
 func (*ListCampaignsResponse) Descriptor() ([]byte, []int) {
-	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{14}
+	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *ListCampaignsResponse) GetCampaigns() []*Campaign {
@@ -2655,7 +3170,7 @@ type GetCampaignStatisticsRequest struct {
 
 func (x *GetCampaignStatisticsRequest) Reset() {
 	*x = GetCampaignStatisticsRequest{}
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[15]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2667,7 +3182,7 @@ func (x *GetCampaignStatisticsRequest) String() string {
 func (*GetCampaignStatisticsRequest) ProtoMessage() {}
 
 func (x *GetCampaignStatisticsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[15]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2680,7 +3195,7 @@ func (x *GetCampaignStatisticsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCampaignStatisticsRequest.ProtoReflect.Descriptor instead.
 func (*GetCampaignStatisticsRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{15}
+	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *GetCampaignStatisticsRequest) GetCampaign() isGetCampaignStatisticsRequest_Campaign {
@@ -2808,7 +3323,7 @@ type ListCampaignCallsRequest struct {
 
 func (x *ListCampaignCallsRequest) Reset() {
 	*x = ListCampaignCallsRequest{}
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[16]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2820,7 +3335,7 @@ func (x *ListCampaignCallsRequest) String() string {
 func (*ListCampaignCallsRequest) ProtoMessage() {}
 
 func (x *ListCampaignCallsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[16]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2833,7 +3348,7 @@ func (x *ListCampaignCallsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCampaignCallsRequest.ProtoReflect.Descriptor instead.
 func (*ListCampaignCallsRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{16}
+	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *ListCampaignCallsRequest) GetCampaign() isListCampaignCallsRequest_Campaign {
@@ -2993,7 +3508,7 @@ type ListCampaignCallsResponse struct {
 
 func (x *ListCampaignCallsResponse) Reset() {
 	*x = ListCampaignCallsResponse{}
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[17]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3005,7 +3520,7 @@ func (x *ListCampaignCallsResponse) String() string {
 func (*ListCampaignCallsResponse) ProtoMessage() {}
 
 func (x *ListCampaignCallsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[17]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3018,7 +3533,7 @@ func (x *ListCampaignCallsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCampaignCallsResponse.ProtoReflect.Descriptor instead.
 func (*ListCampaignCallsResponse) Descriptor() ([]byte, []int) {
-	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{17}
+	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *ListCampaignCallsResponse) GetCampaignCalls() []*CampaignCall {
@@ -3065,7 +3580,7 @@ type StartCampaignRequest struct {
 
 func (x *StartCampaignRequest) Reset() {
 	*x = StartCampaignRequest{}
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[18]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3077,7 +3592,7 @@ func (x *StartCampaignRequest) String() string {
 func (*StartCampaignRequest) ProtoMessage() {}
 
 func (x *StartCampaignRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[18]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3090,7 +3605,7 @@ func (x *StartCampaignRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartCampaignRequest.ProtoReflect.Descriptor instead.
 func (*StartCampaignRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{18}
+	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *StartCampaignRequest) GetCampaign() isStartCampaignRequest_Campaign {
@@ -3183,7 +3698,7 @@ type StopCampaignRequest struct {
 
 func (x *StopCampaignRequest) Reset() {
 	*x = StopCampaignRequest{}
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[19]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3195,7 +3710,7 @@ func (x *StopCampaignRequest) String() string {
 func (*StopCampaignRequest) ProtoMessage() {}
 
 func (x *StopCampaignRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[19]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3208,7 +3723,7 @@ func (x *StopCampaignRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StopCampaignRequest.ProtoReflect.Descriptor instead.
 func (*StopCampaignRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{19}
+	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *StopCampaignRequest) GetCampaign() isStopCampaignRequest_Campaign {
@@ -3301,7 +3816,7 @@ type HardStopCampaignRequest struct {
 
 func (x *HardStopCampaignRequest) Reset() {
 	*x = HardStopCampaignRequest{}
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[20]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3313,7 +3828,7 @@ func (x *HardStopCampaignRequest) String() string {
 func (*HardStopCampaignRequest) ProtoMessage() {}
 
 func (x *HardStopCampaignRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[20]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3326,7 +3841,7 @@ func (x *HardStopCampaignRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HardStopCampaignRequest.ProtoReflect.Descriptor instead.
 func (*HardStopCampaignRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{20}
+	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *HardStopCampaignRequest) GetCampaign() isHardStopCampaignRequest_Campaign {
@@ -3419,7 +3934,7 @@ type ResumeCampaignRequest struct {
 
 func (x *ResumeCampaignRequest) Reset() {
 	*x = ResumeCampaignRequest{}
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[21]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3431,7 +3946,7 @@ func (x *ResumeCampaignRequest) String() string {
 func (*ResumeCampaignRequest) ProtoMessage() {}
 
 func (x *ResumeCampaignRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[21]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3444,7 +3959,7 @@ func (x *ResumeCampaignRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResumeCampaignRequest.ProtoReflect.Descriptor instead.
 func (*ResumeCampaignRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{21}
+	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *ResumeCampaignRequest) GetCampaign() isResumeCampaignRequest_Campaign {
@@ -3539,7 +4054,7 @@ type StreamCampaignStatusRequest struct {
 
 func (x *StreamCampaignStatusRequest) Reset() {
 	*x = StreamCampaignStatusRequest{}
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[22]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3551,7 +4066,7 @@ func (x *StreamCampaignStatusRequest) String() string {
 func (*StreamCampaignStatusRequest) ProtoMessage() {}
 
 func (x *StreamCampaignStatusRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[22]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3564,7 +4079,7 @@ func (x *StreamCampaignStatusRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StreamCampaignStatusRequest.ProtoReflect.Descriptor instead.
 func (*StreamCampaignStatusRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{22}
+	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *StreamCampaignStatusRequest) GetVtsiProjectName() string {
@@ -3607,7 +4122,8 @@ type StreamCampaignStatusResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Campaigns that changed (every matching campaign in the snapshot), with their statistics. The call
 	// defaults <code>campaign_common_services_config</code> and <code>campaign_sip_caller_config</code>
-	// are always left unset here; read them with <code>GetCampaign</code>.
+	// and <code>outcome_configurations</code> are always left unset here; read them with
+	// <code>GetCampaign</code>.
 	Campaigns []*Campaign `protobuf:"bytes,1,rep,name=campaigns,proto3" json:"campaigns,omitempty"`
 	// Campaign calls that changed, when <code>include_calls</code> is set.
 	CampaignCalls []*CampaignCall `protobuf:"bytes,2,rep,name=campaign_calls,json=campaignCalls,proto3" json:"campaign_calls,omitempty"`
@@ -3629,7 +4145,7 @@ type StreamCampaignStatusResponse struct {
 
 func (x *StreamCampaignStatusResponse) Reset() {
 	*x = StreamCampaignStatusResponse{}
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[23]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3641,7 +4157,7 @@ func (x *StreamCampaignStatusResponse) String() string {
 func (*StreamCampaignStatusResponse) ProtoMessage() {}
 
 func (x *StreamCampaignStatusResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[23]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3654,7 +4170,7 @@ func (x *StreamCampaignStatusResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StreamCampaignStatusResponse.ProtoReflect.Descriptor instead.
 func (*StreamCampaignStatusResponse) Descriptor() ([]byte, []int) {
-	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{23}
+	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *StreamCampaignStatusResponse) GetCampaigns() []*Campaign {
@@ -3723,7 +4239,7 @@ type GetCampaignCallRequest struct {
 
 func (x *GetCampaignCallRequest) Reset() {
 	*x = GetCampaignCallRequest{}
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[24]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3735,7 +4251,7 @@ func (x *GetCampaignCallRequest) String() string {
 func (*GetCampaignCallRequest) ProtoMessage() {}
 
 func (x *GetCampaignCallRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[24]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3748,7 +4264,7 @@ func (x *GetCampaignCallRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCampaignCallRequest.ProtoReflect.Descriptor instead.
 func (*GetCampaignCallRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{24}
+	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *GetCampaignCallRequest) GetName() string {
@@ -3793,7 +4309,7 @@ type CampaignCallRefusal struct {
 
 func (x *CampaignCallRefusal) Reset() {
 	*x = CampaignCallRefusal{}
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[25]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3805,7 +4321,7 @@ func (x *CampaignCallRefusal) String() string {
 func (*CampaignCallRefusal) ProtoMessage() {}
 
 func (x *CampaignCallRefusal) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[25]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3818,7 +4334,7 @@ func (x *CampaignCallRefusal) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CampaignCallRefusal.ProtoReflect.Descriptor instead.
 func (*CampaignCallRefusal) Descriptor() ([]byte, []int) {
-	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{25}
+	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *CampaignCallRefusal) GetCampaignCallName() string {
@@ -3876,7 +4392,7 @@ type CancelCampaignCallsRequest struct {
 
 func (x *CancelCampaignCallsRequest) Reset() {
 	*x = CancelCampaignCallsRequest{}
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[26]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3888,7 +4404,7 @@ func (x *CancelCampaignCallsRequest) String() string {
 func (*CancelCampaignCallsRequest) ProtoMessage() {}
 
 func (x *CancelCampaignCallsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[26]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3901,7 +4417,7 @@ func (x *CancelCampaignCallsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CancelCampaignCallsRequest.ProtoReflect.Descriptor instead.
 func (*CancelCampaignCallsRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{26}
+	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *CancelCampaignCallsRequest) GetCampaign() isCancelCampaignCallsRequest_Campaign {
@@ -3990,7 +4506,7 @@ type CancelCampaignCallsResponse struct {
 
 func (x *CancelCampaignCallsResponse) Reset() {
 	*x = CancelCampaignCallsResponse{}
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[27]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4002,7 +4518,7 @@ func (x *CancelCampaignCallsResponse) String() string {
 func (*CancelCampaignCallsResponse) ProtoMessage() {}
 
 func (x *CancelCampaignCallsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[27]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4015,7 +4531,7 @@ func (x *CancelCampaignCallsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CancelCampaignCallsResponse.ProtoReflect.Descriptor instead.
 func (*CancelCampaignCallsResponse) Descriptor() ([]byte, []int) {
-	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{27}
+	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *CancelCampaignCallsResponse) GetCampaignName() string {
@@ -4087,7 +4603,7 @@ type RetryCampaignCallsRequest struct {
 
 func (x *RetryCampaignCallsRequest) Reset() {
 	*x = RetryCampaignCallsRequest{}
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[28]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4099,7 +4615,7 @@ func (x *RetryCampaignCallsRequest) String() string {
 func (*RetryCampaignCallsRequest) ProtoMessage() {}
 
 func (x *RetryCampaignCallsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[28]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4112,7 +4628,7 @@ func (x *RetryCampaignCallsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RetryCampaignCallsRequest.ProtoReflect.Descriptor instead.
 func (*RetryCampaignCallsRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{28}
+	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *RetryCampaignCallsRequest) GetCampaign() isRetryCampaignCallsRequest_Campaign {
@@ -4218,7 +4734,7 @@ type RetryCampaignCallsResponse struct {
 
 func (x *RetryCampaignCallsResponse) Reset() {
 	*x = RetryCampaignCallsResponse{}
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[29]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4230,7 +4746,7 @@ func (x *RetryCampaignCallsResponse) String() string {
 func (*RetryCampaignCallsResponse) ProtoMessage() {}
 
 func (x *RetryCampaignCallsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[29]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4243,7 +4759,7 @@ func (x *RetryCampaignCallsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RetryCampaignCallsResponse.ProtoReflect.Descriptor instead.
 func (*RetryCampaignCallsResponse) Descriptor() ([]byte, []int) {
-	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{29}
+	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *RetryCampaignCallsResponse) GetCampaignName() string {
@@ -4325,7 +4841,7 @@ type CloneCampaignRequest struct {
 
 func (x *CloneCampaignRequest) Reset() {
 	*x = CloneCampaignRequest{}
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[30]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4337,7 +4853,7 @@ func (x *CloneCampaignRequest) String() string {
 func (*CloneCampaignRequest) ProtoMessage() {}
 
 func (x *CloneCampaignRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[30]
+	mi := &file_ondewo_vtsi_campaigns_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4350,7 +4866,7 @@ func (x *CloneCampaignRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloneCampaignRequest.ProtoReflect.Descriptor instead.
 func (*CloneCampaignRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{30}
+	return file_ondewo_vtsi_campaigns_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *CloneCampaignRequest) GetSource() isCloneCampaignRequest_Source {
@@ -4444,7 +4960,8 @@ var File_ondewo_vtsi_campaigns_proto protoreflect.FileDescriptor
 
 const file_ondewo_vtsi_campaigns_proto_rawDesc = "" +
 	"\n" +
-	"\x1bondewo/vtsi/campaigns.proto\x12\vondewo.vtsi\x1a\x1egoogle/protobuf/duration.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x14ondewo/sip/sip.proto\x1a\x1eondewo/vtsi/call_configs.proto\"\xcd\t\n" +
+	"\x1bondewo/vtsi/campaigns.proto\x12\vondewo.vtsi\x1a\x1egoogle/protobuf/duration.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x14ondewo/sip/sip.proto\x1a\x1eondewo/vtsi/call_configs.proto\"\xaf\n" +
+	"\n" +
 	"\bCampaign\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1f\n" +
 	"\vcampaign_id\x18\x02 \x01(\tR\n" +
@@ -4479,7 +4996,8 @@ const file_ondewo_vtsi_campaigns_proto_rawDesc = "" +
 	"\x10campaign_callers\x18\x14 \x03(\tR\x0fcampaignCallers\x12<\n" +
 	"\x1acampaign_callers_truncated\x18\x15 \x01(\bR\x18campaignCallersTruncated\x12I\n" +
 	"\x0ecalling_window\x18\x16 \x01(\v2\".ondewo.vtsi.CampaignCallingWindowR\rcallingWindow\x124\n" +
-	"\x16outside_calling_window\x18\x17 \x01(\bR\x14outsideCallingWindow\"\xb2\x01\n" +
+	"\x16outside_calling_window\x18\x17 \x01(\bR\x14outsideCallingWindow\x12`\n" +
+	"\x16outcome_configurations\x18\x18 \x03(\v2).ondewo.vtsi.CampaignOutcomeConfigurationR\x15outcomeConfigurations\"\xb2\x01\n" +
 	"\x15CampaignCallingWindow\x12\x1b\n" +
 	"\ttime_zone\x18\x01 \x01(\tR\btimeZone\x124\n" +
 	"\x05slots\x18\x02 \x03(\v2\x1e.ondewo.vtsi.CallingWindowSlotR\x05slots\x12F\n" +
@@ -4488,7 +5006,31 @@ const file_ondewo_vtsi_campaigns_proto_rawDesc = "" +
 	"\vday_of_week\x18\x01 \x01(\x0e2#.ondewo.vtsi.CallingWindowDayOfWeekR\tdayOfWeek\x12!\n" +
 	"\fstart_minute\x18\x02 \x01(\x05R\vstartMinute\x12\x1d\n" +
 	"\n" +
-	"end_minute\x18\x03 \x01(\x05R\tendMinute\"\xc4\x04\n" +
+	"end_minute\x18\x03 \x01(\x05R\tendMinute\"\xb8\x04\n" +
+	"\x1cCampaignOutcomeConfiguration\x12!\n" +
+	"\fdisplay_name\x18\x01 \x01(\tR\vdisplayName\x12I\n" +
+	"\vaggregation\x18\x02 \x01(\x0e2'.ondewo.vtsi.CampaignOutcomeAggregationR\vaggregation\x12P\n" +
+	"\x10specific_intents\x18\x03 \x01(\v2#.ondewo.vtsi.CampaignOutcomeIntentsH\x00R\x0fspecificIntents\x12M\n" +
+	"\x10regex_user_input\x18\x04 \x01(\v2!.ondewo.vtsi.CampaignOutcomeRegexH\x00R\x0eregexUserInput\x12M\n" +
+	"\x10regex_bot_answer\x18\x05 \x01(\v2!.ondewo.vtsi.CampaignOutcomeRegexH\x00R\x0eregexBotAnswer\x12d\n" +
+	"\x17matched_parameter_value\x18\x06 \x01(\v2*.ondewo.vtsi.CampaignOutcomeParameterValueH\x00R\x15matchedParameterValue\x12L\n" +
+	"\fllm_analysis\x18\a \x01(\v2'.ondewo.vtsi.CampaignOutcomeLlmAnalysisH\x00R\vllmAnalysisB\x06\n" +
+	"\x04rule\"V\n" +
+	"\x16CampaignOutcomeIntents\x12<\n" +
+	"\aintents\x18\x01 \x03(\v2\".ondewo.vtsi.CampaignOutcomeIntentR\aintents\"N\n" +
+	"\x15CampaignOutcomeIntent\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12!\n" +
+	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\"0\n" +
+	"\x14CampaignOutcomeRegex\x12\x18\n" +
+	"\apattern\x18\x01 \x01(\tR\apattern\"\x92\x01\n" +
+	"\x1dCampaignOutcomeParameterValue\x12!\n" +
+	"\fcontext_name\x18\x01 \x01(\tR\vcontextName\x12%\n" +
+	"\x0eparameter_name\x18\x02 \x01(\tR\rparameterName\x12'\n" +
+	"\x0fparameter_value\x18\x03 \x01(\tR\x0eparameterValue\"g\n" +
+	"\x1aCampaignOutcomeLlmAnalysis\x12*\n" +
+	"\x11ccai_service_name\x18\x01 \x01(\tR\x0fccaiServiceName\x12\x1d\n" +
+	"\n" +
+	"llm_prompt\x18\x02 \x01(\tR\tllmPrompt\"\xc4\x04\n" +
 	"\x12CampaignStatistics\x12#\n" +
 	"\rcampaign_name\x18\x01 \x01(\tR\fcampaignName\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x05R\x05total\x12\x1f\n" +
@@ -4793,7 +5335,13 @@ const file_ondewo_vtsi_campaigns_proto_rawDesc = "" +
 	"&STREAM_END_REASON_SUBSCRIPTION_DELETED\x10\x03\x12+\n" +
 	"'STREAM_END_REASON_SUBSCRIPTION_DISABLED\x10\x04\x12%\n" +
 	"!STREAM_END_REASON_PROJECT_DELETED\x10\x05\x12%\n" +
-	"!STREAM_END_REASON_SERVER_SHUTDOWN\x10\x062\xf8\n" +
+	"!STREAM_END_REASON_SERVER_SHUTDOWN\x10\x06*\xeb\x01\n" +
+	"\x1aCampaignOutcomeAggregation\x12,\n" +
+	"(CAMPAIGN_OUTCOME_AGGREGATION_UNSPECIFIED\x10\x00\x12(\n" +
+	"$CAMPAIGN_OUTCOME_AGGREGATION_AVERAGE\x10\x01\x12'\n" +
+	"#CAMPAIGN_OUTCOME_AGGREGATION_MEDIAN\x10\x02\x12$\n" +
+	" CAMPAIGN_OUTCOME_AGGREGATION_SUM\x10\x03\x12&\n" +
+	"\"CAMPAIGN_OUTCOME_AGGREGATION_COUNT\x10\x042\xf8\n" +
 	"\n" +
 	"\tCampaigns\x12K\n" +
 	"\x0eCreateCampaign\x12\".ondewo.vtsi.CreateCampaignRequest\x1a\x15.ondewo.vtsi.Campaign\x12E\n" +
@@ -4825,165 +5373,180 @@ func file_ondewo_vtsi_campaigns_proto_rawDescGZIP() []byte {
 	return file_ondewo_vtsi_campaigns_proto_rawDescData
 }
 
-var file_ondewo_vtsi_campaigns_proto_enumTypes = make([]protoimpl.EnumInfo, 8)
-var file_ondewo_vtsi_campaigns_proto_msgTypes = make([]protoimpl.MessageInfo, 31)
+var file_ondewo_vtsi_campaigns_proto_enumTypes = make([]protoimpl.EnumInfo, 9)
+var file_ondewo_vtsi_campaigns_proto_msgTypes = make([]protoimpl.MessageInfo, 37)
 var file_ondewo_vtsi_campaigns_proto_goTypes = []any{
-	(CampaignState)(0),                   // 0: ondewo.vtsi.CampaignState
-	(CampaignCallState)(0),               // 1: ondewo.vtsi.CampaignCallState
-	(CampaignStartMode)(0),               // 2: ondewo.vtsi.CampaignStartMode
-	(CampaignCallSource)(0),              // 3: ondewo.vtsi.CampaignCallSource
-	(CampaignCallAttemptOutcome)(0),      // 4: ondewo.vtsi.CampaignCallAttemptOutcome
-	(CallingWindowDayOfWeek)(0),          // 5: ondewo.vtsi.CallingWindowDayOfWeek
-	(CampaignOrderBy)(0),                 // 6: ondewo.vtsi.CampaignOrderBy
-	(StreamEndReason)(0),                 // 7: ondewo.vtsi.StreamEndReason
-	(*Campaign)(nil),                     // 8: ondewo.vtsi.Campaign
-	(*CampaignCallingWindow)(nil),        // 9: ondewo.vtsi.CampaignCallingWindow
-	(*CallingWindowSlot)(nil),            // 10: ondewo.vtsi.CallingWindowSlot
-	(*CampaignStatistics)(nil),           // 11: ondewo.vtsi.CampaignStatistics
-	(*CampaignCallAttempt)(nil),          // 12: ondewo.vtsi.CampaignCallAttempt
-	(*CampaignCall)(nil),                 // 13: ondewo.vtsi.CampaignCall
-	(*CampaignAssignment)(nil),           // 14: ondewo.vtsi.CampaignAssignment
-	(*CreateCampaignRequest)(nil),        // 15: ondewo.vtsi.CreateCampaignRequest
-	(*GetCampaignRequest)(nil),           // 16: ondewo.vtsi.GetCampaignRequest
-	(*UpdateCampaignRequest)(nil),        // 17: ondewo.vtsi.UpdateCampaignRequest
-	(*DeleteCampaignRequest)(nil),        // 18: ondewo.vtsi.DeleteCampaignRequest
-	(*DeleteCampaignResponse)(nil),       // 19: ondewo.vtsi.DeleteCampaignResponse
-	(*CampaignFilter)(nil),               // 20: ondewo.vtsi.CampaignFilter
-	(*ListCampaignsRequest)(nil),         // 21: ondewo.vtsi.ListCampaignsRequest
-	(*ListCampaignsResponse)(nil),        // 22: ondewo.vtsi.ListCampaignsResponse
-	(*GetCampaignStatisticsRequest)(nil), // 23: ondewo.vtsi.GetCampaignStatisticsRequest
-	(*ListCampaignCallsRequest)(nil),     // 24: ondewo.vtsi.ListCampaignCallsRequest
-	(*ListCampaignCallsResponse)(nil),    // 25: ondewo.vtsi.ListCampaignCallsResponse
-	(*StartCampaignRequest)(nil),         // 26: ondewo.vtsi.StartCampaignRequest
-	(*StopCampaignRequest)(nil),          // 27: ondewo.vtsi.StopCampaignRequest
-	(*HardStopCampaignRequest)(nil),      // 28: ondewo.vtsi.HardStopCampaignRequest
-	(*ResumeCampaignRequest)(nil),        // 29: ondewo.vtsi.ResumeCampaignRequest
-	(*StreamCampaignStatusRequest)(nil),  // 30: ondewo.vtsi.StreamCampaignStatusRequest
-	(*StreamCampaignStatusResponse)(nil), // 31: ondewo.vtsi.StreamCampaignStatusResponse
-	(*GetCampaignCallRequest)(nil),       // 32: ondewo.vtsi.GetCampaignCallRequest
-	(*CampaignCallRefusal)(nil),          // 33: ondewo.vtsi.CampaignCallRefusal
-	(*CancelCampaignCallsRequest)(nil),   // 34: ondewo.vtsi.CancelCampaignCallsRequest
-	(*CancelCampaignCallsResponse)(nil),  // 35: ondewo.vtsi.CancelCampaignCallsResponse
-	(*RetryCampaignCallsRequest)(nil),    // 36: ondewo.vtsi.RetryCampaignCallsRequest
-	(*RetryCampaignCallsResponse)(nil),   // 37: ondewo.vtsi.RetryCampaignCallsResponse
-	(*CloneCampaignRequest)(nil),         // 38: ondewo.vtsi.CloneCampaignRequest
-	(*durationpb.Duration)(nil),          // 39: google.protobuf.Duration
-	(*timestamppb.Timestamp)(nil),        // 40: google.protobuf.Timestamp
-	(*CommonServicesConfig)(nil),         // 41: ondewo.vtsi.CommonServicesConfig
-	(*SipCallerConfig)(nil),              // 42: ondewo.vtsi.SipCallerConfig
-	(sip.SipStatus_StatusType)(0),        // 43: ondewo.sip.SipStatus.StatusType
-	(*fieldmaskpb.FieldMask)(nil),        // 44: google.protobuf.FieldMask
+	(CampaignState)(0),                    // 0: ondewo.vtsi.CampaignState
+	(CampaignCallState)(0),                // 1: ondewo.vtsi.CampaignCallState
+	(CampaignStartMode)(0),                // 2: ondewo.vtsi.CampaignStartMode
+	(CampaignCallSource)(0),               // 3: ondewo.vtsi.CampaignCallSource
+	(CampaignCallAttemptOutcome)(0),       // 4: ondewo.vtsi.CampaignCallAttemptOutcome
+	(CallingWindowDayOfWeek)(0),           // 5: ondewo.vtsi.CallingWindowDayOfWeek
+	(CampaignOrderBy)(0),                  // 6: ondewo.vtsi.CampaignOrderBy
+	(StreamEndReason)(0),                  // 7: ondewo.vtsi.StreamEndReason
+	(CampaignOutcomeAggregation)(0),       // 8: ondewo.vtsi.CampaignOutcomeAggregation
+	(*Campaign)(nil),                      // 9: ondewo.vtsi.Campaign
+	(*CampaignCallingWindow)(nil),         // 10: ondewo.vtsi.CampaignCallingWindow
+	(*CallingWindowSlot)(nil),             // 11: ondewo.vtsi.CallingWindowSlot
+	(*CampaignOutcomeConfiguration)(nil),  // 12: ondewo.vtsi.CampaignOutcomeConfiguration
+	(*CampaignOutcomeIntents)(nil),        // 13: ondewo.vtsi.CampaignOutcomeIntents
+	(*CampaignOutcomeIntent)(nil),         // 14: ondewo.vtsi.CampaignOutcomeIntent
+	(*CampaignOutcomeRegex)(nil),          // 15: ondewo.vtsi.CampaignOutcomeRegex
+	(*CampaignOutcomeParameterValue)(nil), // 16: ondewo.vtsi.CampaignOutcomeParameterValue
+	(*CampaignOutcomeLlmAnalysis)(nil),    // 17: ondewo.vtsi.CampaignOutcomeLlmAnalysis
+	(*CampaignStatistics)(nil),            // 18: ondewo.vtsi.CampaignStatistics
+	(*CampaignCallAttempt)(nil),           // 19: ondewo.vtsi.CampaignCallAttempt
+	(*CampaignCall)(nil),                  // 20: ondewo.vtsi.CampaignCall
+	(*CampaignAssignment)(nil),            // 21: ondewo.vtsi.CampaignAssignment
+	(*CreateCampaignRequest)(nil),         // 22: ondewo.vtsi.CreateCampaignRequest
+	(*GetCampaignRequest)(nil),            // 23: ondewo.vtsi.GetCampaignRequest
+	(*UpdateCampaignRequest)(nil),         // 24: ondewo.vtsi.UpdateCampaignRequest
+	(*DeleteCampaignRequest)(nil),         // 25: ondewo.vtsi.DeleteCampaignRequest
+	(*DeleteCampaignResponse)(nil),        // 26: ondewo.vtsi.DeleteCampaignResponse
+	(*CampaignFilter)(nil),                // 27: ondewo.vtsi.CampaignFilter
+	(*ListCampaignsRequest)(nil),          // 28: ondewo.vtsi.ListCampaignsRequest
+	(*ListCampaignsResponse)(nil),         // 29: ondewo.vtsi.ListCampaignsResponse
+	(*GetCampaignStatisticsRequest)(nil),  // 30: ondewo.vtsi.GetCampaignStatisticsRequest
+	(*ListCampaignCallsRequest)(nil),      // 31: ondewo.vtsi.ListCampaignCallsRequest
+	(*ListCampaignCallsResponse)(nil),     // 32: ondewo.vtsi.ListCampaignCallsResponse
+	(*StartCampaignRequest)(nil),          // 33: ondewo.vtsi.StartCampaignRequest
+	(*StopCampaignRequest)(nil),           // 34: ondewo.vtsi.StopCampaignRequest
+	(*HardStopCampaignRequest)(nil),       // 35: ondewo.vtsi.HardStopCampaignRequest
+	(*ResumeCampaignRequest)(nil),         // 36: ondewo.vtsi.ResumeCampaignRequest
+	(*StreamCampaignStatusRequest)(nil),   // 37: ondewo.vtsi.StreamCampaignStatusRequest
+	(*StreamCampaignStatusResponse)(nil),  // 38: ondewo.vtsi.StreamCampaignStatusResponse
+	(*GetCampaignCallRequest)(nil),        // 39: ondewo.vtsi.GetCampaignCallRequest
+	(*CampaignCallRefusal)(nil),           // 40: ondewo.vtsi.CampaignCallRefusal
+	(*CancelCampaignCallsRequest)(nil),    // 41: ondewo.vtsi.CancelCampaignCallsRequest
+	(*CancelCampaignCallsResponse)(nil),   // 42: ondewo.vtsi.CancelCampaignCallsResponse
+	(*RetryCampaignCallsRequest)(nil),     // 43: ondewo.vtsi.RetryCampaignCallsRequest
+	(*RetryCampaignCallsResponse)(nil),    // 44: ondewo.vtsi.RetryCampaignCallsResponse
+	(*CloneCampaignRequest)(nil),          // 45: ondewo.vtsi.CloneCampaignRequest
+	(*durationpb.Duration)(nil),           // 46: google.protobuf.Duration
+	(*timestamppb.Timestamp)(nil),         // 47: google.protobuf.Timestamp
+	(*CommonServicesConfig)(nil),          // 48: ondewo.vtsi.CommonServicesConfig
+	(*SipCallerConfig)(nil),               // 49: ondewo.vtsi.SipCallerConfig
+	(sip.SipStatus_StatusType)(0),         // 50: ondewo.sip.SipStatus.StatusType
+	(*fieldmaskpb.FieldMask)(nil),         // 51: google.protobuf.FieldMask
 }
 var file_ondewo_vtsi_campaigns_proto_depIdxs = []int32{
-	39, // 0: ondewo.vtsi.Campaign.retry_delay:type_name -> google.protobuf.Duration
+	46, // 0: ondewo.vtsi.Campaign.retry_delay:type_name -> google.protobuf.Duration
 	0,  // 1: ondewo.vtsi.Campaign.state:type_name -> ondewo.vtsi.CampaignState
-	11, // 2: ondewo.vtsi.Campaign.statistics:type_name -> ondewo.vtsi.CampaignStatistics
-	40, // 3: ondewo.vtsi.Campaign.created_at:type_name -> google.protobuf.Timestamp
-	40, // 4: ondewo.vtsi.Campaign.modified_at:type_name -> google.protobuf.Timestamp
-	40, // 5: ondewo.vtsi.Campaign.started_at:type_name -> google.protobuf.Timestamp
-	40, // 6: ondewo.vtsi.Campaign.stopped_at:type_name -> google.protobuf.Timestamp
-	40, // 7: ondewo.vtsi.Campaign.completed_at:type_name -> google.protobuf.Timestamp
-	41, // 8: ondewo.vtsi.Campaign.campaign_common_services_config:type_name -> ondewo.vtsi.CommonServicesConfig
-	42, // 9: ondewo.vtsi.Campaign.campaign_sip_caller_config:type_name -> ondewo.vtsi.SipCallerConfig
-	9,  // 10: ondewo.vtsi.Campaign.calling_window:type_name -> ondewo.vtsi.CampaignCallingWindow
-	10, // 11: ondewo.vtsi.CampaignCallingWindow.slots:type_name -> ondewo.vtsi.CallingWindowSlot
-	40, // 12: ondewo.vtsi.CampaignCallingWindow.next_window_start:type_name -> google.protobuf.Timestamp
-	5,  // 13: ondewo.vtsi.CallingWindowSlot.day_of_week:type_name -> ondewo.vtsi.CallingWindowDayOfWeek
-	39, // 14: ondewo.vtsi.CampaignStatistics.average_connected_duration:type_name -> google.protobuf.Duration
-	40, // 15: ondewo.vtsi.CampaignCallAttempt.start_time:type_name -> google.protobuf.Timestamp
-	40, // 16: ondewo.vtsi.CampaignCallAttempt.end_time:type_name -> google.protobuf.Timestamp
-	4,  // 17: ondewo.vtsi.CampaignCallAttempt.outcome:type_name -> ondewo.vtsi.CampaignCallAttemptOutcome
-	43, // 18: ondewo.vtsi.CampaignCallAttempt.sip_status_type:type_name -> ondewo.sip.SipStatus.StatusType
-	1,  // 19: ondewo.vtsi.CampaignCall.state:type_name -> ondewo.vtsi.CampaignCallState
-	3,  // 20: ondewo.vtsi.CampaignCall.source:type_name -> ondewo.vtsi.CampaignCallSource
-	40, // 21: ondewo.vtsi.CampaignCall.scheduled_time:type_name -> google.protobuf.Timestamp
-	43, // 22: ondewo.vtsi.CampaignCall.sip_status_type:type_name -> ondewo.sip.SipStatus.StatusType
-	40, // 23: ondewo.vtsi.CampaignCall.next_attempt_time:type_name -> google.protobuf.Timestamp
-	40, // 24: ondewo.vtsi.CampaignCall.first_attempt_time:type_name -> google.protobuf.Timestamp
-	40, // 25: ondewo.vtsi.CampaignCall.last_attempt_time:type_name -> google.protobuf.Timestamp
-	40, // 26: ondewo.vtsi.CampaignCall.finish_time:type_name -> google.protobuf.Timestamp
-	40, // 27: ondewo.vtsi.CampaignCall.created_at:type_name -> google.protobuf.Timestamp
-	40, // 28: ondewo.vtsi.CampaignCall.modified_at:type_name -> google.protobuf.Timestamp
-	12, // 29: ondewo.vtsi.CampaignCall.attempt_history:type_name -> ondewo.vtsi.CampaignCallAttempt
-	8,  // 30: ondewo.vtsi.CampaignAssignment.new_campaign:type_name -> ondewo.vtsi.Campaign
-	2,  // 31: ondewo.vtsi.CampaignAssignment.start_mode:type_name -> ondewo.vtsi.CampaignStartMode
-	8,  // 32: ondewo.vtsi.CreateCampaignRequest.campaign:type_name -> ondewo.vtsi.Campaign
-	44, // 33: ondewo.vtsi.CreateCampaignRequest.field_mask:type_name -> google.protobuf.FieldMask
-	44, // 34: ondewo.vtsi.GetCampaignRequest.field_mask:type_name -> google.protobuf.FieldMask
-	8,  // 35: ondewo.vtsi.UpdateCampaignRequest.campaign:type_name -> ondewo.vtsi.Campaign
-	44, // 36: ondewo.vtsi.UpdateCampaignRequest.update_mask:type_name -> google.protobuf.FieldMask
-	44, // 37: ondewo.vtsi.UpdateCampaignRequest.field_mask:type_name -> google.protobuf.FieldMask
-	44, // 38: ondewo.vtsi.DeleteCampaignRequest.field_mask:type_name -> google.protobuf.FieldMask
-	0,  // 39: ondewo.vtsi.CampaignFilter.states:type_name -> ondewo.vtsi.CampaignState
-	40, // 40: ondewo.vtsi.CampaignFilter.created_after:type_name -> google.protobuf.Timestamp
-	40, // 41: ondewo.vtsi.CampaignFilter.created_before:type_name -> google.protobuf.Timestamp
-	40, // 42: ondewo.vtsi.CampaignFilter.modified_since:type_name -> google.protobuf.Timestamp
-	20, // 43: ondewo.vtsi.ListCampaignsRequest.filter:type_name -> ondewo.vtsi.CampaignFilter
-	44, // 44: ondewo.vtsi.ListCampaignsRequest.field_mask:type_name -> google.protobuf.FieldMask
-	6,  // 45: ondewo.vtsi.ListCampaignsRequest.order_by:type_name -> ondewo.vtsi.CampaignOrderBy
-	8,  // 46: ondewo.vtsi.ListCampaignsResponse.campaigns:type_name -> ondewo.vtsi.Campaign
-	1,  // 47: ondewo.vtsi.ListCampaignCallsRequest.states:type_name -> ondewo.vtsi.CampaignCallState
-	44, // 48: ondewo.vtsi.ListCampaignCallsRequest.field_mask:type_name -> google.protobuf.FieldMask
-	3,  // 49: ondewo.vtsi.ListCampaignCallsRequest.sources:type_name -> ondewo.vtsi.CampaignCallSource
-	40, // 50: ondewo.vtsi.ListCampaignCallsRequest.finish_time_min:type_name -> google.protobuf.Timestamp
-	40, // 51: ondewo.vtsi.ListCampaignCallsRequest.finish_time_max:type_name -> google.protobuf.Timestamp
-	40, // 52: ondewo.vtsi.ListCampaignCallsRequest.modified_since:type_name -> google.protobuf.Timestamp
-	13, // 53: ondewo.vtsi.ListCampaignCallsResponse.campaign_calls:type_name -> ondewo.vtsi.CampaignCall
-	44, // 54: ondewo.vtsi.StartCampaignRequest.field_mask:type_name -> google.protobuf.FieldMask
-	44, // 55: ondewo.vtsi.StopCampaignRequest.field_mask:type_name -> google.protobuf.FieldMask
-	44, // 56: ondewo.vtsi.HardStopCampaignRequest.field_mask:type_name -> google.protobuf.FieldMask
-	44, // 57: ondewo.vtsi.ResumeCampaignRequest.field_mask:type_name -> google.protobuf.FieldMask
-	0,  // 58: ondewo.vtsi.StreamCampaignStatusRequest.states:type_name -> ondewo.vtsi.CampaignState
-	8,  // 59: ondewo.vtsi.StreamCampaignStatusResponse.campaigns:type_name -> ondewo.vtsi.Campaign
-	13, // 60: ondewo.vtsi.StreamCampaignStatusResponse.campaign_calls:type_name -> ondewo.vtsi.CampaignCall
-	7,  // 61: ondewo.vtsi.StreamCampaignStatusResponse.end_reason_type:type_name -> ondewo.vtsi.StreamEndReason
-	44, // 62: ondewo.vtsi.GetCampaignCallRequest.field_mask:type_name -> google.protobuf.FieldMask
-	1,  // 63: ondewo.vtsi.CampaignCallRefusal.state:type_name -> ondewo.vtsi.CampaignCallState
-	1,  // 64: ondewo.vtsi.CancelCampaignCallsRequest.states:type_name -> ondewo.vtsi.CampaignCallState
-	33, // 65: ondewo.vtsi.CancelCampaignCallsResponse.refused:type_name -> ondewo.vtsi.CampaignCallRefusal
-	1,  // 66: ondewo.vtsi.RetryCampaignCallsRequest.states:type_name -> ondewo.vtsi.CampaignCallState
-	40, // 67: ondewo.vtsi.RetryCampaignCallsRequest.not_before:type_name -> google.protobuf.Timestamp
-	33, // 68: ondewo.vtsi.RetryCampaignCallsResponse.refused:type_name -> ondewo.vtsi.CampaignCallRefusal
-	0,  // 69: ondewo.vtsi.RetryCampaignCallsResponse.campaign_state:type_name -> ondewo.vtsi.CampaignState
-	1,  // 70: ondewo.vtsi.CloneCampaignRequest.call_states:type_name -> ondewo.vtsi.CampaignCallState
-	44, // 71: ondewo.vtsi.CloneCampaignRequest.field_mask:type_name -> google.protobuf.FieldMask
-	15, // 72: ondewo.vtsi.Campaigns.CreateCampaign:input_type -> ondewo.vtsi.CreateCampaignRequest
-	16, // 73: ondewo.vtsi.Campaigns.GetCampaign:input_type -> ondewo.vtsi.GetCampaignRequest
-	17, // 74: ondewo.vtsi.Campaigns.UpdateCampaign:input_type -> ondewo.vtsi.UpdateCampaignRequest
-	18, // 75: ondewo.vtsi.Campaigns.DeleteCampaign:input_type -> ondewo.vtsi.DeleteCampaignRequest
-	21, // 76: ondewo.vtsi.Campaigns.ListCampaigns:input_type -> ondewo.vtsi.ListCampaignsRequest
-	23, // 77: ondewo.vtsi.Campaigns.GetCampaignStatistics:input_type -> ondewo.vtsi.GetCampaignStatisticsRequest
-	24, // 78: ondewo.vtsi.Campaigns.ListCampaignCalls:input_type -> ondewo.vtsi.ListCampaignCallsRequest
-	26, // 79: ondewo.vtsi.Campaigns.StartCampaign:input_type -> ondewo.vtsi.StartCampaignRequest
-	27, // 80: ondewo.vtsi.Campaigns.StopCampaign:input_type -> ondewo.vtsi.StopCampaignRequest
-	28, // 81: ondewo.vtsi.Campaigns.HardStopCampaign:input_type -> ondewo.vtsi.HardStopCampaignRequest
-	29, // 82: ondewo.vtsi.Campaigns.ResumeCampaign:input_type -> ondewo.vtsi.ResumeCampaignRequest
-	30, // 83: ondewo.vtsi.Campaigns.StreamCampaignStatus:input_type -> ondewo.vtsi.StreamCampaignStatusRequest
-	32, // 84: ondewo.vtsi.Campaigns.GetCampaignCall:input_type -> ondewo.vtsi.GetCampaignCallRequest
-	34, // 85: ondewo.vtsi.Campaigns.CancelCampaignCalls:input_type -> ondewo.vtsi.CancelCampaignCallsRequest
-	36, // 86: ondewo.vtsi.Campaigns.RetryCampaignCalls:input_type -> ondewo.vtsi.RetryCampaignCallsRequest
-	38, // 87: ondewo.vtsi.Campaigns.CloneCampaign:input_type -> ondewo.vtsi.CloneCampaignRequest
-	8,  // 88: ondewo.vtsi.Campaigns.CreateCampaign:output_type -> ondewo.vtsi.Campaign
-	8,  // 89: ondewo.vtsi.Campaigns.GetCampaign:output_type -> ondewo.vtsi.Campaign
-	8,  // 90: ondewo.vtsi.Campaigns.UpdateCampaign:output_type -> ondewo.vtsi.Campaign
-	19, // 91: ondewo.vtsi.Campaigns.DeleteCampaign:output_type -> ondewo.vtsi.DeleteCampaignResponse
-	22, // 92: ondewo.vtsi.Campaigns.ListCampaigns:output_type -> ondewo.vtsi.ListCampaignsResponse
-	11, // 93: ondewo.vtsi.Campaigns.GetCampaignStatistics:output_type -> ondewo.vtsi.CampaignStatistics
-	25, // 94: ondewo.vtsi.Campaigns.ListCampaignCalls:output_type -> ondewo.vtsi.ListCampaignCallsResponse
-	8,  // 95: ondewo.vtsi.Campaigns.StartCampaign:output_type -> ondewo.vtsi.Campaign
-	8,  // 96: ondewo.vtsi.Campaigns.StopCampaign:output_type -> ondewo.vtsi.Campaign
-	8,  // 97: ondewo.vtsi.Campaigns.HardStopCampaign:output_type -> ondewo.vtsi.Campaign
-	8,  // 98: ondewo.vtsi.Campaigns.ResumeCampaign:output_type -> ondewo.vtsi.Campaign
-	31, // 99: ondewo.vtsi.Campaigns.StreamCampaignStatus:output_type -> ondewo.vtsi.StreamCampaignStatusResponse
-	13, // 100: ondewo.vtsi.Campaigns.GetCampaignCall:output_type -> ondewo.vtsi.CampaignCall
-	35, // 101: ondewo.vtsi.Campaigns.CancelCampaignCalls:output_type -> ondewo.vtsi.CancelCampaignCallsResponse
-	37, // 102: ondewo.vtsi.Campaigns.RetryCampaignCalls:output_type -> ondewo.vtsi.RetryCampaignCallsResponse
-	8,  // 103: ondewo.vtsi.Campaigns.CloneCampaign:output_type -> ondewo.vtsi.Campaign
-	88, // [88:104] is the sub-list for method output_type
-	72, // [72:88] is the sub-list for method input_type
-	72, // [72:72] is the sub-list for extension type_name
-	72, // [72:72] is the sub-list for extension extendee
-	0,  // [0:72] is the sub-list for field type_name
+	18, // 2: ondewo.vtsi.Campaign.statistics:type_name -> ondewo.vtsi.CampaignStatistics
+	47, // 3: ondewo.vtsi.Campaign.created_at:type_name -> google.protobuf.Timestamp
+	47, // 4: ondewo.vtsi.Campaign.modified_at:type_name -> google.protobuf.Timestamp
+	47, // 5: ondewo.vtsi.Campaign.started_at:type_name -> google.protobuf.Timestamp
+	47, // 6: ondewo.vtsi.Campaign.stopped_at:type_name -> google.protobuf.Timestamp
+	47, // 7: ondewo.vtsi.Campaign.completed_at:type_name -> google.protobuf.Timestamp
+	48, // 8: ondewo.vtsi.Campaign.campaign_common_services_config:type_name -> ondewo.vtsi.CommonServicesConfig
+	49, // 9: ondewo.vtsi.Campaign.campaign_sip_caller_config:type_name -> ondewo.vtsi.SipCallerConfig
+	10, // 10: ondewo.vtsi.Campaign.calling_window:type_name -> ondewo.vtsi.CampaignCallingWindow
+	12, // 11: ondewo.vtsi.Campaign.outcome_configurations:type_name -> ondewo.vtsi.CampaignOutcomeConfiguration
+	11, // 12: ondewo.vtsi.CampaignCallingWindow.slots:type_name -> ondewo.vtsi.CallingWindowSlot
+	47, // 13: ondewo.vtsi.CampaignCallingWindow.next_window_start:type_name -> google.protobuf.Timestamp
+	5,  // 14: ondewo.vtsi.CallingWindowSlot.day_of_week:type_name -> ondewo.vtsi.CallingWindowDayOfWeek
+	8,  // 15: ondewo.vtsi.CampaignOutcomeConfiguration.aggregation:type_name -> ondewo.vtsi.CampaignOutcomeAggregation
+	13, // 16: ondewo.vtsi.CampaignOutcomeConfiguration.specific_intents:type_name -> ondewo.vtsi.CampaignOutcomeIntents
+	15, // 17: ondewo.vtsi.CampaignOutcomeConfiguration.regex_user_input:type_name -> ondewo.vtsi.CampaignOutcomeRegex
+	15, // 18: ondewo.vtsi.CampaignOutcomeConfiguration.regex_bot_answer:type_name -> ondewo.vtsi.CampaignOutcomeRegex
+	16, // 19: ondewo.vtsi.CampaignOutcomeConfiguration.matched_parameter_value:type_name -> ondewo.vtsi.CampaignOutcomeParameterValue
+	17, // 20: ondewo.vtsi.CampaignOutcomeConfiguration.llm_analysis:type_name -> ondewo.vtsi.CampaignOutcomeLlmAnalysis
+	14, // 21: ondewo.vtsi.CampaignOutcomeIntents.intents:type_name -> ondewo.vtsi.CampaignOutcomeIntent
+	46, // 22: ondewo.vtsi.CampaignStatistics.average_connected_duration:type_name -> google.protobuf.Duration
+	47, // 23: ondewo.vtsi.CampaignCallAttempt.start_time:type_name -> google.protobuf.Timestamp
+	47, // 24: ondewo.vtsi.CampaignCallAttempt.end_time:type_name -> google.protobuf.Timestamp
+	4,  // 25: ondewo.vtsi.CampaignCallAttempt.outcome:type_name -> ondewo.vtsi.CampaignCallAttemptOutcome
+	50, // 26: ondewo.vtsi.CampaignCallAttempt.sip_status_type:type_name -> ondewo.sip.SipStatus.StatusType
+	1,  // 27: ondewo.vtsi.CampaignCall.state:type_name -> ondewo.vtsi.CampaignCallState
+	3,  // 28: ondewo.vtsi.CampaignCall.source:type_name -> ondewo.vtsi.CampaignCallSource
+	47, // 29: ondewo.vtsi.CampaignCall.scheduled_time:type_name -> google.protobuf.Timestamp
+	50, // 30: ondewo.vtsi.CampaignCall.sip_status_type:type_name -> ondewo.sip.SipStatus.StatusType
+	47, // 31: ondewo.vtsi.CampaignCall.next_attempt_time:type_name -> google.protobuf.Timestamp
+	47, // 32: ondewo.vtsi.CampaignCall.first_attempt_time:type_name -> google.protobuf.Timestamp
+	47, // 33: ondewo.vtsi.CampaignCall.last_attempt_time:type_name -> google.protobuf.Timestamp
+	47, // 34: ondewo.vtsi.CampaignCall.finish_time:type_name -> google.protobuf.Timestamp
+	47, // 35: ondewo.vtsi.CampaignCall.created_at:type_name -> google.protobuf.Timestamp
+	47, // 36: ondewo.vtsi.CampaignCall.modified_at:type_name -> google.protobuf.Timestamp
+	19, // 37: ondewo.vtsi.CampaignCall.attempt_history:type_name -> ondewo.vtsi.CampaignCallAttempt
+	9,  // 38: ondewo.vtsi.CampaignAssignment.new_campaign:type_name -> ondewo.vtsi.Campaign
+	2,  // 39: ondewo.vtsi.CampaignAssignment.start_mode:type_name -> ondewo.vtsi.CampaignStartMode
+	9,  // 40: ondewo.vtsi.CreateCampaignRequest.campaign:type_name -> ondewo.vtsi.Campaign
+	51, // 41: ondewo.vtsi.CreateCampaignRequest.field_mask:type_name -> google.protobuf.FieldMask
+	51, // 42: ondewo.vtsi.GetCampaignRequest.field_mask:type_name -> google.protobuf.FieldMask
+	9,  // 43: ondewo.vtsi.UpdateCampaignRequest.campaign:type_name -> ondewo.vtsi.Campaign
+	51, // 44: ondewo.vtsi.UpdateCampaignRequest.update_mask:type_name -> google.protobuf.FieldMask
+	51, // 45: ondewo.vtsi.UpdateCampaignRequest.field_mask:type_name -> google.protobuf.FieldMask
+	51, // 46: ondewo.vtsi.DeleteCampaignRequest.field_mask:type_name -> google.protobuf.FieldMask
+	0,  // 47: ondewo.vtsi.CampaignFilter.states:type_name -> ondewo.vtsi.CampaignState
+	47, // 48: ondewo.vtsi.CampaignFilter.created_after:type_name -> google.protobuf.Timestamp
+	47, // 49: ondewo.vtsi.CampaignFilter.created_before:type_name -> google.protobuf.Timestamp
+	47, // 50: ondewo.vtsi.CampaignFilter.modified_since:type_name -> google.protobuf.Timestamp
+	27, // 51: ondewo.vtsi.ListCampaignsRequest.filter:type_name -> ondewo.vtsi.CampaignFilter
+	51, // 52: ondewo.vtsi.ListCampaignsRequest.field_mask:type_name -> google.protobuf.FieldMask
+	6,  // 53: ondewo.vtsi.ListCampaignsRequest.order_by:type_name -> ondewo.vtsi.CampaignOrderBy
+	9,  // 54: ondewo.vtsi.ListCampaignsResponse.campaigns:type_name -> ondewo.vtsi.Campaign
+	1,  // 55: ondewo.vtsi.ListCampaignCallsRequest.states:type_name -> ondewo.vtsi.CampaignCallState
+	51, // 56: ondewo.vtsi.ListCampaignCallsRequest.field_mask:type_name -> google.protobuf.FieldMask
+	3,  // 57: ondewo.vtsi.ListCampaignCallsRequest.sources:type_name -> ondewo.vtsi.CampaignCallSource
+	47, // 58: ondewo.vtsi.ListCampaignCallsRequest.finish_time_min:type_name -> google.protobuf.Timestamp
+	47, // 59: ondewo.vtsi.ListCampaignCallsRequest.finish_time_max:type_name -> google.protobuf.Timestamp
+	47, // 60: ondewo.vtsi.ListCampaignCallsRequest.modified_since:type_name -> google.protobuf.Timestamp
+	20, // 61: ondewo.vtsi.ListCampaignCallsResponse.campaign_calls:type_name -> ondewo.vtsi.CampaignCall
+	51, // 62: ondewo.vtsi.StartCampaignRequest.field_mask:type_name -> google.protobuf.FieldMask
+	51, // 63: ondewo.vtsi.StopCampaignRequest.field_mask:type_name -> google.protobuf.FieldMask
+	51, // 64: ondewo.vtsi.HardStopCampaignRequest.field_mask:type_name -> google.protobuf.FieldMask
+	51, // 65: ondewo.vtsi.ResumeCampaignRequest.field_mask:type_name -> google.protobuf.FieldMask
+	0,  // 66: ondewo.vtsi.StreamCampaignStatusRequest.states:type_name -> ondewo.vtsi.CampaignState
+	9,  // 67: ondewo.vtsi.StreamCampaignStatusResponse.campaigns:type_name -> ondewo.vtsi.Campaign
+	20, // 68: ondewo.vtsi.StreamCampaignStatusResponse.campaign_calls:type_name -> ondewo.vtsi.CampaignCall
+	7,  // 69: ondewo.vtsi.StreamCampaignStatusResponse.end_reason_type:type_name -> ondewo.vtsi.StreamEndReason
+	51, // 70: ondewo.vtsi.GetCampaignCallRequest.field_mask:type_name -> google.protobuf.FieldMask
+	1,  // 71: ondewo.vtsi.CampaignCallRefusal.state:type_name -> ondewo.vtsi.CampaignCallState
+	1,  // 72: ondewo.vtsi.CancelCampaignCallsRequest.states:type_name -> ondewo.vtsi.CampaignCallState
+	40, // 73: ondewo.vtsi.CancelCampaignCallsResponse.refused:type_name -> ondewo.vtsi.CampaignCallRefusal
+	1,  // 74: ondewo.vtsi.RetryCampaignCallsRequest.states:type_name -> ondewo.vtsi.CampaignCallState
+	47, // 75: ondewo.vtsi.RetryCampaignCallsRequest.not_before:type_name -> google.protobuf.Timestamp
+	40, // 76: ondewo.vtsi.RetryCampaignCallsResponse.refused:type_name -> ondewo.vtsi.CampaignCallRefusal
+	0,  // 77: ondewo.vtsi.RetryCampaignCallsResponse.campaign_state:type_name -> ondewo.vtsi.CampaignState
+	1,  // 78: ondewo.vtsi.CloneCampaignRequest.call_states:type_name -> ondewo.vtsi.CampaignCallState
+	51, // 79: ondewo.vtsi.CloneCampaignRequest.field_mask:type_name -> google.protobuf.FieldMask
+	22, // 80: ondewo.vtsi.Campaigns.CreateCampaign:input_type -> ondewo.vtsi.CreateCampaignRequest
+	23, // 81: ondewo.vtsi.Campaigns.GetCampaign:input_type -> ondewo.vtsi.GetCampaignRequest
+	24, // 82: ondewo.vtsi.Campaigns.UpdateCampaign:input_type -> ondewo.vtsi.UpdateCampaignRequest
+	25, // 83: ondewo.vtsi.Campaigns.DeleteCampaign:input_type -> ondewo.vtsi.DeleteCampaignRequest
+	28, // 84: ondewo.vtsi.Campaigns.ListCampaigns:input_type -> ondewo.vtsi.ListCampaignsRequest
+	30, // 85: ondewo.vtsi.Campaigns.GetCampaignStatistics:input_type -> ondewo.vtsi.GetCampaignStatisticsRequest
+	31, // 86: ondewo.vtsi.Campaigns.ListCampaignCalls:input_type -> ondewo.vtsi.ListCampaignCallsRequest
+	33, // 87: ondewo.vtsi.Campaigns.StartCampaign:input_type -> ondewo.vtsi.StartCampaignRequest
+	34, // 88: ondewo.vtsi.Campaigns.StopCampaign:input_type -> ondewo.vtsi.StopCampaignRequest
+	35, // 89: ondewo.vtsi.Campaigns.HardStopCampaign:input_type -> ondewo.vtsi.HardStopCampaignRequest
+	36, // 90: ondewo.vtsi.Campaigns.ResumeCampaign:input_type -> ondewo.vtsi.ResumeCampaignRequest
+	37, // 91: ondewo.vtsi.Campaigns.StreamCampaignStatus:input_type -> ondewo.vtsi.StreamCampaignStatusRequest
+	39, // 92: ondewo.vtsi.Campaigns.GetCampaignCall:input_type -> ondewo.vtsi.GetCampaignCallRequest
+	41, // 93: ondewo.vtsi.Campaigns.CancelCampaignCalls:input_type -> ondewo.vtsi.CancelCampaignCallsRequest
+	43, // 94: ondewo.vtsi.Campaigns.RetryCampaignCalls:input_type -> ondewo.vtsi.RetryCampaignCallsRequest
+	45, // 95: ondewo.vtsi.Campaigns.CloneCampaign:input_type -> ondewo.vtsi.CloneCampaignRequest
+	9,  // 96: ondewo.vtsi.Campaigns.CreateCampaign:output_type -> ondewo.vtsi.Campaign
+	9,  // 97: ondewo.vtsi.Campaigns.GetCampaign:output_type -> ondewo.vtsi.Campaign
+	9,  // 98: ondewo.vtsi.Campaigns.UpdateCampaign:output_type -> ondewo.vtsi.Campaign
+	26, // 99: ondewo.vtsi.Campaigns.DeleteCampaign:output_type -> ondewo.vtsi.DeleteCampaignResponse
+	29, // 100: ondewo.vtsi.Campaigns.ListCampaigns:output_type -> ondewo.vtsi.ListCampaignsResponse
+	18, // 101: ondewo.vtsi.Campaigns.GetCampaignStatistics:output_type -> ondewo.vtsi.CampaignStatistics
+	32, // 102: ondewo.vtsi.Campaigns.ListCampaignCalls:output_type -> ondewo.vtsi.ListCampaignCallsResponse
+	9,  // 103: ondewo.vtsi.Campaigns.StartCampaign:output_type -> ondewo.vtsi.Campaign
+	9,  // 104: ondewo.vtsi.Campaigns.StopCampaign:output_type -> ondewo.vtsi.Campaign
+	9,  // 105: ondewo.vtsi.Campaigns.HardStopCampaign:output_type -> ondewo.vtsi.Campaign
+	9,  // 106: ondewo.vtsi.Campaigns.ResumeCampaign:output_type -> ondewo.vtsi.Campaign
+	38, // 107: ondewo.vtsi.Campaigns.StreamCampaignStatus:output_type -> ondewo.vtsi.StreamCampaignStatusResponse
+	20, // 108: ondewo.vtsi.Campaigns.GetCampaignCall:output_type -> ondewo.vtsi.CampaignCall
+	42, // 109: ondewo.vtsi.Campaigns.CancelCampaignCalls:output_type -> ondewo.vtsi.CancelCampaignCallsResponse
+	44, // 110: ondewo.vtsi.Campaigns.RetryCampaignCalls:output_type -> ondewo.vtsi.RetryCampaignCallsResponse
+	9,  // 111: ondewo.vtsi.Campaigns.CloneCampaign:output_type -> ondewo.vtsi.Campaign
+	96, // [96:112] is the sub-list for method output_type
+	80, // [80:96] is the sub-list for method input_type
+	80, // [80:80] is the sub-list for extension type_name
+	80, // [80:80] is the sub-list for extension extendee
+	0,  // [0:80] is the sub-list for field type_name
 }
 
 func init() { file_ondewo_vtsi_campaigns_proto_init() }
@@ -4992,53 +5555,60 @@ func file_ondewo_vtsi_campaigns_proto_init() {
 		return
 	}
 	file_ondewo_vtsi_call_configs_proto_init()
-	file_ondewo_vtsi_campaigns_proto_msgTypes[6].OneofWrappers = []any{
+	file_ondewo_vtsi_campaigns_proto_msgTypes[3].OneofWrappers = []any{
+		(*CampaignOutcomeConfiguration_SpecificIntents)(nil),
+		(*CampaignOutcomeConfiguration_RegexUserInput)(nil),
+		(*CampaignOutcomeConfiguration_RegexBotAnswer)(nil),
+		(*CampaignOutcomeConfiguration_MatchedParameterValue)(nil),
+		(*CampaignOutcomeConfiguration_LlmAnalysis)(nil),
+	}
+	file_ondewo_vtsi_campaigns_proto_msgTypes[12].OneofWrappers = []any{
 		(*CampaignAssignment_CampaignName)(nil),
 		(*CampaignAssignment_NewCampaign)(nil),
 		(*CampaignAssignment_DisplayName)(nil),
 	}
-	file_ondewo_vtsi_campaigns_proto_msgTypes[8].OneofWrappers = []any{
+	file_ondewo_vtsi_campaigns_proto_msgTypes[14].OneofWrappers = []any{
 		(*GetCampaignRequest_Name)(nil),
 		(*GetCampaignRequest_DisplayName)(nil),
 	}
-	file_ondewo_vtsi_campaigns_proto_msgTypes[10].OneofWrappers = []any{
+	file_ondewo_vtsi_campaigns_proto_msgTypes[16].OneofWrappers = []any{
 		(*DeleteCampaignRequest_Name)(nil),
 		(*DeleteCampaignRequest_DisplayName)(nil),
 	}
-	file_ondewo_vtsi_campaigns_proto_msgTypes[13].OneofWrappers = []any{}
-	file_ondewo_vtsi_campaigns_proto_msgTypes[15].OneofWrappers = []any{
+	file_ondewo_vtsi_campaigns_proto_msgTypes[19].OneofWrappers = []any{}
+	file_ondewo_vtsi_campaigns_proto_msgTypes[21].OneofWrappers = []any{
 		(*GetCampaignStatisticsRequest_Name)(nil),
 		(*GetCampaignStatisticsRequest_DisplayName)(nil),
 	}
-	file_ondewo_vtsi_campaigns_proto_msgTypes[16].OneofWrappers = []any{
+	file_ondewo_vtsi_campaigns_proto_msgTypes[22].OneofWrappers = []any{
 		(*ListCampaignCallsRequest_CampaignName)(nil),
 		(*ListCampaignCallsRequest_DisplayName)(nil),
 	}
-	file_ondewo_vtsi_campaigns_proto_msgTypes[18].OneofWrappers = []any{
+	file_ondewo_vtsi_campaigns_proto_msgTypes[24].OneofWrappers = []any{
 		(*StartCampaignRequest_Name)(nil),
 		(*StartCampaignRequest_DisplayName)(nil),
 	}
-	file_ondewo_vtsi_campaigns_proto_msgTypes[19].OneofWrappers = []any{
+	file_ondewo_vtsi_campaigns_proto_msgTypes[25].OneofWrappers = []any{
 		(*StopCampaignRequest_Name)(nil),
 		(*StopCampaignRequest_DisplayName)(nil),
 	}
-	file_ondewo_vtsi_campaigns_proto_msgTypes[20].OneofWrappers = []any{
+	file_ondewo_vtsi_campaigns_proto_msgTypes[26].OneofWrappers = []any{
 		(*HardStopCampaignRequest_Name)(nil),
 		(*HardStopCampaignRequest_DisplayName)(nil),
 	}
-	file_ondewo_vtsi_campaigns_proto_msgTypes[21].OneofWrappers = []any{
+	file_ondewo_vtsi_campaigns_proto_msgTypes[27].OneofWrappers = []any{
 		(*ResumeCampaignRequest_Name)(nil),
 		(*ResumeCampaignRequest_DisplayName)(nil),
 	}
-	file_ondewo_vtsi_campaigns_proto_msgTypes[26].OneofWrappers = []any{
+	file_ondewo_vtsi_campaigns_proto_msgTypes[32].OneofWrappers = []any{
 		(*CancelCampaignCallsRequest_Name)(nil),
 		(*CancelCampaignCallsRequest_DisplayName)(nil),
 	}
-	file_ondewo_vtsi_campaigns_proto_msgTypes[28].OneofWrappers = []any{
+	file_ondewo_vtsi_campaigns_proto_msgTypes[34].OneofWrappers = []any{
 		(*RetryCampaignCallsRequest_Name)(nil),
 		(*RetryCampaignCallsRequest_DisplayName)(nil),
 	}
-	file_ondewo_vtsi_campaigns_proto_msgTypes[30].OneofWrappers = []any{
+	file_ondewo_vtsi_campaigns_proto_msgTypes[36].OneofWrappers = []any{
 		(*CloneCampaignRequest_SourceName)(nil),
 		(*CloneCampaignRequest_SourceDisplayName)(nil),
 	}
@@ -5047,8 +5617,8 @@ func file_ondewo_vtsi_campaigns_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_ondewo_vtsi_campaigns_proto_rawDesc), len(file_ondewo_vtsi_campaigns_proto_rawDesc)),
-			NumEnums:      8,
-			NumMessages:   31,
+			NumEnums:      9,
+			NumMessages:   37,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -163,7 +163,7 @@ func (InferenceBackend) EnumDescriptor() ([]byte, []int) {
 	return file_ondewo_s2t_speech_to_text_proto_rawDescGZIP(), []int{1}
 }
 
-// Latency tier to use for processing an OpenAI request. Affects cost and throughput.
+// <p>Latency tier to use for processing an OpenAI request. Affects cost and throughput.</p>
 type ServiceTier int32
 
 const (
@@ -228,7 +228,7 @@ func (ServiceTier) EnumDescriptor() ([]byte, []int) {
 	return file_ondewo_s2t_speech_to_text_proto_rawDescGZIP(), []int{2}
 }
 
-// Verbosity level for the response output.
+// <p>Verbosity level for the response output.</p>
 type Verbosity int32
 
 const (
@@ -285,7 +285,7 @@ func (Verbosity) EnumDescriptor() ([]byte, []int) {
 	return file_ondewo_s2t_speech_to_text_proto_rawDescGZIP(), []int{3}
 }
 
-// Effort level for reasoning models (e.g., o1, o3). Controls the trade-off between speed and quality.
+// <p>Effort level for reasoning models (e.g., o1, o3). Controls the trade-off between speed and quality.</p>
 type ReasoningEffort int32
 
 const (
@@ -346,7 +346,7 @@ func (ReasoningEffort) EnumDescriptor() ([]byte, []int) {
 	return file_ondewo_s2t_speech_to_text_proto_rawDescGZIP(), []int{4}
 }
 
-// VadMethod selects the model used to split the audio stream into utterances.
+// <p>VadMethod selects the model used to split the audio stream into utterances.</p>
 type VadMethod int32
 
 const (
@@ -400,7 +400,9 @@ func (VadMethod) EnumDescriptor() ([]byte, []int) {
 	return file_ondewo_s2t_speech_to_text_proto_rawDescGZIP(), []int{5}
 }
 
-// TsdMethod selects the model used for target-speaker detection (TSD): deciding whether a newly detected utterance came from the main speaker of the call, so that speech from anyone else (crosstalk, background speakers, barge-in) can be rejected.
+// <p>TsdMethod selects the model used for target-speaker detection (TSD): deciding whether a
+// newly detected utterance came from the main speaker of the call, so that speech from anyone
+// else (crosstalk, background speakers, barge-in) can be rejected.</p>
 type TsdMethod int32
 
 const (
@@ -464,7 +466,7 @@ func (TsdMethod) EnumDescriptor() ([]byte, []int) {
 	return file_ondewo_s2t_speech_to_text_proto_rawDescGZIP(), []int{6}
 }
 
-// Who spoke the turn.
+// <p>Who spoke the turn.</p>
 type TurnDetectionContextTurn_Role int32
 
 const (
@@ -518,7 +520,7 @@ func (TurnDetectionContextTurn_Role) EnumDescriptor() ([]byte, []int) {
 	return file_ondewo_s2t_speech_to_text_proto_rawDescGZIP(), []int{50, 0}
 }
 
-// Configuration for a request to transcribe audio
+// <p>Configuration for a request to transcribe audio</p>
 type TranscribeRequestConfig struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. id of the pipeline (model setup) that will generate audio
@@ -807,7 +809,7 @@ type TranscribeRequestConfig_ReturnOptions struct {
 
 func (*TranscribeRequestConfig_ReturnOptions) isTranscribeRequestConfig_OneofReturnOptions() {}
 
-// Configuration for cloud provider settings for Speech-to-Text (S2T).
+// <p>Configuration for cloud provider settings for Speech-to-Text (S2T).</p>
 type S2TCloudProviderConfig struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Optional. Configuration for Amazon web service speech-to-text provider.
@@ -880,7 +882,7 @@ func (x *S2TCloudProviderConfig) GetS2TCloudProviderConfigMicrosoft() *S2TCloudP
 	return nil
 }
 
-// Configuration details specific to the Amazon web service speech-to-text provider.
+// <p>Configuration details specific to the Amazon web service speech-to-text provider.</p>
 type S2TCloudProviderConfigAmazon struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Optional. Enables or disables <code>partial_results_stabilization</code> feature. More details at:
@@ -960,7 +962,7 @@ func (x *S2TCloudProviderConfigAmazon) GetVocabularyName() string {
 	return ""
 }
 
-// Configuration details specific to the Deepgram speech-to-text provider.
+// <p>Configuration details specific to the Deepgram speech-to-text provider.</p>
 type S2TCloudProviderConfigDeepgram struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Optional. Enables or disables <code>punctuate</code> feature of Deepgram to add punctuations to the resulted transcript.
@@ -1048,7 +1050,7 @@ func (x *S2TCloudProviderConfigDeepgram) GetDictation() bool {
 	return false
 }
 
-// Configuration details specific to the Google speech-to-text provider.
+// <p>Configuration details specific to the Google speech-to-text provider.</p>
 type S2TCloudProviderConfigGoogle struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Optional. Enables or disables <code>automatic_punctuation</code> feature of Google s2t to add punctuations to the resulted
@@ -1136,7 +1138,7 @@ func (x *S2TCloudProviderConfigGoogle) GetMaxAlternatives() int32 {
 	return 0
 }
 
-// Configuration details specific to the Microsoft Azure speech-to-text provider.
+// <p>Configuration details specific to the Microsoft Azure speech-to-text provider.</p>
 type S2TCloudProviderConfigMicrosoft struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Optional. Enables or disables the Microsoft Azure fast transcription API. It is faster than SDK but is in
@@ -1194,7 +1196,7 @@ func (x *S2TCloudProviderConfigMicrosoft) GetUseDetailedOutputFormat() bool {
 	return false
 }
 
-// Configuration of the return values of a transcribe request
+// <p>Configuration of the return values of a transcribe request</p>
 type TranscriptionReturnOptions struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// should server make response indicating that the beginning of the speech was detected
@@ -1318,7 +1320,7 @@ func (x *TranscriptionReturnOptions) GetReturnEndOfSpeechCandidate() bool {
 	return false
 }
 
-// Configuration of the options to detect utterances
+// <p>Configuration of the options to detect utterances</p>
 type UtteranceDetectionOptions struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Whether or not to transcribe unfinished utterances.
@@ -1464,7 +1466,7 @@ type UtteranceDetectionOptions_TurnDetection struct {
 
 func (*UtteranceDetectionOptions_TurnDetection) isUtteranceDetectionOptions_OneofTurnDetection() {}
 
-// Configuration of the post-processing options
+// <p>Configuration of the post-processing options</p>
 type PostProcessingOptions struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Whether to use spelling correction
@@ -1538,7 +1540,7 @@ func (x *PostProcessingOptions) GetLlmPostProcessing() bool {
 	return false
 }
 
-// The transcription message
+// <p>The transcription message</p>
 type Transcription struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The transcribed text
@@ -1612,7 +1614,7 @@ func (x *Transcription) GetAlternatives() []*TranscriptionAlternative {
 	return nil
 }
 
-// The alternative transcription message
+// <p>The alternative transcription message</p>
 type TranscriptionAlternative struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The alternative transcribed text
@@ -1677,7 +1679,7 @@ func (x *TranscriptionAlternative) GetWords() []*WordDetail {
 	return nil
 }
 
-// WordDetail provides word-specific information for recognized words.
+// <p>WordDetail provides word-specific information for recognized words.</p>
 type WordDetail struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The start time of the spoken word relative to the beginning of the audio.
@@ -1761,7 +1763,7 @@ func (x *WordDetail) GetWordAlternatives() []*WordAlternative {
 	return nil
 }
 
-// The word alternative message
+// <p>The word alternative message</p>
 type WordAlternative struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The recognized word corresponding to this set of information.
@@ -1816,7 +1818,7 @@ func (x *WordAlternative) GetConfidence() float32 {
 	return 0
 }
 
-// Request to transcribe an audio stream
+// <p>Request to transcribe an audio stream</p>
 type TranscribeStreamRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// wav file to transcribe
@@ -1889,7 +1891,7 @@ func (x *TranscribeStreamRequest) GetMuteAudio() bool {
 	return false
 }
 
-// The response message of a stream transcription
+// <p>The response message of a stream transcription</p>
 type TranscribeStreamResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// List of transcriptions with confidence level
@@ -2043,7 +2045,7 @@ type TranscribeStreamResponse_Config struct {
 
 func (*TranscribeStreamResponse_Config) isTranscribeStreamResponse_OneofConfig() {}
 
-// A request to transcribe an audio file
+// <p>A request to transcribe an audio file</p>
 type TranscribeFileRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// wav file to transcribe
@@ -2098,7 +2100,7 @@ func (x *TranscribeFileRequest) GetConfig() *TranscribeRequestConfig {
 	return nil
 }
 
-// The response message for a transcribe file request
+// <p>The response message for a transcribe file request</p>
 type TranscribeFileResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// List of transcriptions with confidence level
@@ -2162,7 +2164,7 @@ func (x *TranscribeFileResponse) GetAudioUuid() string {
 	return ""
 }
 
-// The pipeline id for a specific pipeline configuration
+// <p>The pipeline id for a specific pipeline configuration</p>
 type S2TPipelineId struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// id of the model that will generate audio
@@ -2208,7 +2210,7 @@ func (x *S2TPipelineId) GetId() string {
 	return ""
 }
 
-// Request to list all speech-to-text pipelines. Optionally also filter criteria can be set
+// <p>Request to list all speech-to-text pipelines. Optionally also filter criteria can be set</p>
 type ListS2TPipelinesRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Filter for languages
@@ -2282,7 +2284,7 @@ func (x *ListS2TPipelinesRequest) GetRegisteredOnly() bool {
 	return false
 }
 
-// ListS2tPipelinesResponse is used to return a list of all speech-to-text pipelines.
+// <p>ListS2tPipelinesResponse is used to return a list of all speech-to-text pipelines.</p>
 type ListS2TPipelinesResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// A list of <code>Speech2TextConfig</code> message instances containing the configuration of each pipeline.
@@ -2330,7 +2332,7 @@ func (x *ListS2TPipelinesResponse) GetPipelineConfigs() []*Speech2TextConfig {
 	return nil
 }
 
-// ListS2tLanguagesRequest is used to request a list of available languages. Optionally, filters can be set.
+// <p>ListS2tLanguagesRequest is used to request a list of available languages. Optionally, filters can be set.</p>
 type ListS2TLanguagesRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Filter for domains.  Example: [&quot;medical&quot;, &quot;finance&quot;]
@@ -2386,7 +2388,7 @@ func (x *ListS2TLanguagesRequest) GetPipelineOwners() []string {
 	return nil
 }
 
-// Response message to list available languages
+// <p>Response message to list available languages</p>
 type ListS2TLanguagesResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// available languages
@@ -2432,7 +2434,7 @@ func (x *ListS2TLanguagesResponse) GetLanguages() []string {
 	return nil
 }
 
-// Request message to list available domains. Optionally also filters can be set.
+// <p>Request message to list available domains. Optionally also filters can be set.</p>
 type ListS2TDomainsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Filter for languages
@@ -2487,7 +2489,7 @@ func (x *ListS2TDomainsRequest) GetPipelineOwners() []string {
 	return nil
 }
 
-// Response message to list available domains
+// <p>Response message to list available domains</p>
 type ListS2TDomainsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// domains available. Example: [&quot;medical&quot;, &quot;finance&quot;]
@@ -2533,7 +2535,7 @@ func (x *ListS2TDomainsResponse) GetDomains() []string {
 	return nil
 }
 
-// S2tGetServiceInfoResponse is used to return version information about the speech-to-text service.
+// <p>S2tGetServiceInfoResponse is used to return version information about the speech-to-text service.</p>
 type S2TGetServiceInfoResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Version number based on semantic versioning, e.g. &quot;4.2.0&quot;.
@@ -2579,7 +2581,7 @@ func (x *S2TGetServiceInfoResponse) GetVersion() string {
 	return ""
 }
 
-// Speech2TextConfig is a configuration message for the speech-to-text pipeline
+// <p>Speech2TextConfig is a configuration message for the speech-to-text pipeline</p>
 type Speech2TextConfig struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Unique identifier for the configuration.
@@ -2688,7 +2690,7 @@ func (x *Speech2TextConfig) GetLogging() *Logging {
 	return nil
 }
 
-// S2tDescription contains descriptive information about the speech-to-text pipeline.
+// <p>S2tDescription contains descriptive information about the speech-to-text pipeline.</p>
 type S2TDescription struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Language of the speech-to-text system.
@@ -2761,7 +2763,7 @@ func (x *S2TDescription) GetComments() string {
 	return ""
 }
 
-// S2tInference contains information about inference models used in the speech-to-text pipeline.
+// <p>S2tInference contains information about inference models used in the speech-to-text pipeline.</p>
 type S2TInference struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Configuration for the acoustic models.
@@ -2825,7 +2827,7 @@ func (x *S2TInference) GetInferenceBackend() InferenceBackend {
 	return InferenceBackend_INFERENCE_BACKEND_UNKNOWN
 }
 
-// AcousticModels contains information about different types of acoustic models.
+// <p>AcousticModels contains information about different types of acoustic models.</p>
 type AcousticModels struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Type of the acoustic model.
@@ -2952,7 +2954,7 @@ func (x *AcousticModels) GetParakeet() *Parakeet {
 	return nil
 }
 
-// S2tCloudServiceAmazon message contains settings for the Amazon web service Cloud service inference.
+// <p>S2tCloudServiceAmazon message contains settings for the Amazon web service Cloud service inference.</p>
 type S2TCloudServiceAmazon struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Language of the audio to transcribe by Amazon web service s2t cloud service. It should be 4-letter language code
@@ -3052,7 +3054,7 @@ func (x *S2TCloudServiceAmazon) GetVocabularyName() string {
 	return ""
 }
 
-// S2tCloudServiceDeepgram message contains settings for the Deepgram Cloud service inference.
+// <p>S2tCloudServiceDeepgram message contains settings for the Deepgram Cloud service inference.</p>
 type S2TCloudServiceDeepgram struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Model name from one of the speech-to-text models provided by Deepgram for the desired use-case.
@@ -3160,7 +3162,7 @@ func (x *S2TCloudServiceDeepgram) GetDictation() bool {
 	return false
 }
 
-// S2tCloudServiceGoogle message contains settings for the Google Cloud service inference.
+// <p>S2tCloudServiceGoogle message contains settings for the Google Cloud service inference.</p>
 type S2TCloudServiceGoogle struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Model name from one of the speech-to-text models provided by Google for the desired use-case.
@@ -3268,7 +3270,7 @@ func (x *S2TCloudServiceGoogle) GetMaxAlternatives() int32 {
 	return 0
 }
 
-// S2tCloudServiceMicrosoft message contains settings for the Microsoft Azure Cloud service inference.
+// <p>S2tCloudServiceMicrosoft message contains settings for the Microsoft Azure Cloud service inference.</p>
 type S2TCloudServiceMicrosoft struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Language of the audio to transcribe by Microsoft Azure s2t cloud service. It should be 4-letter language code
@@ -3335,7 +3337,7 @@ func (x *S2TCloudServiceMicrosoft) GetUseDetailedOutputFormat() bool {
 	return false
 }
 
-// Whisper contains information about the Whisper model.
+// <p>Whisper contains information about the Whisper model.</p>
 type Whisper struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Path to the model.
@@ -3408,7 +3410,7 @@ func (x *Whisper) GetTask() string {
 	return ""
 }
 
-// WhisperTriton contains information about the Whisper model using Triton.
+// <p>WhisperTriton contains information about the Whisper model using Triton.</p>
 type WhisperTriton struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Path to the processor.
@@ -3517,7 +3519,7 @@ func (x *WhisperTriton) GetTritonServerPort() int64 {
 	return 0
 }
 
-// Wav2Vec contains information about the Wav2Vec model.
+// <p>Wav2Vec contains information about the Wav2Vec model.</p>
 type Wav2Vec struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Path to the model.
@@ -3572,7 +3574,7 @@ func (x *Wav2Vec) GetUseGpu() bool {
 	return false
 }
 
-// Wav2VecTriton contains information about the Wav2Vec model using Triton.
+// <p>Wav2VecTriton contains information about the Wav2Vec model using Triton.</p>
 type Wav2VecTriton struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Path to the processor.
@@ -3663,7 +3665,7 @@ func (x *Wav2VecTriton) GetTritonServerPort() int64 {
 	return 0
 }
 
-// Parakeet contains information about the Parakeet model.
+// <p>Parakeet contains information about the Parakeet model.</p>
 type Parakeet struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Name of the Triton model.
@@ -3745,7 +3747,7 @@ func (x *Parakeet) GetTritonServerPort() int64 {
 	return 0
 }
 
-// PtFiles contains information about PT files.
+// <p>PtFiles contains information about PT files.</p>
 type PtFiles struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Path to the PT files.
@@ -3800,7 +3802,7 @@ func (x *PtFiles) GetStep() string {
 	return ""
 }
 
-// CkptFile contains information about checkpoint files.
+// <p>CkptFile contains information about checkpoint files.</p>
 type CkptFile struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Path to the checkpoint file.
@@ -3846,7 +3848,7 @@ func (x *CkptFile) GetPath() string {
 	return ""
 }
 
-// LanguageModels contains information about language models.
+// <p>LanguageModels contains information about language models.</p>
 type LanguageModels struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Path to the directory of language models.
@@ -3928,7 +3930,7 @@ func (x *LanguageModels) GetBeamSearchScorerBeta() float32 {
 	return 0
 }
 
-// StreamingServer contains information about the streaming server.
+// <p>StreamingServer contains information about the streaming server.</p>
 type StreamingServer struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Hostname of the streaming server.
@@ -4001,7 +4003,7 @@ func (x *StreamingServer) GetStreamingSpeechRecognition() *StreamingSpeechRecogn
 	return nil
 }
 
-// StreamingSpeechRecognition contains information about streaming speech recognition settings.
+// <p>StreamingSpeechRecognition contains information about streaming speech recognition settings.</p>
 type StreamingSpeechRecognition struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Indicates whether to transcribe non-final results for every stream of this pipeline. Unset: the server
@@ -4109,9 +4111,14 @@ func (x *StreamingSpeechRecognition) GetTranscribeNotFinalPeriodSeconds() float3
 	return 0
 }
 
-// TurnDetectionOptions configures turn detection: deciding, at a pause of the caller, whether the caller has finished the turn. Exactly one turn detector is chosen by <code>oneof_turn_detector</code>; the fields outside it apply to every detector.
-//
-// Precedence for every field: the request config's value (<code>TranscribeRequestConfig.utterance_detection.turn_detection</code>), then the pipeline config's value (<code>StreamingSpeechRecognition.turn_detection</code>), then the server's configured value. When the request config chooses a different detector than the pipeline config, the request config's detector is used with only its own fields: none of the pipeline config's detector fields carry over.
+// <p>TurnDetectionOptions configures turn detection: deciding, at a pause of the caller, whether the caller has
+// finished the turn. Exactly one turn detector is chosen by <code>oneof_turn_detector</code>; the fields outside it
+// apply to every detector.</p>
+// <p>Precedence for every field: the request config's value
+// (<code>TranscribeRequestConfig.utterance_detection.turn_detection</code>), then the pipeline config's value
+// (<code>StreamingSpeechRecognition.turn_detection</code>), then the server's configured value. When the request
+// config chooses a different detector than the pipeline config, the request config's detector is used with only
+// its own fields: none of the pipeline config's detector fields carry over.</p>
 type TurnDetectionOptions struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Optional. Indicates if the turn-detection feature is active.
@@ -4351,7 +4358,8 @@ func (*TurnDetectionOptions_TurnDetectionOndewoDeFusionOptions) isTurnDetectionO
 func (*TurnDetectionOptions_TurnDetectionPipecatSmartTurnOptions) isTurnDetectionOptions_OneofTurnDetector() {
 }
 
-// TurnDetectionChatLlmOptions configures a chat LLM as the turn detector: the LLM is asked, with the prompts below and the transcription of the turn, whether the caller has finished.
+// <p>TurnDetectionChatLlmOptions configures a chat LLM as the turn detector: the LLM is asked, with the prompts
+// below and the transcription of the turn, whether the caller has finished.</p>
 type TurnDetectionChatLlmOptions struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Optional. The OpenAI-compatible endpoint and model of the chat LLM. Unset fields take the server's
@@ -4417,7 +4425,10 @@ func (x *TurnDetectionChatLlmOptions) GetUserPrompt() string {
 	return ""
 }
 
-// TurnDetectionEndOfUtteranceLlmOptions configures an end-of-utterance LLM (LiveKit-shaped, e.g. <code>livekit/turn-detector</code>) as the turn detector: the model scores the probability of the end-of-utterance token after the turn's transcription and, when <code>TurnDetectionOptions.turn_detection_conversation_context</code> is set, the turns before it.
+// <p>TurnDetectionEndOfUtteranceLlmOptions configures an end-of-utterance LLM (LiveKit-shaped, e.g.
+// <code>livekit/turn-detector</code>) as the turn detector: the model scores the probability of the
+// end-of-utterance token after the turn's transcription and, when
+// <code>TurnDetectionOptions.turn_detection_conversation_context</code> is set, the turns before it.</p>
 type TurnDetectionEndOfUtteranceLlmOptions struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Optional. The OpenAI-compatible endpoint and served model name. Unset fields take the server's configured
@@ -4510,7 +4521,8 @@ func (x *TurnDetectionEndOfUtteranceLlmOptions) GetExactProbability() bool {
 	return false
 }
 
-// TurnDetectionOndewoDeOptions configures the ONDEWO German turn-detection model as the turn detector. It judges the turn from its text and word timing and is served by vLLM.
+// <p>TurnDetectionOndewoDeOptions configures the ONDEWO German turn-detection model as the turn detector. It judges
+// the turn from its text and word timing and is served by vLLM.</p>
 type TurnDetectionOndewoDeOptions struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Optional. The vLLM deployment: <code>base_url</code>, <code>api_key</code> and <code>timeout</code> address
@@ -4571,7 +4583,9 @@ func (x *TurnDetectionOndewoDeOptions) GetEndOfTurnProbabilityThreshold() float3
 	return 0
 }
 
-// TurnDetectionOndewoDeFusionOptions configures the ONDEWO German fusion turn detector. It combines the ONDEWO German text model on vLLM, acoustic heads on Triton and signals computed from the stream into one end-of-turn probability. The Triton heads, the text model's served name and the weights file are server settings.
+// <p>TurnDetectionOndewoDeFusionOptions configures the ONDEWO German fusion turn detector. It combines the ONDEWO
+// German text model on vLLM, acoustic heads on Triton and signals computed from the stream into one end-of-turn
+// probability. The Triton heads, the text model's served name and the weights file are server settings.</p>
 type TurnDetectionOndewoDeFusionOptions struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Optional. Addresses the vLLM deployment of the text model (<code>base_url</code>, <code>api_key</code>,
@@ -4629,9 +4643,9 @@ func (x *TurnDetectionOndewoDeFusionOptions) GetEndOfTurnProbabilityThreshold() 
 	return 0
 }
 
-// TurnDetectionPipecatSmartTurnOptions configures pipecat Smart Turn v3.2 as the turn detector. It judges the turn from the caller's audio alone and is served by Triton.
-//
-// Model: <a href="https://github.com/pipecat-ai/smart-turn">pipecat Smart Turn</a>
+// <p>TurnDetectionPipecatSmartTurnOptions configures pipecat Smart Turn v3.2 as the turn detector. It judges the
+// turn from the caller's audio alone and is served by Triton.</p>
+// <p>Model: <a href="https://github.com/pipecat-ai/smart-turn">pipecat Smart Turn</a></p>
 type TurnDetectionPipecatSmartTurnOptions struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Optional. Full name of the Triton model. Unset = the server's configured value (default:
@@ -4735,7 +4749,9 @@ func (x *TurnDetectionPipecatSmartTurnOptions) GetEndOfTurnProbabilityThreshold(
 	return 0
 }
 
-// TurnDetectionConversationContext carries the latest turns of the conversation for <code>TurnDetectionEndOfUtteranceLlmOptions</code> (see <code>TurnDetectionOptions.turn_detection_conversation_context</code>). No other detector reads it.
+// <p>TurnDetectionConversationContext carries the latest turns of the conversation for
+// <code>TurnDetectionEndOfUtteranceLlmOptions</code> (see
+// <code>TurnDetectionOptions.turn_detection_conversation_context</code>). No other detector reads it.</p>
 type TurnDetectionConversationContext struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The turns of the conversation, oldest first. They EXCLUDE the caller's utterance under evaluation, which
@@ -4782,7 +4798,8 @@ func (x *TurnDetectionConversationContext) GetTurnDetectionContextTurns() []*Tur
 	return nil
 }
 
-// One turn of the conversation context of the turn detection, read only by <code>TurnDetectionEndOfUtteranceLlmOptions</code>.
+// <p>One turn of the conversation context of the turn detection, read only by
+// <code>TurnDetectionEndOfUtteranceLlmOptions</code>.</p>
 type TurnDetectionContextTurn struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Who spoke the turn.
@@ -4837,7 +4854,8 @@ func (x *TurnDetectionContextTurn) GetText() string {
 	return ""
 }
 
-// TurnDetectionHoldBands carries the hold bands of <code>TurnDetectionEndOfUtteranceLlmOptions</code>. No other detector reads them.
+// <p>TurnDetectionHoldBands carries the hold bands of <code>TurnDetectionEndOfUtteranceLlmOptions</code>. No other
+// detector reads them.</p>
 type TurnDetectionHoldBands struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The bands, each holding a turn judged finished with a probability below its upper bound: the first band,
@@ -4885,7 +4903,7 @@ func (x *TurnDetectionHoldBands) GetTurnDetectionHoldBands() []*TurnDetectionHol
 	return nil
 }
 
-// One hold band of <code>TurnDetectionEndOfUtteranceLlmOptions</code>.
+// <p>One hold band of <code>TurnDetectionEndOfUtteranceLlmOptions</code>.</p>
 type TurnDetectionHoldBand struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The exclusive upper bound of the end-of-utterance probabilities this band covers, valid range: 0 - 1.
@@ -4941,7 +4959,7 @@ func (x *TurnDetectionHoldBand) GetMaxSilenceSeconds() float32 {
 	return 0
 }
 
-// Configuration options for OpenAI client chat completion requests used in turn detection and LLM post-processing.
+// <p>Configuration options for OpenAI client chat completion requests used in turn detection and LLM post-processing.</p>
 type OpenaiLlmOptions struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Optional. The API key used to authenticate with the OpenAI API.
@@ -5327,7 +5345,7 @@ func (x *OpenaiLlmOptions) GetExtraBody() *structpb.Struct {
 	return nil
 }
 
-// VoiceActivityDetection contains information about voice activity detection settings.
+// <p>VoiceActivityDetection contains information about voice activity detection settings.</p>
 type VoiceActivityDetection struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Deprecated in favour of <code>vad_method</code>, but still honoured so that configurations
@@ -5434,9 +5452,8 @@ func (x *VoiceActivityDetection) GetTsdMethod() TsdMethod {
 	return TsdMethod_TSD_METHOD_UNSPECIFIED
 }
 
-// Pyannote contains configuration for the Pyannote voice activity detection model.
-//
-// Library: <a href="https://github.com/pyannote/pyannote-audio/blob/develop/tutorials/voice_activity_detection.ipynb">pyannote-audio</a>
+// <p>Pyannote contains configuration for the Pyannote voice activity detection model.</p>
+// <p>Library: <a href="https://github.com/pyannote/pyannote-audio/blob/develop/tutorials/voice_activity_detection.ipynb">pyannote-audio</a></p>
 type Pyannote struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Full name of the Pyannote model.
@@ -5529,11 +5546,11 @@ func (x *Pyannote) GetTritonServerPort() int64 {
 	return 0
 }
 
-// Silero contains configuration for the Silero voice activity detection model.
-//
-// Unlike <code>Pyannote</code>, Silero is configured with its own parameters rather than <code>(min_duration_on, min_duration_off)</code>. They carry exactly the meaning they have upstream in <code>get_speech_timestamps</code> / <code>VADIterator</code>.
-//
-// Library: <a href="https://github.com/snakers4/silero-vad">silero-vad</a>
+// <p>Silero contains configuration for the Silero voice activity detection model.</p>
+// <p>Unlike <code>Pyannote</code>, Silero is configured with its own parameters rather than
+// <code>(min_duration_on, min_duration_off)</code>. They carry exactly the meaning they have
+// upstream in <code>get_speech_timestamps</code> / <code>VADIterator</code>.</p>
+// <p>Library: <a href="https://github.com/snakers4/silero-vad">silero-vad</a></p>
 type Silero struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Full name of the Silero model.
@@ -5652,9 +5669,11 @@ func (x *Silero) GetTritonServerPort() int64 {
 	return 0
 }
 
-// WespeakerTsd contains configuration for the WeSpeaker target-speaker detection (TSD) model. Given a reference speaker embedding, it decides whether a newly detected utterance was spoken by the same person, so that speech from a different speaker (e.g. background noise, crosstalk, or a barge-in) can be rejected.
-//
-// Library: <a href="https://huggingface.co/pyannote/wespeaker-voxceleb-resnet34-LM">wespeaker-voxceleb-resnet34-LM</a>
+// <p>WespeakerTsd contains configuration for the WeSpeaker target-speaker detection (TSD)
+// model. Given a reference speaker embedding, it decides whether a newly detected utterance
+// was spoken by the same person, so that speech from a different speaker (e.g. background
+// noise, crosstalk, or a barge-in) can be rejected.</p>
+// <p>Library: <a href="https://huggingface.co/pyannote/wespeaker-voxceleb-resnet34-LM">wespeaker-voxceleb-resnet34-LM</a></p>
 type WespeakerTsd struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Indicates if target-speaker detection is active.
@@ -5761,7 +5780,7 @@ func (x *WespeakerTsd) GetReferenceMaxLength() float32 {
 	return 0
 }
 
-// PostProcessing contains the configuration for post-processing.
+// <p>PostProcessing contains the configuration for post-processing.</p>
 type PostProcessing struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// List of names of active post-processors.
@@ -5816,7 +5835,7 @@ func (x *PostProcessing) GetPostProcessors() *PostProcessors {
 	return nil
 }
 
-// PostProcessors contains configurations for post-processors.
+// <p>PostProcessors contains configurations for post-processors.</p>
 type PostProcessors struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Configuration of the SymSpell spelling correction.
@@ -5880,7 +5899,7 @@ func (x *PostProcessors) GetLlmPostProcessing() *S2TLlmPostProcessing {
 	return nil
 }
 
-// SymSpell contains configuration for the SymSpell spelling correction.
+// <p>SymSpell contains configuration for the SymSpell spelling correction.</p>
 type SymSpell struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Path to the dictionary used by symspell
@@ -5945,7 +5964,7 @@ func (x *SymSpell) GetPrefixLength() int64 {
 	return 0
 }
 
-// S2tNormalization contains configuration for the speech-to-text normalization.
+// <p>S2tNormalization contains configuration for the speech-to-text normalization.</p>
 type S2TNormalization struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Language for normalization of transcriptions.
@@ -6000,7 +6019,7 @@ func (x *S2TNormalization) GetPipeline() []string {
 	return nil
 }
 
-// S2tLlmPostProcessing contains configuration for the speech-to-text postprocessing with LLM.
+// <p>S2tLlmPostProcessing contains configuration for the speech-to-text postprocessing with LLM.</p>
 type S2TLlmPostProcessing struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Optional. Configuration options for the OpenAI client used for post-processing.
@@ -6145,7 +6164,7 @@ func (x *S2TLlmPostProcessing) GetS2TLlmPostProcessingUserPromptOptions() *S2TLl
 	return nil
 }
 
-// Configuration of the options to translation task in LLM post-processing.
+// <p>Configuration of the options to translation task in LLM post-processing.</p>
 type S2TLlmPostProcessingTranslationOptions struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Optional. Indicates if the translation task of LLM post-processing is active.
@@ -6209,7 +6228,7 @@ func (x *S2TLlmPostProcessingTranslationOptions) GetPrompt() string {
 	return ""
 }
 
-// Configuration of the options to inverse-normalization task in LLM post-processing.
+// <p>Configuration of the options to inverse-normalization task in LLM post-processing.</p>
 type S2TLlmPostProcessingInverseNormalizationOptions struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Optional. Indicates if the inverse-normalization task of LLM post-processing is active.
@@ -6309,7 +6328,7 @@ func (x *S2TLlmPostProcessingInverseNormalizationOptions) GetTimeZone() *S2TLlmP
 	return nil
 }
 
-// Configuration of the options to normalization task in LLM post-processing.
+// <p>Configuration of the options to normalization task in LLM post-processing.</p>
 type S2TLlmPostProcessingNormalizationOptions struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Optional. Indicates if the normalization task of LLM post-processing is active.
@@ -6409,7 +6428,7 @@ func (x *S2TLlmPostProcessingNormalizationOptions) GetTimeZone() *S2TLlmPostProc
 	return nil
 }
 
-// Configuration of the options to summarization task in LLM post-processing.
+// <p>Configuration of the options to summarization task in LLM post-processing.</p>
 type S2TLlmPostProcessingSummarizationOptions struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Optional. Indicates if the summarization task of LLM post-processing is active.
@@ -6482,7 +6501,9 @@ func (x *S2TLlmPostProcessingSummarizationOptions) GetMaxChars() int32 {
 	return 0
 }
 
-// Common configuration for an individual LLM post-processing sub-task (e.g. email, phone number, date and time, credit card number, social security number, time zone). Used by both normalization and inverse-normalization tasks.
+// <p>Common configuration for an individual LLM post-processing sub-task (e.g. email, phone number,
+// date and time, credit card number, social security number, time zone).
+// Used by both normalization and inverse-normalization tasks.</p>
 type S2TLlmPostProcessingSubTaskOptions struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Optional. Indicates if this sub-task is active.
@@ -6538,7 +6559,7 @@ func (x *S2TLlmPostProcessingSubTaskOptions) GetPrompt() string {
 	return ""
 }
 
-// Logging contains configuration for logging.
+// <p>Logging contains configuration for logging.</p>
 type Logging struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Type of logging.
@@ -6593,7 +6614,7 @@ func (x *Logging) GetPath() string {
 	return ""
 }
 
-// ListS2tLanguageModelsRequest is used to request a list of available language models for specified pipelines.
+// <p>ListS2tLanguageModelsRequest is used to request a list of available language models for specified pipelines.</p>
 type ListS2TLanguageModelsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// List of pipeline IDs to retrieve their available language models.
@@ -6640,7 +6661,7 @@ func (x *ListS2TLanguageModelsRequest) GetIds() []string {
 	return nil
 }
 
-// LanguageModelPipelineId contains information about a pipeline and its available language models.
+// <p>LanguageModelPipelineId contains information about a pipeline and its available language models.</p>
 type LanguageModelPipelineId struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// A pipeline ID. Example: &quot;pipeline_1&quot;
@@ -6695,7 +6716,7 @@ func (x *LanguageModelPipelineId) GetModelNames() []string {
 	return nil
 }
 
-// ListS2tLanguageModelsResponse is used to return the available language models for specified pipelines.
+// <p>ListS2tLanguageModelsResponse is used to return the available language models for specified pipelines.</p>
 type ListS2TLanguageModelsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Response is a list of <code>LanguageModelPipelineId</code>, where each element contains a pipeline ID and its associated
@@ -6744,7 +6765,7 @@ func (x *ListS2TLanguageModelsResponse) GetLmPipelineIds() []*LanguageModelPipel
 	return nil
 }
 
-// CreateUserLanguageModelRequest is used to request the creation of a new user-specific language model.
+// <p>CreateUserLanguageModelRequest is used to request the creation of a new user-specific language model.</p>
 type CreateUserLanguageModelRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Name of the language model to create. Example: &quot;user_lm_1&quot;
@@ -6790,7 +6811,7 @@ func (x *CreateUserLanguageModelRequest) GetLanguageModelName() string {
 	return ""
 }
 
-// DeleteUserLanguageModelRequest is used to request the deletion of a user-specific language model.
+// <p>DeleteUserLanguageModelRequest is used to request the deletion of a user-specific language model.</p>
 type DeleteUserLanguageModelRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Name of the language model to delete. Example: &quot;user_lm_1&quot;
@@ -6836,7 +6857,7 @@ func (x *DeleteUserLanguageModelRequest) GetLanguageModelName() string {
 	return ""
 }
 
-// AddDataToUserLanguageModelRequest is used to request the addition of data to a user-specific language model.
+// <p>AddDataToUserLanguageModelRequest is used to request the addition of data to a user-specific language model.</p>
 type AddDataToUserLanguageModelRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Name of the language model to which to add data. Example: &quot;user_lm_1&quot;
@@ -6892,7 +6913,7 @@ func (x *AddDataToUserLanguageModelRequest) GetZippedData() []byte {
 	return nil
 }
 
-// TrainUserLanguageModelRequest is used to request the training of a user-specific language model.
+// <p>TrainUserLanguageModelRequest is used to request the training of a user-specific language model.</p>
 type TrainUserLanguageModelRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Name of the language model to train. Example: &quot;user_lm_1&quot;
@@ -6947,9 +6968,8 @@ func (x *TrainUserLanguageModelRequest) GetOrder() int64 {
 	return 0
 }
 
-// The request message for <code>ListS2tNormalizationPipelines</code>.
-//
-// Filter pipelines by attributes in request.
+// <p>The request message for <code>ListS2tNormalizationPipelines</code>.</p>
+// <p>Filter pipelines by attributes in request.</p>
 type ListS2TNormalizationPipelinesRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Optional. Define the language.
@@ -6995,7 +7015,7 @@ func (x *ListS2TNormalizationPipelinesRequest) GetLanguage() string {
 	return ""
 }
 
-// The response message for <code>ListS2tNormalizationPipelines</code>.
+// <p>The response message for <code>ListS2tNormalizationPipelines</code>.</p>
 type ListS2TNormalizationPipelinesResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Representation of a list of normalization pipelines configurations.

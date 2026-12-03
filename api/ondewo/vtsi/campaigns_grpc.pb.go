@@ -77,7 +77,7 @@ const (
 //
 // So a campaign default is a per-call value for every call that does not set its own: it wins over the deployment-wide setting. Example: a campaign whose <code>campaign_common_services_config.voice_interaction_config.interruption_handling_config</code> sets <code>enabled = true</code> lets the callee interrupt the bot on every call of the campaign; an entry that sets <code>enabled = false</code> turns it off for that one call only.
 //
-// Partial responses: <code>ListCampaigns</code>, <code>ListCampaignCalls</code>, <code>CreateCampaign</code>, <code>GetCampaign</code>, <code>UpdateCampaign</code>, <code>DeleteCampaign</code> (paths of <code>DeleteCampaignResponse</code>), the four lifecycle RPCs <code>StartCampaign</code>, <code>StopCampaign</code>, <code>HardStopCampaign</code> and <code>ResumeCampaign</code>, <code>CloneCampaign</code> and <code>GetCampaignCall</code> accept an optional <code>field_mask</code> naming the field paths of the returned resource (for a listing: of each listed element) to populate. A mask never changes what the RPC does. Unset or empty returns every field (one exception: <code>ListCampaigns</code> returns <code>campaign_callers</code> and <code>campaign_callers_truncated</code> only when its mask names them); the identifying <code>name</code> is always populated; an unknown path is rejected with <code>INVALID_ARGUMENT</code> naming it; nested paths through singular message fields (e.g. <code>statistics.completed</code>) are allowed, a path below a repeated or map field is not. The mask is applied after any role-based redaction, so it can only narrow what the caller may see.
+// Partial responses: <code>ListCampaigns</code>, <code>ListCampaignCalls</code>, <code>CreateCampaign</code>, <code>GetCampaign</code>, <code>UpdateCampaign</code>, <code>DeleteCampaign</code> (paths of <code>DeleteCampaignResponse</code>), the four lifecycle RPCs <code>StartCampaign</code>, <code>StopCampaign</code>, <code>HardStopCampaign</code> and <code>ResumeCampaign</code>, <code>CloneCampaign</code> and <code>GetCampaignCall</code> accept an optional <code>field_mask</code> naming the field paths of the returned resource (for a listing: of each listed element) to populate. A mask never changes what the RPC does. Unset or empty returns every field (one exception: <code>ListCampaigns</code> returns <code>campaign_callers</code>, <code>campaign_callers_truncated</code> and <code>outcome_configurations</code> only when its mask names them); the identifying <code>name</code> is always populated; an unknown path is rejected with <code>INVALID_ARGUMENT</code> naming it; nested paths through singular message fields (e.g. <code>statistics.completed</code>) are allowed, a path below a repeated or map field is not. The mask is applied after any role-based redaction, so it can only narrow what the caller may see.
 //
 // Callers and calls of a campaign: <code>Campaign.campaign_callers</code> names the callers that placed its calls (bounded); <code>Calls.ListCallers</code> with <code>ListCallersRequest.campaign_name</code> / <code>campaign_display_name</code> lists them paginated as <code>Caller</code> resources, and <code>Calls.ListCalls</code> with <code>CallFilter.campaign_name</code> / <code>campaign_display_name</code> lists the calls they placed as <code>Call</code> resources.
 //
@@ -98,7 +98,8 @@ type CampaignsClient interface {
 	// <p>Errors: <code>NOT_FOUND</code> if the project does not exist; <code>ALREADY_EXISTS</code> if
 	// the <code>display_name</code> is used in the project; <code>INVALID_ARGUMENT</code> for a malformed
 	// <code>vtsi_project_name</code>, an output-only field that was set, an out-of-range value, an invalid
-	// <code>calling_window</code>, a malformed <code>idempotency_key</code>, an <code>idempotency_key</code>
+	// <code>calling_window</code> or <code>outcome_configurations</code>, a malformed
+	// <code>idempotency_key</code>, an <code>idempotency_key</code>
 	// reused with a different request or an unknown <code>field_mask</code> path; <code>ABORTED</code> while
 	// a first attempt with the same <code>idempotency_key</code> is still running.</p>
 	CreateCampaign(ctx context.Context, in *CreateCampaignRequest, opts ...grpc.CallOption) (*Campaign, error)
@@ -111,7 +112,8 @@ type CampaignsClient interface {
 	// <p>Updates the fields named in <code>update_mask</code>: <code>display_name</code>,
 	// <code>max_parallel_calls</code>, <code>max_attempts</code>, <code>retry_delay</code>,
 	// <code>campaign_common_services_config</code>, <code>campaign_sip_caller_config</code> and
-	// <code>calling_window</code> (each also by a nested sub-path). Allowed in every state. A changed
+	// <code>calling_window</code> (each also by a nested sub-path), and <code>outcome_configurations</code> (the
+	// whole list only). Allowed in every state. A changed
 	// <code>calling_window</code> applies from the next dispatch decision (within about one second); it never
 	// ends a running call. Lowering <code>max_parallel_calls</code>
 	// never ends a running call: the campaign starts no new call until fewer than the new maximum are
@@ -122,8 +124,9 @@ type CampaignsClient interface {
 	// <p>Emits <code>VTSI_EVENT_CAMPAIGN_UPDATED</code> (attribute <code>updated_fields</code>) and, when
 	// <code>max_parallel_calls</code> changed, <code>VTSI_EVENT_CAMPAIGN_MAX_PARALLEL_CALLS_CHANGED</code>.</p>
 	// <p>Errors: <code>NOT_FOUND</code>; <code>INVALID_ARGUMENT</code> for an empty mask, an unknown,
-	// output-only or immutable path, an out-of-range value, an invalid <code>calling_window</code> or an
-	// unknown <code>field_mask</code> path; <code>ALREADY_EXISTS</code> for a
+	// output-only or immutable path, a path below <code>outcome_configurations</code>, an out-of-range value,
+	// an invalid <code>calling_window</code> or <code>outcome_configurations</code>, or an unknown
+	// <code>field_mask</code> path; <code>ALREADY_EXISTS</code> for a
 	// <code>display_name</code> used by another campaign of the project; <code>ABORTED</code> when a concurrent
 	// update of the same campaign won (nothing was written; retry).</p>
 	UpdateCampaign(ctx context.Context, in *UpdateCampaignRequest, opts ...grpc.CallOption) (*Campaign, error)
@@ -152,8 +155,9 @@ type CampaignsClient interface {
 	DeleteCampaign(ctx context.Context, in *DeleteCampaignRequest, opts ...grpc.CallOption) (*DeleteCampaignResponse, error)
 	// <p>Lists the campaigns of a project, filtered, ordered by <code>ListCampaignsRequest.order_by</code>
 	// (newest first by default) and paged, each with its
-	// statistics. <code>campaign_callers</code> and <code>campaign_callers_truncated</code> are left empty
-	// unless <code>field_mask</code> names them, and a page that carries them holds at most 20 campaigns (see
+	// statistics. <code>campaign_callers</code>, <code>campaign_callers_truncated</code> and
+	// <code>outcome_configurations</code> are left empty unless <code>field_mask</code> names them, and a page
+	// that carries the callers holds at most 20 campaigns (see
 	// <code>ListCampaignsRequest.field_mask</code>).</p>
 	// <p>Errors: <code>NOT_FOUND</code> if the project does not exist; <code>INVALID_ARGUMENT</code>
 	// for a malformed <code>vtsi_project_name</code>, a negative <code>page_size</code>, a foreign
@@ -318,7 +322,8 @@ type CampaignsClient interface {
 	// stored credentials of its call defaults are preserved without ever being returned to the client (a
 	// Get-then-Create round trip would copy the REDACTED defaults). Copied: <code>max_parallel_calls</code>,
 	// <code>max_attempts</code>, <code>retry_delay</code>, <code>campaign_common_services_config</code>,
-	// <code>campaign_sip_caller_config</code> and <code>calling_window</code>. Not copied: the state (the
+	// <code>campaign_sip_caller_config</code>, <code>calling_window</code> and
+	// <code>outcome_configurations</code>. Not copied: the state (the
 	// clone is <code>CAMPAIGN_STATE_CREATED</code>), statistics, callers and every other output-only
 	// field.</p>
 	// <p>With <code>include_calls</code>, the source&apos;s calls whose state is in <code>call_states</code>
@@ -549,7 +554,7 @@ func (c *campaignsClient) CloneCampaign(ctx context.Context, in *CloneCampaignRe
 //
 // So a campaign default is a per-call value for every call that does not set its own: it wins over the deployment-wide setting. Example: a campaign whose <code>campaign_common_services_config.voice_interaction_config.interruption_handling_config</code> sets <code>enabled = true</code> lets the callee interrupt the bot on every call of the campaign; an entry that sets <code>enabled = false</code> turns it off for that one call only.
 //
-// Partial responses: <code>ListCampaigns</code>, <code>ListCampaignCalls</code>, <code>CreateCampaign</code>, <code>GetCampaign</code>, <code>UpdateCampaign</code>, <code>DeleteCampaign</code> (paths of <code>DeleteCampaignResponse</code>), the four lifecycle RPCs <code>StartCampaign</code>, <code>StopCampaign</code>, <code>HardStopCampaign</code> and <code>ResumeCampaign</code>, <code>CloneCampaign</code> and <code>GetCampaignCall</code> accept an optional <code>field_mask</code> naming the field paths of the returned resource (for a listing: of each listed element) to populate. A mask never changes what the RPC does. Unset or empty returns every field (one exception: <code>ListCampaigns</code> returns <code>campaign_callers</code> and <code>campaign_callers_truncated</code> only when its mask names them); the identifying <code>name</code> is always populated; an unknown path is rejected with <code>INVALID_ARGUMENT</code> naming it; nested paths through singular message fields (e.g. <code>statistics.completed</code>) are allowed, a path below a repeated or map field is not. The mask is applied after any role-based redaction, so it can only narrow what the caller may see.
+// Partial responses: <code>ListCampaigns</code>, <code>ListCampaignCalls</code>, <code>CreateCampaign</code>, <code>GetCampaign</code>, <code>UpdateCampaign</code>, <code>DeleteCampaign</code> (paths of <code>DeleteCampaignResponse</code>), the four lifecycle RPCs <code>StartCampaign</code>, <code>StopCampaign</code>, <code>HardStopCampaign</code> and <code>ResumeCampaign</code>, <code>CloneCampaign</code> and <code>GetCampaignCall</code> accept an optional <code>field_mask</code> naming the field paths of the returned resource (for a listing: of each listed element) to populate. A mask never changes what the RPC does. Unset or empty returns every field (one exception: <code>ListCampaigns</code> returns <code>campaign_callers</code>, <code>campaign_callers_truncated</code> and <code>outcome_configurations</code> only when its mask names them); the identifying <code>name</code> is always populated; an unknown path is rejected with <code>INVALID_ARGUMENT</code> naming it; nested paths through singular message fields (e.g. <code>statistics.completed</code>) are allowed, a path below a repeated or map field is not. The mask is applied after any role-based redaction, so it can only narrow what the caller may see.
 //
 // Callers and calls of a campaign: <code>Campaign.campaign_callers</code> names the callers that placed its calls (bounded); <code>Calls.ListCallers</code> with <code>ListCallersRequest.campaign_name</code> / <code>campaign_display_name</code> lists them paginated as <code>Caller</code> resources, and <code>Calls.ListCalls</code> with <code>CallFilter.campaign_name</code> / <code>campaign_display_name</code> lists the calls they placed as <code>Call</code> resources.
 //
@@ -570,7 +575,8 @@ type CampaignsServer interface {
 	// <p>Errors: <code>NOT_FOUND</code> if the project does not exist; <code>ALREADY_EXISTS</code> if
 	// the <code>display_name</code> is used in the project; <code>INVALID_ARGUMENT</code> for a malformed
 	// <code>vtsi_project_name</code>, an output-only field that was set, an out-of-range value, an invalid
-	// <code>calling_window</code>, a malformed <code>idempotency_key</code>, an <code>idempotency_key</code>
+	// <code>calling_window</code> or <code>outcome_configurations</code>, a malformed
+	// <code>idempotency_key</code>, an <code>idempotency_key</code>
 	// reused with a different request or an unknown <code>field_mask</code> path; <code>ABORTED</code> while
 	// a first attempt with the same <code>idempotency_key</code> is still running.</p>
 	CreateCampaign(context.Context, *CreateCampaignRequest) (*Campaign, error)
@@ -583,7 +589,8 @@ type CampaignsServer interface {
 	// <p>Updates the fields named in <code>update_mask</code>: <code>display_name</code>,
 	// <code>max_parallel_calls</code>, <code>max_attempts</code>, <code>retry_delay</code>,
 	// <code>campaign_common_services_config</code>, <code>campaign_sip_caller_config</code> and
-	// <code>calling_window</code> (each also by a nested sub-path). Allowed in every state. A changed
+	// <code>calling_window</code> (each also by a nested sub-path), and <code>outcome_configurations</code> (the
+	// whole list only). Allowed in every state. A changed
 	// <code>calling_window</code> applies from the next dispatch decision (within about one second); it never
 	// ends a running call. Lowering <code>max_parallel_calls</code>
 	// never ends a running call: the campaign starts no new call until fewer than the new maximum are
@@ -594,8 +601,9 @@ type CampaignsServer interface {
 	// <p>Emits <code>VTSI_EVENT_CAMPAIGN_UPDATED</code> (attribute <code>updated_fields</code>) and, when
 	// <code>max_parallel_calls</code> changed, <code>VTSI_EVENT_CAMPAIGN_MAX_PARALLEL_CALLS_CHANGED</code>.</p>
 	// <p>Errors: <code>NOT_FOUND</code>; <code>INVALID_ARGUMENT</code> for an empty mask, an unknown,
-	// output-only or immutable path, an out-of-range value, an invalid <code>calling_window</code> or an
-	// unknown <code>field_mask</code> path; <code>ALREADY_EXISTS</code> for a
+	// output-only or immutable path, a path below <code>outcome_configurations</code>, an out-of-range value,
+	// an invalid <code>calling_window</code> or <code>outcome_configurations</code>, or an unknown
+	// <code>field_mask</code> path; <code>ALREADY_EXISTS</code> for a
 	// <code>display_name</code> used by another campaign of the project; <code>ABORTED</code> when a concurrent
 	// update of the same campaign won (nothing was written; retry).</p>
 	UpdateCampaign(context.Context, *UpdateCampaignRequest) (*Campaign, error)
@@ -624,8 +632,9 @@ type CampaignsServer interface {
 	DeleteCampaign(context.Context, *DeleteCampaignRequest) (*DeleteCampaignResponse, error)
 	// <p>Lists the campaigns of a project, filtered, ordered by <code>ListCampaignsRequest.order_by</code>
 	// (newest first by default) and paged, each with its
-	// statistics. <code>campaign_callers</code> and <code>campaign_callers_truncated</code> are left empty
-	// unless <code>field_mask</code> names them, and a page that carries them holds at most 20 campaigns (see
+	// statistics. <code>campaign_callers</code>, <code>campaign_callers_truncated</code> and
+	// <code>outcome_configurations</code> are left empty unless <code>field_mask</code> names them, and a page
+	// that carries the callers holds at most 20 campaigns (see
 	// <code>ListCampaignsRequest.field_mask</code>).</p>
 	// <p>Errors: <code>NOT_FOUND</code> if the project does not exist; <code>INVALID_ARGUMENT</code>
 	// for a malformed <code>vtsi_project_name</code>, a negative <code>page_size</code>, a foreign
@@ -790,7 +799,8 @@ type CampaignsServer interface {
 	// stored credentials of its call defaults are preserved without ever being returned to the client (a
 	// Get-then-Create round trip would copy the REDACTED defaults). Copied: <code>max_parallel_calls</code>,
 	// <code>max_attempts</code>, <code>retry_delay</code>, <code>campaign_common_services_config</code>,
-	// <code>campaign_sip_caller_config</code> and <code>calling_window</code>. Not copied: the state (the
+	// <code>campaign_sip_caller_config</code>, <code>calling_window</code> and
+	// <code>outcome_configurations</code>. Not copied: the state (the
 	// clone is <code>CAMPAIGN_STATE_CREATED</code>), statistics, callers and every other output-only
 	// field.</p>
 	// <p>With <code>include_calls</code>, the source&apos;s calls whose state is in <code>call_states</code>

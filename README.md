@@ -43,7 +43,7 @@ The client is a plain Go module, published to the public module proxy
 is no registry account, no token and no `go install` step in between. Add it to your module with:
 
 ```shell
-go get github.com/ondewo/ondewo-vtsi-client-go/v9@latest   ## or @v9.0.0 to pin an exact release
+go get github.com/ondewo/ondewo-vtsi-client-go/v9@latest   ## or @v9.7.0 to pin an exact release
 ```
 
 Then import the package of the service you need:
@@ -60,9 +60,9 @@ import vtsipb "github.com/ondewo/ondewo-vtsi-client-go/v9/api/ondewo/vtsi"
 > major version must be compatible`. The suffix moves with the major version of the ONDEWO VTSI API,
 > so a `10.x` release will be imported as `/v10`, and a program can depend on both at once.
 
-Releases are tagged twice on the same commit: with the ONDEWO release number (`9.0.0`), which is
+Releases are tagged twice on the same commit: with the ONDEWO release number (`9.7.0`), which is
 what the [GitHub releases page](https://github.com/ondewo/ondewo-vtsi-client-go/releases) lists and
-what the rest of the ONDEWO client fleet uses, and with the `v`-prefixed spelling (`v9.0.0`), which
+what the rest of the ONDEWO client fleet uses, and with the `v`-prefixed spelling (`v9.7.0`), which
 is the only tag shape Go tooling recognises as a module version. Use the `v`-prefixed one in
 `go get`, `go.mod` and anywhere else a version is written.
 
@@ -505,8 +505,8 @@ The order is pinned by `tests/release_order_test.go`.
    the release.
 4. **`publish_dry_run`** — packs `git archive HEAD` exactly as the module proxy will and resolves it
    from an outside consumer module, before anything leaves the machine.
-5. **Push, release branch, both tags** — the ONDEWO tag (`9.1.0`) and the `v`-prefixed tag Go
-   tooling requires (`v9.1.0`), on the same commit.
+5. **Push, release branch, both tags** — the ONDEWO tag (`9.7.0`) and the `v`-prefixed tag Go
+   tooling requires (`v9.7.0`), on the same commit.
 6. **`publish_go_module` and `verify_go_module_served`** — a Go module has no upload: the proxy
    fetches the pushed tag. This is the one step that must follow the tag. It is requested with
    retries, then `proxy.golang.org/…/v9/@v/v<version>.info` and the module zip are polled
@@ -539,7 +539,7 @@ of exactly what git has under that tag, so **the tag *is* the published artifact
 registry account to own, no namespace to claim and no publishing credential to rotate. The whole
 correctness question is therefore about the tag:
 
-* it must be spelled `v<semver>` — `9.0.0` alone is not a Go module version;
+* it must be spelled `v<semver>` — `9.7.0` alone is not a Go module version;
 * the module path in `go.mod` must end in `/vN` matching the tag's major version, and that path is
   baked by `protoc-gen-go` into every generated import, so it cannot be patched after generation —
   `make generate_ondewo_protos` passes it to the compiler image as the third positional argument;
