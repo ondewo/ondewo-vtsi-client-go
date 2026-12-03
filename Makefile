@@ -39,9 +39,9 @@
 # 6 - GitHub release, then release_verify (tags, non-empty release body, module served)
 #
 # Publishing a go module needs NO registry credential: proxy.golang.org serves whatever the public
-# VCS tag carries, so `make publish_dry_run` rehearses the entire publication offline and without a
-# single secret. The only credential in this repository is GITHUB_GH_TOKEN, and it buys the GitHub
-# release, not the module.
+# VCS tag carries, so `make publish_dry_run` rehearses the entire publication without a single
+# secret. The only credential the release uses is GITHUB_GH_TOKEN - read from ondewo-devops-accounts,
+# never stored in GitHub - and it buys the GitHub release, not the module.
 
 ########################################################
 # 		Variables
@@ -55,7 +55,7 @@ ONDEWO_VTSI_VERSION=9.6.0
 ONDEWO_VTSI_API_GIT_BRANCH=tags/9.6.0
 ONDEWO_PROTO_COMPILER_GIT_BRANCH=tags/5.17.0
 
-# You need to setup an access token at https://github.com/settings/tokens - permissions are important
+# Set by `make ondewo_release` from ondewo-devops-accounts/account_github.env - never here
 GITHUB_GH_TOKEN?=ENTER_YOUR_TOKEN_HERE
 
 # --- Directories
@@ -104,24 +104,26 @@ GO_SOURCES=$$(find . -name "*.go" ! -path "./${ONDEWO_PROTO_COMPILER_DIR}/*" ! -
 # only the build target needs the narrower list.
 GO_BUILD_PACKAGES=$$(go list -f '{{if .GoFiles}}{{.ImportPath}}{{end}}' ./... | grep -v "/${ONDEWO_PROTO_COMPILER_DIR}/")
 
-# --- Go toolchain
-# Every go target runs on the host's go when there is one, and otherwise re-runs ITSELF inside the
-# pinned golang image - the same toolchain release.yml uses. The release host (the machine running
-# `make release_go_client` in ondewo-vtsi-api) has no go installed, and `make release` used to die in
-# `go_build` with `go: not found` after the stubs had already been generated. CI is unaffected: its
-# runners have go, so HOST_GO is set there and every recipe below runs exactly as before.
-# No credential is handed to the container: none of these targets needs one, and GITHUB_GH_TOKEN
+# --- Go toolchain and gh: the utils image (Dockerfile.utils)
+# The utils image is the pinned golang image plus the pinned gh CLI. Every go target runs on the
+# host's go when there is one, and otherwise re-runs ITSELF inside the utils image; every gh call
+# runs in it (GH_RUN), so the release host (the machine running the release driver of ondewo-vtsi-api)
+# needs neither go nor gh. CI runners have go, so HOST_GO is set there and every go recipe below runs
+# on it.
+# No credential is handed to the go container: none of these targets needs one, and GITHUB_GH_TOKEN
 # stays in the environment of the host make only. The build and module caches live in a host
 # directory so consecutive targets of one release do not each download the dependency graph again;
 # publish_dry_run still points GOMODCACHE at its own throwaway directory, inside the container too.
 HOST_GO := $(shell command -v go 2>/dev/null)
-# Pinned by version AND digest (the multi-arch index): a re-pushed tag cannot change the toolchain.
-GO_DOCKER_IMAGE=golang:1.27.1@sha256:162be5298a40ed317005c8339c6de4d10d3eef336d66dc8e9259b03ab9d3a6d2
+IMAGE_UTILS_NAME=ondewo-vtsi-client-utils-go:${ONDEWO_VTSI_VERSION}
+# Nothing is COPYed into the image, so it is built without a build context (Dockerfile on stdin);
+# quietly here, because every go target that falls back to the image runs this first.
+UTILS_DOCKER_BUILD=docker build -q -t $(IMAGE_UTILS_NAME) - < Dockerfile.utils >/dev/null
 GO_DOCKER_CACHE_DIR?=$(HOME)/.cache/ondewo-go-docker
-GO_DOCKER_RUN=mkdir -p "$(GO_DOCKER_CACHE_DIR)" && docker run --rm --user $$(id -u):$$(id -g) \
+GO_DOCKER_RUN=$(UTILS_DOCKER_BUILD) && mkdir -p "$(GO_DOCKER_CACHE_DIR)" && docker run --rm --user $$(id -u):$$(id -g) \
 	-e HOME=/tmp/home -e GOCACHE=/go-docker-cache/build -e GOMODCACHE=/go-docker-cache/mod \
 	-v "$(GO_DOCKER_CACHE_DIR)":/go-docker-cache -v "$(CURDIR)":"$(CURDIR)" -w "$(CURDIR)" \
-	$(GO_DOCKER_IMAGE) make
+	$(IMAGE_UTILS_NAME) make
 
 # --- Coverage
 # The threshold is enforced over the HAND-WRITTEN packages only. Everything below ${STUBS_DIR}/ is
@@ -150,17 +152,14 @@ GH_REPO_PATH=ondewo/ondewo-vtsi-client-go
 DEVOPS_ACCOUNT_GIT_URL?=git@bitbucket.org:ondewo/ondewo-devops-accounts.git
 
 # --- gh, pinned
-# The GitHub CLI is a pinned, checksum-verified release binary downloaded into a per-user cache
-# (install_gh) - never the host's gh, whatever version that is. It is a static binary, so the
-# release host needs only curl, tar and sha256sum to obtain it.
-GH_VERSION=2.100.0
-GH_SHA256_amd64=e4d4bb4498e8d007abe545b6568926793ace1b6447da598294a610018cb164be
-GH_SHA256_arm64=ea4e7a581a32ccad6cc7923cb1576ac5859ba4b9a16ab22eb8f8a96e78e2e961
-GH_CACHE_DIR?=$(HOME)/.cache/ondewo-gh/$(GH_VERSION)
-GH=$(GH_CACHE_DIR)/bin/gh
-# Every gh call: the token goes in as GH_TOKEN for THAT command only, expanded by the shell from the
-# environment (never on argv, never in a gh config file - there is no `gh auth login`).
-GH_RUN=GH_NO_UPDATE_NOTIFIER=1 GH_PROMPT_DISABLED=1 GH_CONFIG_DIR="$(GH_CACHE_DIR)/config" GH_TOKEN="$$GITHUB_GH_TOKEN" "$(GH)"
+# The GitHub CLI is the pinned, checksum-verified release binary of the utils image (GH_VERSION in
+# Dockerfile.utils) - never the host's gh, whatever version that is. Every target that calls it
+# builds the image first (build_utils_docker_image).
+# Every gh call: the token goes in as GH_TOKEN for THAT container only, expanded by the shell from
+# the environment and handed over by name (`-e GH_TOKEN`) - never on argv, never in a gh config file
+# (there is no `gh auth login`). -i, so `--notes-file -` reads the notes from stdin.
+GH_RUN=GH_TOKEN="$$GITHUB_GH_TOKEN" docker run --rm -i --user $$(id -u):$$(id -g) -e HOME=/tmp/home \
+	-e GH_TOKEN -e GH_NO_UPDATE_NOTIFIER=1 -e GH_PROMPT_DISABLED=1 $(IMAGE_UTILS_NAME) gh
 
 # Prefix for every step that does not need a credential (build, the suite, the rehearsal,
 # pre-commit): the token is removed from that process tree altogether.
@@ -220,18 +219,6 @@ TEST: ## Prints some important variables
 	@echo "Go Release Tag: \t $(GO_RELEASE_TAG)"
 	@echo "Compiler Image: \t $(PROTO_COMPILER_IMAGE)"
 
-# Single-value printers for scripts and CI - `make -s <target>` yields the bare value, so the
-# release workflow reads the version, the tag and the module path from this Makefile instead of
-# keeping a second copy of them in yaml that can drift.
-print_version: ## Print ONDEWO_VTSI_VERSION and nothing else
-	@echo "${ONDEWO_VTSI_VERSION}"
-
-print_go_release_tag: ## Print the `v`-prefixed release tag and nothing else
-	@echo "${GO_RELEASE_TAG}"
-
-print_go_module_path: ## Print the go module path (including its /vN suffix) and nothing else
-	@echo "${GO_MODULE_PATH}"
-
 check_build: ## Checks if all built proto-code is there
 	@rm -f build_check.txt
 	@for proto in `find ${ONDEWO_PROTOS_DIR} -iname "*.proto"`; \
@@ -252,7 +239,17 @@ check_build: ## Checks if all built proto-code is there
 ########################################################
 #		Build
 
-build: update_submodules checkout_defined_submodule_versions build_compiler generate_ondewo_protos go_build ## Build the client end to end: submodules -> compiler image -> stubs -> go build
+build: update_submodules checkout_defined_submodule_versions update_go_version build_compiler generate_ondewo_protos go_build ## Build the client end to end: submodules -> compiler image -> stubs -> go build
+
+# ONDEWO_VTSI_VERSION is the only version anybody edits - and, next to the two submodule pins, the
+# only line the release driver of ondewo-vtsi-api rewrites - so everything else that spells the
+# version is derived from it here, before the release commits it: the module path of go.mod and of
+# every hand-written self-import (their /vN moves with the major, see check_go_module_path), and the
+# version pins of README.md.
+update_go_version: ## Derive go.mod's module path, the hand-written self-imports and README.md's versions from ONDEWO_VTSI_VERSION
+	perl -i -pe 's{^module\s+\S+}{module ${GO_MODULE_PATH}}' go.mod
+	perl -i -pe 's{"\Q${GO_MODULE_BASE_PATH}\E(/v\d+)?(?=[/"])}{"${GO_MODULE_PATH}}g' $$(find auth client tests -name "*.go")
+	perl -i -pe 's{\Q${GO_MODULE_BASE_PATH}\E/v\d+(?=[/@\s])}{${GO_MODULE_PATH}}g; s{\@v\d+\.\d+\.\d+}{\@${GO_RELEASE_TAG}}g; s{`(v?)\d+\.\d+\.\d+`}{`$${1}${ONDEWO_VTSI_VERSION}`}g' README.md
 
 build_compiler: ## Build the proto compiler docker image from the pinned submodule, tagged with its version
 	@echo "$(BLUE)[INFO]$(NC) Building ${PROTO_COMPILER_IMAGE} from ${ONDEWO_PROTO_COMPILER_DIR}/go ..."
@@ -374,7 +371,7 @@ check_go_module_path: ## Assert go.mod and every import agree with the /vN suffi
 # Second half of the same question, asked of the sources instead of the manifest: a self-import
 # spelled without the suffix (the shape `protoc-gen-go` bakes in when it is handed the wrong module
 # path) resolves to a DIFFERENT, unpublished module rather than to this one.
-	@offenders=`grep -rn "\"${GO_MODULE_BASE_PATH}" --include="*.go" ${STUBS_DIR} auth tests \
+	@offenders=`grep -rn "\"${GO_MODULE_BASE_PATH}" --include="*.go" ${STUBS_DIR} auth client tests \
 		| grep -v "\"${GO_MODULE_PATH}/" | grep -v "\"${GO_MODULE_PATH}\"" || true`; \
 	if [ -n "$$offenders" ]; then \
 		echo "$(RED)[ERROR]$(NC) these self-imports are not spelled ${GO_MODULE_PATH}/...:"; \
@@ -472,6 +469,8 @@ release: ## Automate the entire release process (order pinned by tests/release_o
 # them is not installable.
 	git add go.mod
 	git add go.sum
+# The hand-written packages carry the module path in their self-imports (update_go_version)
+	git add auth client tests
 	git add ${ONDEWO_PROTO_COMPILER_DIR}
 	git add ${ONDEWO_API_DIR}
 	git status
@@ -496,11 +495,10 @@ release: ## Automate the entire release process (order pinned by tests/release_o
 release_preflight: check_release_host_tools check_release_credentials check_gh_token_valid check_version_unreleased check_release_notes ## Read-only: fail before anything is built, committed or pushed
 	@echo "$(GREEN)[SUCCESS]$(NC) Preflight passed for ${ONDEWO_VTSI_VERSION} (${GO_RELEASE_TAG})"
 
-# go itself is NOT required: every go target falls back to the pinned golang image, and gh is the
-# pinned binary install_gh downloads.
-check_release_host_tools: ## Assert the release host has docker (running), make, git, perl, curl, tar and sha256sum
+# go itself is NOT required: every go target falls back to the utils image, and gh runs only in it.
+check_release_host_tools: ## Assert the release host has docker (running), make, git, perl and curl
 	@missing=""; \
-	for tool in docker make git perl curl tar sha256sum mktemp; do \
+	for tool in docker make git perl curl mktemp; do \
 		command -v $$tool >/dev/null 2>&1 || missing="$$missing $$tool"; \
 	done; \
 	if [ -n "$$missing" ]; then \
@@ -508,7 +506,7 @@ check_release_host_tools: ## Assert the release host has docker (running), make,
 		exit 1; \
 	fi
 	@docker info >/dev/null 2>&1 || { echo "$(RED)[ERROR]$(NC) the docker daemon is not reachable - the compiler (and go, if absent) run in containers"; exit 1; }
-	@echo "$(GREEN)[SUCCESS]$(NC) host tools present (go: $(if $(HOST_GO),$(HOST_GO),pinned image ${GO_DOCKER_IMAGE}))"
+	@echo "$(GREEN)[SUCCESS]$(NC) host tools present (go: $(if $(HOST_GO),$(HOST_GO),utils image ${IMAGE_UTILS_NAME}))"
 
 create_release_branch: ## Create Release Branch and push it to origin
 	git checkout -b "release/${ONDEWO_VTSI_VERSION}"
@@ -530,8 +528,7 @@ check_release_credentials: ## Fail loudly when GITHUB_GH_TOKEN is unset or still
 	@$(LOAD_RELEASE_CREDENTIALS); \
 	if [ -z "$$GITHUB_GH_TOKEN" ] || [ "$$GITHUB_GH_TOKEN" = "ENTER_YOUR_TOKEN_HERE" ]; then \
 		echo "$(RED)[ERROR]$(NC) GITHUB_GH_TOKEN is not set - the GitHub release cannot be created"; \
-		echo "        Use 'make ondewo_release', which reads it from ondewo-devops-accounts/account_github.env,"; \
-		echo "        or create a token with the 'repo' scope at https://github.com/settings/tokens"; \
+		echo "        Release with 'make ondewo_release', which reads it from ondewo-devops-accounts/account_github.env"; \
 		exit 1; \
 	fi
 	@echo "$(GREEN)[SUCCESS]$(NC) GITHUB_GH_TOKEN is set"
@@ -541,7 +538,7 @@ check_gh_credentials: check_release_credentials ## Deprecated alias of check_rel
 # GET /repos/<owner>/<repo> changes nothing. `.permissions` is only present for an authenticated
 # caller, and `push` is exactly what the release branch, the tags and the GitHub release need. An
 # expired, revoked or under-scoped token therefore fails HERE instead of after the tags are pushed.
-check_gh_token_valid: check_release_credentials install_gh ## Read-only: assert GitHub accepts GITHUB_GH_TOKEN and it may push to this repository
+check_gh_token_valid: check_release_credentials build_utils_docker_image ## Read-only: assert GitHub accepts GITHUB_GH_TOKEN and it may push to this repository
 	@$(LOAD_RELEASE_CREDENTIALS); \
 	push=`$(GH_RUN) api "repos/${GH_REPO_PATH}" --jq .permissions.push` \
 		|| { echo "$(RED)[ERROR]$(NC) GitHub refused GITHUB_GH_TOKEN (see the gh error above)"; exit 1; }; \
@@ -590,27 +587,11 @@ check_release_notes: ## Assert RELEASE.md has a non-empty '## Release ONDEWO VTS
 	fi; \
 	echo "$(GREEN)[SUCCESS]$(NC) RELEASE.md has release notes for ${ONDEWO_VTSI_VERSION}"
 
-install_gh: ## Download the pinned gh (GH_VERSION) into GH_CACHE_DIR and verify its sha256 - no host gh needed
-	@[ ! -x "$(GH)" ] || exit 0; \
-	set -e; \
-	case "`uname -m`" in \
-		x86_64|amd64) arch=amd64; sum=${GH_SHA256_amd64} ;; \
-		aarch64|arm64) arch=arm64; sum=${GH_SHA256_arm64} ;; \
-		*) echo "$(RED)[ERROR]$(NC) no pinned gh for `uname -m`"; exit 1 ;; \
-	esac; \
-	tmp=`mktemp -d`; \
-	trap 'rm -rf "$$tmp"' EXIT INT TERM; \
-	echo "$(BLUE)[INFO]$(NC) Downloading gh ${GH_VERSION} ($$arch) ..."; \
-	curl -fsSL --retry 3 -o "$$tmp/gh.tar.gz" "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_$$arch.tar.gz"; \
-	echo "$$sum  $$tmp/gh.tar.gz" | sha256sum -c --quiet -; \
-	tar -xzf "$$tmp/gh.tar.gz" -C "$$tmp"; \
-	mkdir -p "$(GH_CACHE_DIR)/bin"; \
-	cp "$$tmp/gh_${GH_VERSION}_linux_$$arch/bin/gh" "$(GH).partial"; \
-	chmod 0755 "$(GH).partial"; \
-	mv "$(GH).partial" "$(GH)"; \
-	echo "$(GREEN)[SUCCESS]$(NC) gh ${GH_VERSION} verified and installed at $(GH)"
+build_utils_docker_image: ## Build the utils image (Dockerfile.utils): the pinned go toolchain and the pinned gh - no host go or gh needed
+	docker build -t $(IMAGE_UTILS_NAME) - < Dockerfile.utils
+	@echo "$(GREEN)[SUCCESS]$(NC) Built ${IMAGE_UTILS_NAME}"
 
-build_gh_release: check_release_notes install_gh ## Create the GitHub release (pinned gh, token per call) - refuses empty notes and a missing tag
+build_gh_release: check_release_notes build_utils_docker_image ## Create the GitHub release (pinned gh, token per call) - refuses empty notes and a missing tag
 	@$(LOAD_RELEASE_CREDENTIALS); \
 	printf '%s\n' "$(CURRENT_RELEASE_NOTES)" | $(GH_RUN) release create --repo $(GH_REPO) "$(ONDEWO_VTSI_VERSION)" \
 		--verify-tag --notes-file - -t "Release ${ONDEWO_VTSI_VERSION}"
@@ -714,7 +695,7 @@ verify_go_module_served: ## Read-only: poll proxy.golang.org until it serves the
 		sleep $(RELEASE_VERIFY_INTERVAL_S); \
 	done
 
-release_verify: check_release_credentials install_gh ## Read-only: fail unless both tags are on origin, the GitHub release has a non-empty body and the proxy serves the module
+release_verify: check_release_credentials build_utils_docker_image ## Read-only: fail unless both tags are on origin, the GitHub release has a non-empty body and the proxy serves the module
 	@refs=`git ls-remote origin "refs/tags/${ONDEWO_VTSI_VERSION}" "refs/tags/${GO_RELEASE_TAG}" | cut -f2`; \
 	for tag in ${ONDEWO_VTSI_VERSION} ${GO_RELEASE_TAG}; do \
 		printf '%s\n' "$$refs" | grep -Fxq "refs/tags/$$tag" \

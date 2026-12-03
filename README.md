@@ -348,9 +348,9 @@ A failed handshake is `codes.Unavailable`; the cause is in the error text:
 ├── ondewo-proto-compiler                  <----- submodule @ https://github.com/ondewo/ondewo-proto-compiler
 ├── .github
 │   └── workflows
-│       ├── ci.yml                          <----- build, test, lint and the credential-free publish rehearsal
-│       └── release.yml                     <----- tagged-tree verification + module proxy warm-up, on a v* tag push
+│       └── ci.yml                          <----- tests and lint on every push / PR - no secrets, publishes nothing
 ├── CONTRIBUTING.md
+├── Dockerfile.utils                       <----- the pinned go toolchain + gh image: go targets fall back to it, every gh call runs in it
 ├── go.mod                                 <----- module manifest, written by the compiler on the first run
 ├── go.sum
 ├── LICENSE
@@ -368,6 +368,7 @@ repositories.
 ```shell
 make update_submodules                      ## git submodule update --init --recursive
 make checkout_defined_submodule_versions    ## check out the pins from the Makefile Variables chapter
+make update_go_version                      ## derive go.mod's module path, the self-imports and README's versions from the Makefile
 make build_compiler                         ## build ondewo-go-proto-compiler:<compiler version> from the submodule
 make generate_ondewo_protos                 ## generate api/ from ondewo-vtsi-api/ondewo
 make check_build                            ## assert every .proto produced a *.pb.go
@@ -451,14 +452,16 @@ are still exercised for real, as listed above; `make test_coverage_generated` pr
 also fails if it ends up measuring no hand-written function at all, so a deleted package cannot
 turn the gate into a green no-op.
 
-`.github/workflows/ci.yml` runs exactly these targets on `ubuntu-24.04` against the go directive of
-`go.mod` and the toolchain the compiler image generates with. It does **not** build the compiler
-image or check out the submodules: it builds and tests the committed stubs, which is what a
-consumer of the module gets.
+`.github/workflows/ci.yml` runs these targets except `test`, which `test_coverage` supersedes, on
+`ubuntu-24.04` against the go directive of `go.mod` and the toolchain the compiler image generates
+with. It does **not** build the compiler image or check out the submodules: it builds and tests the
+committed stubs, which is what a consumer of the module gets. CI is a test and lint gate only — it
+uses no secret, and it never tags, packages or publishes anything.
 
 ## Release
 
-The release is driven entirely by the `Makefile` — see `make help` for the full list of targets.
+A release runs entirely on the release host, driven by the `Makefile` — CI tags, packages and
+publishes nothing. See `make help` for the full list of targets.
 
 ```shell
 make ondewo_release                         ## credentials from the devops-accounts repo, then `make release`
@@ -468,15 +471,16 @@ make release_verify                         ## read-only: is the published relea
 
 ### Host requirements
 
-The release host needs only **docker** (with a running daemon), **make**, **git**, **perl**,
-**curl**, **tar** and **sha256sum**; `make check_release_host_tools` checks them first.
+The release host needs only **docker** (with a running daemon), **make**, **git**, **perl** and
+**curl**; `make check_release_host_tools` checks them first. Go and gh come from the utils image
+built from [`Dockerfile.utils`](Dockerfile.utils) (`ondewo-vtsi-client-utils-go:<version>`): the
+pinned `golang:1.27.1@sha256:…` image plus the pinned gh release.
 
-* **go** is optional: every go target re-runs itself in the pinned
-  `golang:1.27.1@sha256:…` image when the host has none (the digest is in the `Makefile`).
-* **gh** is never taken from the host: `make install_gh` downloads the pinned release
-  (`GH_VERSION`), verifies its sha256 and caches it under `~/.cache/ondewo-gh/`. Every gh call gets
-  the token as `GH_TOKEN` of that single command; nothing ever runs `gh auth login`, so no token is
-  stored on the host.
+* **go** is optional: every go target re-runs itself in the utils image when the host has none.
+* **gh** is never taken from the host: every gh call runs in the utils image, which installs the
+  pinned release (`GH_VERSION` in `Dockerfile.utils`) after verifying its sha256. Every gh call gets
+  the token as `GH_TOKEN` of that single container, handed over by name (`docker run -e GH_TOKEN`);
+  nothing ever runs `gh auth login`, so no token is stored anywhere.
 * **pre-commit** is optional; when present, `make release` runs it before the release commit.
 * The proto compiler image is built from the pinned `ondewo-proto-compiler` submodule and tagged
   with its version (`ondewo-go-proto-compiler:5.15.7`), never `latest`.
@@ -492,11 +496,13 @@ The order is pinned by `tests/release_order_test.go`.
    match); `proxy.golang.org`'s version list does not contain `v<version>`; `RELEASE.md` has a
    non-empty section under the exact heading `## Release ONDEWO VTSI Go Client <version>`; the host
    tools are present.
-2. **Build and the test gate** — `make build` (submodules, compiler image, stubs, `go build`),
-   `check_build`, `check_go_module_path`, `fmt_check`, `vet` and `test_coverage` (the full suite under
-   `-race` with the coverage gate). The token is removed from the environment of all of these.
-3. **Local commit** — the stubs, `go.mod`/`go.sum`, the submodule pins and the docs; a real commit
-   failure (for example a missing git identity) stops the release.
+2. **Build and the test gate** — `make build` (submodules, `update_go_version`, compiler image,
+   stubs, `go build`), `check_build`, `check_go_module_path`, `fmt_check`, `vet` and `test_coverage`
+   (the full suite under `-race` with the coverage gate). The token is removed from the environment
+   of all of these.
+3. **Local commit** — the stubs, `go.mod`/`go.sum`, the self-imports of the hand-written packages,
+   the submodule pins and the docs; a real commit failure (for example a missing git identity) stops
+   the release.
 4. **`publish_dry_run`** — packs `git archive HEAD` exactly as the module proxy will and resolves it
    from an outside consumer module, before anything leaves the machine.
 5. **Push, release branch, both tags** — the ONDEWO tag (`9.1.0`) and the `v`-prefixed tag Go
@@ -509,6 +515,10 @@ The order is pinned by `tests/release_order_test.go`.
    from the `RELEASE.md` section with `--verify-tag`.
 8. **`release_verify`** — both tags are on origin, the GitHub release has a non-empty body, and the
    proxy serves the module.
+
+`make build` runs `make update_go_version` first, so a release for which only `ONDEWO_VTSI_VERSION`
+in the `Makefile` was changed, as the release driver of ondewo-vtsi-api does, still commits a
+`go.mod`, self-imports and README that agree with the tag — on a major bump too.
 
 `make ondewo_release` first runs `spc` (the release branch and both tags must not exist locally,
 exact matches), then clones `ondewo-devops-accounts` into a fresh temporary directory **outside**
@@ -540,41 +550,31 @@ Each of those is a gate rather than a convention:
 ```shell
 make check_go_module_path   ## go.mod and every self-import carry the /vN that ONDEWO_VTSI_VERSION implies
 make check_release_notes    ## RELEASE.md has an entry for this version (`gh release create -n ""` would not complain)
-make publish_dry_run        ## rehearse the whole publication, offline and without credentials
+make publish_dry_run        ## rehearse the whole publication, without credentials
 ```
 
 `make publish_dry_run` is the interesting one. It packs `git archive HEAD` into the module zip the
 proxy would serve, publishes it through a throwaway `file://` module proxy, and then resolves and
 compiles it from a consumer module outside this tree under the real release version — so a module
 path that disagrees with the tag, a self-import missing its suffix, or generated code that never
-reached the commit all fail here instead of at a stranger's `go get`. It needs no network beyond the
-module cache and no secret of any kind, which is why `.github/workflows/ci.yml` runs it on every
-push, and `make release` runs it once more on the release commit, before anything is pushed.
+reached the commit all fail here instead of at a stranger's `go get`. It needs no secret of any
+kind, and the network only for the module's dependencies, as any `go get` does. `make release` runs
+it on the release commit, before anything is pushed; run it yourself after committing a change to
+the stubs or to `go.mod`.
 
 ### Credentials
 
-The only credential in this repository buys the **GitHub release**, not the module:
+The release uses exactly one credential, and it buys the **GitHub release**, not the module:
 
 | Variable | Where it comes from | What it is for |
 | --- | --- | --- |
-| `GITHUB_GH_TOKEN` | `ondewo-devops-accounts/account_github.env` | `gh release create` — the GitHub release page and its notes |
+| `GITHUB_GH_TOKEN` | `ondewo-devops-accounts/account_github.env` | the preflight's validity check, `gh release create` — the GitHub release page and its notes — and `release_verify`'s read-back |
 
-`make ondewo_release` reads `account_github.env` and hands the token to `make release` through the
-environment (`run_release_with_devops`), never on a command line; the working default in the
-`Makefile` is the placeholder `ENTER_YOUR_TOKEN_HERE`, and a real token is never committed.
-
-`.github/workflows/release.yml` re-verifies the tagged tree from CI on a `v*` tag push, reading the
-token from the repository secret **`ONDEWO_GH_TOKEN`** — the same value as `GITHUB_GH_TOKEN` above.
-The secret cannot carry that name: GitHub reserves every secret name beginning with `GITHUB_`, and
-`ONDEWO_GH_TOKEN` is the one spelling the whole client fleet uses. Its first step fails the run with
-an explicit message when that secret is missing, before anything is built — a release that cannot be
-verified has to stop there, because the tag it describes is already immutable.
-
-The workflow does **not** create the GitHub release. `make release` does, and `gh release create` is
-not idempotent — a second create for the same tag is HTTP 422 `already_exists` — so when both sides
-created it, the local run won the race and the workflow went red on every single release. It now
-waits (up to 15 minutes, since the local release creates the page only once the module proxy serves
-the tag) for that release to appear and then reads its body back, failing if the notes are empty.
+It lives only in `ondewo-devops-accounts`. `make ondewo_release` reads only the `GITHUB_GH_TOKEN=`
+line of `account_github.env` and hands the token to `make release` through the environment
+(`run_release_with_devops`), never on a command line; the working default in the `Makefile` is the
+placeholder `ENTER_YOUR_TOKEN_HERE`, and a real token is never committed. No GitHub repository or
+organisation secret is used anywhere: CI only tests, and needs none.
 
 ## Contributing
 
