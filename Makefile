@@ -52,7 +52,9 @@
 ONDEWO_VTSI_VERSION=9.7.0
 
 # Submodule pins - `make checkout_defined_submodule_versions` checks these out
-ONDEWO_VTSI_API_GIT_BRANCH=tags/9.7.0
+# Development pin (OND235-255): ondewo-vtsi-api feature/OND236-120-barge-in-cancel at 105fb255, which carries
+# TranscribeRequestConfig.silero = 13. Back to tags/<version> at release.
+ONDEWO_VTSI_API_GIT_BRANCH=105fb25529167cffa056da8d9dd5779f1f91d06c
 ONDEWO_PROTO_COMPILER_GIT_BRANCH=tags/5.17.0
 
 # Set by `make ondewo_release` from ondewo-devops-accounts/account_github.env - never here
