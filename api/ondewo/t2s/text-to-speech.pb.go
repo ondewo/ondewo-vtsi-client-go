@@ -226,7 +226,7 @@ func (x UpdateCustomPhonemizerRequest_UpdateMethod) Number() protoreflect.EnumNu
 
 // Deprecated: Use UpdateCustomPhonemizerRequest_UpdateMethod.Descriptor instead.
 func (UpdateCustomPhonemizerRequest_UpdateMethod) EnumDescriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{57, 0}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{58, 0}
 }
 
 // <p>Represents a Synthesize Request.</p>
@@ -1378,7 +1378,17 @@ type StreamingSynthesizeResponse struct {
 	// Optional. Normalized text.
 	NormalizedText string `protobuf:"bytes,7,opt,name=normalized_text,json=normalizedText,proto3" json:"normalized_text,omitempty"`
 	// Optional. Sampling rate of the generated audio, in Hertz (Hz).
-	SampleRate    float32 `protobuf:"fixed32,8,opt,name=sample_rate,json=sampleRate,proto3" json:"sample_rate,omitempty"`
+	SampleRate float32 `protobuf:"fixed32,8,opt,name=sample_rate,json=sampleRate,proto3" json:"sample_rate,omitempty"`
+	// Optional. Unicode code point offset into StreamingSynthesizeRequest.text (the text exactly as received,
+	// markup included) where the text this response's audio speaks starts. Unset when the server could not
+	// align it. Code points, not UTF-16 code units: a JavaScript client must convert.
+	TextStartChar *int32 `protobuf:"varint,9,opt,name=text_start_char,json=textStartChar,proto3,oneof" json:"text_start_char,omitempty"`
+	// Optional. Exclusive end offset of the spoken text, same unit and same text as text_start_char.
+	// Set if and only if text_start_char is set.
+	TextEndChar *int32 `protobuf:"varint,10,opt,name=text_end_char,json=textEndChar,proto3,oneof" json:"text_end_char,omitempty"`
+	// Optional. Timing of every word spoken in this response's audio, in playback order. Empty when the voice
+	// reports no durations (cloud voices, a model exported without durations, a cache hit).
+	WordTimings   []*WordTiming `protobuf:"bytes,11,rep,name=word_timings,json=wordTimings,proto3" json:"word_timings,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1469,6 +1479,111 @@ func (x *StreamingSynthesizeResponse) GetSampleRate() float32 {
 	return 0
 }
 
+func (x *StreamingSynthesizeResponse) GetTextStartChar() int32 {
+	if x != nil && x.TextStartChar != nil {
+		return *x.TextStartChar
+	}
+	return 0
+}
+
+func (x *StreamingSynthesizeResponse) GetTextEndChar() int32 {
+	if x != nil && x.TextEndChar != nil {
+		return *x.TextEndChar
+	}
+	return 0
+}
+
+func (x *StreamingSynthesizeResponse) GetWordTimings() []*WordTiming {
+	if x != nil {
+		return x.WordTimings
+	}
+	return nil
+}
+
+// <p>WordTiming message is used to report when one word is spoken inside a StreamingSynthesizeResponse's
+// audio.</p>
+type WordTiming struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The word as spoken (its normalized form).
+	Word string `protobuf:"bytes,1,opt,name=word,proto3" json:"word,omitempty"`
+	// Start of the word, in seconds from the start of THIS response's audio.
+	StartTimeInS float32 `protobuf:"fixed32,2,opt,name=start_time_in_s,json=startTimeInS,proto3" json:"start_time_in_s,omitempty"`
+	// End of the word, in seconds from the start of THIS response's audio.
+	EndTimeInS float32 `protobuf:"fixed32,3,opt,name=end_time_in_s,json=endTimeInS,proto3" json:"end_time_in_s,omitempty"`
+	// Optional. Unicode code point offset into StreamingSynthesizeRequest.text where the word starts. Unset when
+	// the word could not be mapped 1:1 onto the request text.
+	TextStartChar *int32 `protobuf:"varint,4,opt,name=text_start_char,json=textStartChar,proto3,oneof" json:"text_start_char,omitempty"`
+	// Optional. Exclusive end offset of the word, same unit and text. Set if and only if text_start_char is set.
+	TextEndChar   *int32 `protobuf:"varint,5,opt,name=text_end_char,json=textEndChar,proto3,oneof" json:"text_end_char,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WordTiming) Reset() {
+	*x = WordTiming{}
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WordTiming) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WordTiming) ProtoMessage() {}
+
+func (x *WordTiming) ProtoReflect() protoreflect.Message {
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WordTiming.ProtoReflect.Descriptor instead.
+func (*WordTiming) Descriptor() ([]byte, []int) {
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *WordTiming) GetWord() string {
+	if x != nil {
+		return x.Word
+	}
+	return ""
+}
+
+func (x *WordTiming) GetStartTimeInS() float32 {
+	if x != nil {
+		return x.StartTimeInS
+	}
+	return 0
+}
+
+func (x *WordTiming) GetEndTimeInS() float32 {
+	if x != nil {
+		return x.EndTimeInS
+	}
+	return 0
+}
+
+func (x *WordTiming) GetTextStartChar() int32 {
+	if x != nil && x.TextStartChar != nil {
+		return *x.TextStartChar
+	}
+	return 0
+}
+
+func (x *WordTiming) GetTextEndChar() int32 {
+	if x != nil && x.TextEndChar != nil {
+		return *x.TextEndChar
+	}
+	return 0
+}
+
 // <p>NormalizeTextRequest message is used to request text normalization.</p>
 type NormalizeTextRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1482,7 +1597,7 @@ type NormalizeTextRequest struct {
 
 func (x *NormalizeTextRequest) Reset() {
 	*x = NormalizeTextRequest{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[11]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1494,7 +1609,7 @@ func (x *NormalizeTextRequest) String() string {
 func (*NormalizeTextRequest) ProtoMessage() {}
 
 func (x *NormalizeTextRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[11]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1507,7 +1622,7 @@ func (x *NormalizeTextRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NormalizeTextRequest.ProtoReflect.Descriptor instead.
 func (*NormalizeTextRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{11}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *NormalizeTextRequest) GetT2SPipelineId() string {
@@ -1535,7 +1650,7 @@ type NormalizeTextResponse struct {
 
 func (x *NormalizeTextResponse) Reset() {
 	*x = NormalizeTextResponse{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[12]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1547,7 +1662,7 @@ func (x *NormalizeTextResponse) String() string {
 func (*NormalizeTextResponse) ProtoMessage() {}
 
 func (x *NormalizeTextResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[12]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1560,7 +1675,7 @@ func (x *NormalizeTextResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NormalizeTextResponse.ProtoReflect.Descriptor instead.
 func (*NormalizeTextResponse) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{12}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *NormalizeTextResponse) GetNormalizedText() string {
@@ -1581,7 +1696,7 @@ type T2SGetServiceInfoResponse struct {
 
 func (x *T2SGetServiceInfoResponse) Reset() {
 	*x = T2SGetServiceInfoResponse{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[13]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1593,7 +1708,7 @@ func (x *T2SGetServiceInfoResponse) String() string {
 func (*T2SGetServiceInfoResponse) ProtoMessage() {}
 
 func (x *T2SGetServiceInfoResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[13]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1606,7 +1721,7 @@ func (x *T2SGetServiceInfoResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use T2SGetServiceInfoResponse.ProtoReflect.Descriptor instead.
 func (*T2SGetServiceInfoResponse) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{13}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *T2SGetServiceInfoResponse) GetVersion() string {
@@ -1637,7 +1752,7 @@ type ListT2SPipelinesRequest struct {
 
 func (x *ListT2SPipelinesRequest) Reset() {
 	*x = ListT2SPipelinesRequest{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[14]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1649,7 +1764,7 @@ func (x *ListT2SPipelinesRequest) String() string {
 func (*ListT2SPipelinesRequest) ProtoMessage() {}
 
 func (x *ListT2SPipelinesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[14]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1662,7 +1777,7 @@ func (x *ListT2SPipelinesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListT2SPipelinesRequest.ProtoReflect.Descriptor instead.
 func (*ListT2SPipelinesRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{14}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *ListT2SPipelinesRequest) GetLanguages() []string {
@@ -1714,7 +1829,7 @@ type ListT2SPipelinesResponse struct {
 
 func (x *ListT2SPipelinesResponse) Reset() {
 	*x = ListT2SPipelinesResponse{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[15]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1726,7 +1841,7 @@ func (x *ListT2SPipelinesResponse) String() string {
 func (*ListT2SPipelinesResponse) ProtoMessage() {}
 
 func (x *ListT2SPipelinesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[15]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1739,7 +1854,7 @@ func (x *ListT2SPipelinesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListT2SPipelinesResponse.ProtoReflect.Descriptor instead.
 func (*ListT2SPipelinesResponse) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{15}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *ListT2SPipelinesResponse) GetPipelines() []*Text2SpeechConfig {
@@ -1768,7 +1883,7 @@ type ListT2SLanguagesRequest struct {
 
 func (x *ListT2SLanguagesRequest) Reset() {
 	*x = ListT2SLanguagesRequest{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[16]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1780,7 +1895,7 @@ func (x *ListT2SLanguagesRequest) String() string {
 func (*ListT2SLanguagesRequest) ProtoMessage() {}
 
 func (x *ListT2SLanguagesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[16]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1793,7 +1908,7 @@ func (x *ListT2SLanguagesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListT2SLanguagesRequest.ProtoReflect.Descriptor instead.
 func (*ListT2SLanguagesRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{16}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *ListT2SLanguagesRequest) GetSpeakerSexes() []string {
@@ -1837,7 +1952,7 @@ type ListT2SLanguagesResponse struct {
 
 func (x *ListT2SLanguagesResponse) Reset() {
 	*x = ListT2SLanguagesResponse{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[17]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1849,7 +1964,7 @@ func (x *ListT2SLanguagesResponse) String() string {
 func (*ListT2SLanguagesResponse) ProtoMessage() {}
 
 func (x *ListT2SLanguagesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[17]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1862,7 +1977,7 @@ func (x *ListT2SLanguagesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListT2SLanguagesResponse.ProtoReflect.Descriptor instead.
 func (*ListT2SLanguagesResponse) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{17}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *ListT2SLanguagesResponse) GetLanguages() []string {
@@ -1891,7 +2006,7 @@ type ListT2SDomainsRequest struct {
 
 func (x *ListT2SDomainsRequest) Reset() {
 	*x = ListT2SDomainsRequest{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[18]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1903,7 +2018,7 @@ func (x *ListT2SDomainsRequest) String() string {
 func (*ListT2SDomainsRequest) ProtoMessage() {}
 
 func (x *ListT2SDomainsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[18]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1916,7 +2031,7 @@ func (x *ListT2SDomainsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListT2SDomainsRequest.ProtoReflect.Descriptor instead.
 func (*ListT2SDomainsRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{18}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *ListT2SDomainsRequest) GetSpeakerSexes() []string {
@@ -1960,7 +2075,7 @@ type ListT2SDomainsResponse struct {
 
 func (x *ListT2SDomainsResponse) Reset() {
 	*x = ListT2SDomainsResponse{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[19]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1972,7 +2087,7 @@ func (x *ListT2SDomainsResponse) String() string {
 func (*ListT2SDomainsResponse) ProtoMessage() {}
 
 func (x *ListT2SDomainsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[19]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1985,7 +2100,7 @@ func (x *ListT2SDomainsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListT2SDomainsResponse.ProtoReflect.Descriptor instead.
 func (*ListT2SDomainsResponse) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{19}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *ListT2SDomainsResponse) GetDomains() []string {
@@ -2007,7 +2122,7 @@ type ListT2SNormalizationPipelinesRequest struct {
 
 func (x *ListT2SNormalizationPipelinesRequest) Reset() {
 	*x = ListT2SNormalizationPipelinesRequest{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[20]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2019,7 +2134,7 @@ func (x *ListT2SNormalizationPipelinesRequest) String() string {
 func (*ListT2SNormalizationPipelinesRequest) ProtoMessage() {}
 
 func (x *ListT2SNormalizationPipelinesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[20]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2032,7 +2147,7 @@ func (x *ListT2SNormalizationPipelinesRequest) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use ListT2SNormalizationPipelinesRequest.ProtoReflect.Descriptor instead.
 func (*ListT2SNormalizationPipelinesRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{20}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *ListT2SNormalizationPipelinesRequest) GetLanguage() string {
@@ -2056,7 +2171,7 @@ type ListT2SNormalizationPipelinesResponse struct {
 
 func (x *ListT2SNormalizationPipelinesResponse) Reset() {
 	*x = ListT2SNormalizationPipelinesResponse{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[21]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2068,7 +2183,7 @@ func (x *ListT2SNormalizationPipelinesResponse) String() string {
 func (*ListT2SNormalizationPipelinesResponse) ProtoMessage() {}
 
 func (x *ListT2SNormalizationPipelinesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[21]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2081,7 +2196,7 @@ func (x *ListT2SNormalizationPipelinesResponse) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use ListT2SNormalizationPipelinesResponse.ProtoReflect.Descriptor instead.
 func (*ListT2SNormalizationPipelinesResponse) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{21}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *ListT2SNormalizationPipelinesResponse) GetT2SNormalizationPipelines() []string {
@@ -2103,7 +2218,7 @@ type T2SPipelineId struct {
 
 func (x *T2SPipelineId) Reset() {
 	*x = T2SPipelineId{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[22]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2115,7 +2230,7 @@ func (x *T2SPipelineId) String() string {
 func (*T2SPipelineId) ProtoMessage() {}
 
 func (x *T2SPipelineId) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[22]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2128,7 +2243,7 @@ func (x *T2SPipelineId) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use T2SPipelineId.ProtoReflect.Descriptor instead.
 func (*T2SPipelineId) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{22}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *T2SPipelineId) GetId() string {
@@ -2159,7 +2274,7 @@ type Text2SpeechConfig struct {
 
 func (x *Text2SpeechConfig) Reset() {
 	*x = Text2SpeechConfig{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[23]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2171,7 +2286,7 @@ func (x *Text2SpeechConfig) String() string {
 func (*Text2SpeechConfig) ProtoMessage() {}
 
 func (x *Text2SpeechConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[23]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2184,7 +2299,7 @@ func (x *Text2SpeechConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Text2SpeechConfig.ProtoReflect.Descriptor instead.
 func (*Text2SpeechConfig) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{23}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *Text2SpeechConfig) GetId() string {
@@ -2250,7 +2365,7 @@ type T2SDescription struct {
 
 func (x *T2SDescription) Reset() {
 	*x = T2SDescription{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[24]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2262,7 +2377,7 @@ func (x *T2SDescription) String() string {
 func (*T2SDescription) ProtoMessage() {}
 
 func (x *T2SDescription) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[24]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2275,7 +2390,7 @@ func (x *T2SDescription) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use T2SDescription.ProtoReflect.Descriptor instead.
 func (*T2SDescription) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{24}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *T2SDescription) GetLanguage() string {
@@ -2339,7 +2454,7 @@ type T2SInference struct {
 
 func (x *T2SInference) Reset() {
 	*x = T2SInference{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[25]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2351,7 +2466,7 @@ func (x *T2SInference) String() string {
 func (*T2SInference) ProtoMessage() {}
 
 func (x *T2SInference) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[25]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2364,7 +2479,7 @@ func (x *T2SInference) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use T2SInference.ProtoReflect.Descriptor instead.
 func (*T2SInference) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{25}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *T2SInference) GetType() string {
@@ -2408,7 +2523,7 @@ type CompositeInference struct {
 
 func (x *CompositeInference) Reset() {
 	*x = CompositeInference{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[26]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2420,7 +2535,7 @@ func (x *CompositeInference) String() string {
 func (*CompositeInference) ProtoMessage() {}
 
 func (x *CompositeInference) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[26]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2433,7 +2548,7 @@ func (x *CompositeInference) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CompositeInference.ProtoReflect.Descriptor instead.
 func (*CompositeInference) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{26}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *CompositeInference) GetText2Mel() *Text2Mel {
@@ -2461,7 +2576,7 @@ type SingleInference struct {
 
 func (x *SingleInference) Reset() {
 	*x = SingleInference{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[27]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2473,7 +2588,7 @@ func (x *SingleInference) String() string {
 func (*SingleInference) ProtoMessage() {}
 
 func (x *SingleInference) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[27]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2486,7 +2601,7 @@ func (x *SingleInference) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SingleInference.ProtoReflect.Descriptor instead.
 func (*SingleInference) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{27}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *SingleInference) GetText2Audio() *Text2Audio {
@@ -2512,7 +2627,7 @@ type Text2Mel struct {
 
 func (x *Text2Mel) Reset() {
 	*x = Text2Mel{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[28]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2524,7 +2639,7 @@ func (x *Text2Mel) String() string {
 func (*Text2Mel) ProtoMessage() {}
 
 func (x *Text2Mel) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[28]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2537,7 +2652,7 @@ func (x *Text2Mel) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Text2Mel.ProtoReflect.Descriptor instead.
 func (*Text2Mel) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{28}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *Text2Mel) GetType() string {
@@ -2591,7 +2706,7 @@ type Text2Audio struct {
 
 func (x *Text2Audio) Reset() {
 	*x = Text2Audio{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[29]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2603,7 +2718,7 @@ func (x *Text2Audio) String() string {
 func (*Text2Audio) ProtoMessage() {}
 
 func (x *Text2Audio) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[29]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2616,7 +2731,7 @@ func (x *Text2Audio) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Text2Audio.ProtoReflect.Descriptor instead.
 func (*Text2Audio) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{29}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *Text2Audio) GetType() string {
@@ -2705,7 +2820,7 @@ type GlowTTS struct {
 
 func (x *GlowTTS) Reset() {
 	*x = GlowTTS{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[30]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2717,7 +2832,7 @@ func (x *GlowTTS) String() string {
 func (*GlowTTS) ProtoMessage() {}
 
 func (x *GlowTTS) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[30]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2730,7 +2845,7 @@ func (x *GlowTTS) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GlowTTS.ProtoReflect.Descriptor instead.
 func (*GlowTTS) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{30}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *GlowTTS) GetBatchSize() int64 {
@@ -2809,7 +2924,7 @@ type GlowTTSTriton struct {
 
 func (x *GlowTTSTriton) Reset() {
 	*x = GlowTTSTriton{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[31]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2821,7 +2936,7 @@ func (x *GlowTTSTriton) String() string {
 func (*GlowTTSTriton) ProtoMessage() {}
 
 func (x *GlowTTSTriton) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[31]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2834,7 +2949,7 @@ func (x *GlowTTSTriton) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GlowTTSTriton.ProtoReflect.Descriptor instead.
 func (*GlowTTSTriton) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{31}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *GlowTTSTriton) GetBatchSize() int64 {
@@ -2923,7 +3038,7 @@ type Vits struct {
 
 func (x *Vits) Reset() {
 	*x = Vits{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[32]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2935,7 +3050,7 @@ func (x *Vits) String() string {
 func (*Vits) ProtoMessage() {}
 
 func (x *Vits) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[32]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2948,7 +3063,7 @@ func (x *Vits) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Vits.ProtoReflect.Descriptor instead.
 func (*Vits) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{32}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *Vits) GetBatchSize() int64 {
@@ -3027,7 +3142,7 @@ type VitsTriton struct {
 
 func (x *VitsTriton) Reset() {
 	*x = VitsTriton{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[33]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3039,7 +3154,7 @@ func (x *VitsTriton) String() string {
 func (*VitsTriton) ProtoMessage() {}
 
 func (x *VitsTriton) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[33]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3052,7 +3167,7 @@ func (x *VitsTriton) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VitsTriton.ProtoReflect.Descriptor instead.
 func (*VitsTriton) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{33}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *VitsTriton) GetBatchSize() int64 {
@@ -3137,7 +3252,7 @@ type T2SCloudServiceElevenLabs struct {
 
 func (x *T2SCloudServiceElevenLabs) Reset() {
 	*x = T2SCloudServiceElevenLabs{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[34]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3149,7 +3264,7 @@ func (x *T2SCloudServiceElevenLabs) String() string {
 func (*T2SCloudServiceElevenLabs) ProtoMessage() {}
 
 func (x *T2SCloudServiceElevenLabs) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[34]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3162,7 +3277,7 @@ func (x *T2SCloudServiceElevenLabs) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use T2SCloudServiceElevenLabs.ProtoReflect.Descriptor instead.
 func (*T2SCloudServiceElevenLabs) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{34}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *T2SCloudServiceElevenLabs) GetLanguageCode() string {
@@ -3217,7 +3332,7 @@ type VoiceSettings struct {
 
 func (x *VoiceSettings) Reset() {
 	*x = VoiceSettings{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[35]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3229,7 +3344,7 @@ func (x *VoiceSettings) String() string {
 func (*VoiceSettings) ProtoMessage() {}
 
 func (x *VoiceSettings) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[35]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3242,7 +3357,7 @@ func (x *VoiceSettings) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VoiceSettings.ProtoReflect.Descriptor instead.
 func (*VoiceSettings) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{35}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *VoiceSettings) GetStability() float32 {
@@ -3286,7 +3401,7 @@ type T2SCloudServiceAmazon struct {
 
 func (x *T2SCloudServiceAmazon) Reset() {
 	*x = T2SCloudServiceAmazon{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[36]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3298,7 +3413,7 @@ func (x *T2SCloudServiceAmazon) String() string {
 func (*T2SCloudServiceAmazon) ProtoMessage() {}
 
 func (x *T2SCloudServiceAmazon) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[36]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3311,7 +3426,7 @@ func (x *T2SCloudServiceAmazon) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use T2SCloudServiceAmazon.ProtoReflect.Descriptor instead.
 func (*T2SCloudServiceAmazon) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{36}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *T2SCloudServiceAmazon) GetVoiceId() string {
@@ -3347,7 +3462,7 @@ type T2SCloudServiceGoogle struct {
 
 func (x *T2SCloudServiceGoogle) Reset() {
 	*x = T2SCloudServiceGoogle{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[37]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3359,7 +3474,7 @@ func (x *T2SCloudServiceGoogle) String() string {
 func (*T2SCloudServiceGoogle) ProtoMessage() {}
 
 func (x *T2SCloudServiceGoogle) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[37]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3372,7 +3487,7 @@ func (x *T2SCloudServiceGoogle) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use T2SCloudServiceGoogle.ProtoReflect.Descriptor instead.
 func (*T2SCloudServiceGoogle) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{37}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *T2SCloudServiceGoogle) GetVoiceId() string {
@@ -3423,7 +3538,7 @@ type T2SCloudServiceMicrosoft struct {
 
 func (x *T2SCloudServiceMicrosoft) Reset() {
 	*x = T2SCloudServiceMicrosoft{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[38]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3435,7 +3550,7 @@ func (x *T2SCloudServiceMicrosoft) String() string {
 func (*T2SCloudServiceMicrosoft) ProtoMessage() {}
 
 func (x *T2SCloudServiceMicrosoft) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[38]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3448,7 +3563,7 @@ func (x *T2SCloudServiceMicrosoft) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use T2SCloudServiceMicrosoft.ProtoReflect.Descriptor instead.
 func (*T2SCloudServiceMicrosoft) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{38}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *T2SCloudServiceMicrosoft) GetVoiceId() string {
@@ -3486,7 +3601,7 @@ type Qwen3TtsCustomVoice struct {
 
 func (x *Qwen3TtsCustomVoice) Reset() {
 	*x = Qwen3TtsCustomVoice{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[39]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3498,7 +3613,7 @@ func (x *Qwen3TtsCustomVoice) String() string {
 func (*Qwen3TtsCustomVoice) ProtoMessage() {}
 
 func (x *Qwen3TtsCustomVoice) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[39]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3511,7 +3626,7 @@ func (x *Qwen3TtsCustomVoice) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Qwen3TtsCustomVoice.ProtoReflect.Descriptor instead.
 func (*Qwen3TtsCustomVoice) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{39}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *Qwen3TtsCustomVoice) GetVoiceId() string {
@@ -3577,7 +3692,7 @@ type Qwen3TtsBase struct {
 
 func (x *Qwen3TtsBase) Reset() {
 	*x = Qwen3TtsBase{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[40]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3589,7 +3704,7 @@ func (x *Qwen3TtsBase) String() string {
 func (*Qwen3TtsBase) ProtoMessage() {}
 
 func (x *Qwen3TtsBase) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[40]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3602,7 +3717,7 @@ func (x *Qwen3TtsBase) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Qwen3TtsBase.ProtoReflect.Descriptor instead.
 func (*Qwen3TtsBase) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{40}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *Qwen3TtsBase) GetModelName() string {
@@ -3665,7 +3780,7 @@ type Mel2Audio struct {
 
 func (x *Mel2Audio) Reset() {
 	*x = Mel2Audio{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[41]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3677,7 +3792,7 @@ func (x *Mel2Audio) String() string {
 func (*Mel2Audio) ProtoMessage() {}
 
 func (x *Mel2Audio) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[41]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3690,7 +3805,7 @@ func (x *Mel2Audio) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Mel2Audio.ProtoReflect.Descriptor instead.
 func (*Mel2Audio) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{41}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *Mel2Audio) GetType() string {
@@ -3738,7 +3853,7 @@ type HiFiGan struct {
 
 func (x *HiFiGan) Reset() {
 	*x = HiFiGan{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[42]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3750,7 +3865,7 @@ func (x *HiFiGan) String() string {
 func (*HiFiGan) ProtoMessage() {}
 
 func (x *HiFiGan) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[42]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3763,7 +3878,7 @@ func (x *HiFiGan) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HiFiGan.ProtoReflect.Descriptor instead.
 func (*HiFiGan) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{42}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *HiFiGan) GetUseGpu() bool {
@@ -3811,7 +3926,7 @@ type HiFiGanTriton struct {
 
 func (x *HiFiGanTriton) Reset() {
 	*x = HiFiGanTriton{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[43]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3823,7 +3938,7 @@ func (x *HiFiGanTriton) String() string {
 func (*HiFiGanTriton) ProtoMessage() {}
 
 func (x *HiFiGanTriton) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[43]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3836,7 +3951,7 @@ func (x *HiFiGanTriton) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HiFiGanTriton.ProtoReflect.Descriptor instead.
 func (*HiFiGanTriton) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{43}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *HiFiGanTriton) GetConfigPath() string {
@@ -3886,7 +4001,7 @@ type MbMelganTriton struct {
 
 func (x *MbMelganTriton) Reset() {
 	*x = MbMelganTriton{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[44]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3898,7 +4013,7 @@ func (x *MbMelganTriton) String() string {
 func (*MbMelganTriton) ProtoMessage() {}
 
 func (x *MbMelganTriton) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[44]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3911,7 +4026,7 @@ func (x *MbMelganTriton) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MbMelganTriton.ProtoReflect.Descriptor instead.
 func (*MbMelganTriton) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{44}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *MbMelganTriton) GetConfigPath() string {
@@ -3970,7 +4085,7 @@ type Caching struct {
 
 func (x *Caching) Reset() {
 	*x = Caching{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[45]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3982,7 +4097,7 @@ func (x *Caching) String() string {
 func (*Caching) ProtoMessage() {}
 
 func (x *Caching) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[45]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3995,7 +4110,7 @@ func (x *Caching) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Caching.ProtoReflect.Descriptor instead.
 func (*Caching) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{45}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *Caching) GetActive() bool {
@@ -4065,7 +4180,7 @@ type T2SNormalization struct {
 
 func (x *T2SNormalization) Reset() {
 	*x = T2SNormalization{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[46]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4077,7 +4192,7 @@ func (x *T2SNormalization) String() string {
 func (*T2SNormalization) ProtoMessage() {}
 
 func (x *T2SNormalization) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[46]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4090,7 +4205,7 @@ func (x *T2SNormalization) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use T2SNormalization.ProtoReflect.Descriptor instead.
 func (*T2SNormalization) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{46}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *T2SNormalization) GetLanguage() string {
@@ -4168,7 +4283,7 @@ type Postprocessing struct {
 
 func (x *Postprocessing) Reset() {
 	*x = Postprocessing{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[47]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4180,7 +4295,7 @@ func (x *Postprocessing) String() string {
 func (*Postprocessing) ProtoMessage() {}
 
 func (x *Postprocessing) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[47]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4193,7 +4308,7 @@ func (x *Postprocessing) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Postprocessing.ProtoReflect.Descriptor instead.
 func (*Postprocessing) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{47}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *Postprocessing) GetSilenceSecs() float32 {
@@ -4246,7 +4361,7 @@ type Logmnse struct {
 
 func (x *Logmnse) Reset() {
 	*x = Logmnse{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[48]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4258,7 +4373,7 @@ func (x *Logmnse) String() string {
 func (*Logmnse) ProtoMessage() {}
 
 func (x *Logmnse) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[48]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4271,7 +4386,7 @@ func (x *Logmnse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Logmnse.ProtoReflect.Descriptor instead.
 func (*Logmnse) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{48}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *Logmnse) GetInitialNoise() int64 {
@@ -4314,7 +4429,7 @@ type Wiener struct {
 
 func (x *Wiener) Reset() {
 	*x = Wiener{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[49]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4326,7 +4441,7 @@ func (x *Wiener) String() string {
 func (*Wiener) ProtoMessage() {}
 
 func (x *Wiener) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[49]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4339,7 +4454,7 @@ func (x *Wiener) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Wiener.ProtoReflect.Descriptor instead.
 func (*Wiener) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{49}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *Wiener) GetFrameLen() int64 {
@@ -4388,7 +4503,7 @@ type Apodization struct {
 
 func (x *Apodization) Reset() {
 	*x = Apodization{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[50]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4400,7 +4515,7 @@ func (x *Apodization) String() string {
 func (*Apodization) ProtoMessage() {}
 
 func (x *Apodization) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[50]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4413,7 +4528,7 @@ func (x *Apodization) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Apodization.ProtoReflect.Descriptor instead.
 func (*Apodization) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{50}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *Apodization) GetApodizationSecs() float32 {
@@ -4448,7 +4563,7 @@ type T2SCustomLengthScales struct {
 
 func (x *T2SCustomLengthScales) Reset() {
 	*x = T2SCustomLengthScales{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[51]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4460,7 +4575,7 @@ func (x *T2SCustomLengthScales) String() string {
 func (*T2SCustomLengthScales) ProtoMessage() {}
 
 func (x *T2SCustomLengthScales) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[51]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4473,7 +4588,7 @@ func (x *T2SCustomLengthScales) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use T2SCustomLengthScales.ProtoReflect.Descriptor instead.
 func (*T2SCustomLengthScales) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{51}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *T2SCustomLengthScales) GetText() float32 {
@@ -4543,7 +4658,7 @@ type PhonemizerId struct {
 
 func (x *PhonemizerId) Reset() {
 	*x = PhonemizerId{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[52]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4555,7 +4670,7 @@ func (x *PhonemizerId) String() string {
 func (*PhonemizerId) ProtoMessage() {}
 
 func (x *PhonemizerId) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[52]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4568,7 +4683,7 @@ func (x *PhonemizerId) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PhonemizerId.ProtoReflect.Descriptor instead.
 func (*PhonemizerId) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{52}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *PhonemizerId) GetId() string {
@@ -4591,7 +4706,7 @@ type CustomPhonemizerProto struct {
 
 func (x *CustomPhonemizerProto) Reset() {
 	*x = CustomPhonemizerProto{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[53]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4603,7 +4718,7 @@ func (x *CustomPhonemizerProto) String() string {
 func (*CustomPhonemizerProto) ProtoMessage() {}
 
 func (x *CustomPhonemizerProto) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[53]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4616,7 +4731,7 @@ func (x *CustomPhonemizerProto) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CustomPhonemizerProto.ProtoReflect.Descriptor instead.
 func (*CustomPhonemizerProto) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{53}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *CustomPhonemizerProto) GetId() string {
@@ -4646,7 +4761,7 @@ type Map struct {
 
 func (x *Map) Reset() {
 	*x = Map{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[54]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4658,7 +4773,7 @@ func (x *Map) String() string {
 func (*Map) ProtoMessage() {}
 
 func (x *Map) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[54]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4671,7 +4786,7 @@ func (x *Map) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Map.ProtoReflect.Descriptor instead.
 func (*Map) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{54}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *Map) GetWord() string {
@@ -4699,7 +4814,7 @@ type ListCustomPhonemizerResponse struct {
 
 func (x *ListCustomPhonemizerResponse) Reset() {
 	*x = ListCustomPhonemizerResponse{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[55]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4711,7 +4826,7 @@ func (x *ListCustomPhonemizerResponse) String() string {
 func (*ListCustomPhonemizerResponse) ProtoMessage() {}
 
 func (x *ListCustomPhonemizerResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[55]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4724,7 +4839,7 @@ func (x *ListCustomPhonemizerResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCustomPhonemizerResponse.ProtoReflect.Descriptor instead.
 func (*ListCustomPhonemizerResponse) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{55}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *ListCustomPhonemizerResponse) GetPhonemizers() []*CustomPhonemizerProto {
@@ -4745,7 +4860,7 @@ type ListCustomPhonemizerRequest struct {
 
 func (x *ListCustomPhonemizerRequest) Reset() {
 	*x = ListCustomPhonemizerRequest{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[56]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4757,7 +4872,7 @@ func (x *ListCustomPhonemizerRequest) String() string {
 func (*ListCustomPhonemizerRequest) ProtoMessage() {}
 
 func (x *ListCustomPhonemizerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[56]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4770,7 +4885,7 @@ func (x *ListCustomPhonemizerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCustomPhonemizerRequest.ProtoReflect.Descriptor instead.
 func (*ListCustomPhonemizerRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{56}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *ListCustomPhonemizerRequest) GetPipelineIds() []string {
@@ -4795,7 +4910,7 @@ type UpdateCustomPhonemizerRequest struct {
 
 func (x *UpdateCustomPhonemizerRequest) Reset() {
 	*x = UpdateCustomPhonemizerRequest{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[57]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4807,7 +4922,7 @@ func (x *UpdateCustomPhonemizerRequest) String() string {
 func (*UpdateCustomPhonemizerRequest) ProtoMessage() {}
 
 func (x *UpdateCustomPhonemizerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[57]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4820,7 +4935,7 @@ func (x *UpdateCustomPhonemizerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateCustomPhonemizerRequest.ProtoReflect.Descriptor instead.
 func (*UpdateCustomPhonemizerRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{57}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *UpdateCustomPhonemizerRequest) GetId() string {
@@ -4857,7 +4972,7 @@ type CreateCustomPhonemizerRequest struct {
 
 func (x *CreateCustomPhonemizerRequest) Reset() {
 	*x = CreateCustomPhonemizerRequest{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[58]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4869,7 +4984,7 @@ func (x *CreateCustomPhonemizerRequest) String() string {
 func (*CreateCustomPhonemizerRequest) ProtoMessage() {}
 
 func (x *CreateCustomPhonemizerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[58]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4882,7 +4997,7 @@ func (x *CreateCustomPhonemizerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateCustomPhonemizerRequest.ProtoReflect.Descriptor instead.
 func (*CreateCustomPhonemizerRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{58}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *CreateCustomPhonemizerRequest) GetPrefix() string {
@@ -4920,7 +5035,7 @@ type VoiceCloningRequest struct {
 
 func (x *VoiceCloningRequest) Reset() {
 	*x = VoiceCloningRequest{}
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[59]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4932,7 +5047,7 @@ func (x *VoiceCloningRequest) String() string {
 func (*VoiceCloningRequest) ProtoMessage() {}
 
 func (x *VoiceCloningRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[59]
+	mi := &file_ondewo_t2s_text_to_speech_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4945,7 +5060,7 @@ func (x *VoiceCloningRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VoiceCloningRequest.ProtoReflect.Descriptor instead.
 func (*VoiceCloningRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{59}
+	return file_ondewo_t2s_text_to_speech_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *VoiceCloningRequest) GetSampleAudio() []byte {
@@ -5054,7 +5169,7 @@ const file_ondewo_t2s_text_to_speech_proto_rawDesc = "" +
 	"\x06config\x18\x06 \x01(\v2\x19.ondewo.t2s.RequestConfigR\x06config\x12'\n" +
 	"\x0fnormalized_text\x18\a \x01(\tR\x0enormalizedText\x12\x1f\n" +
 	"\vsample_rate\x18\b \x01(\x02R\n" +
-	"sampleRate\"\xaf\x02\n" +
+	"sampleRate\"\xe6\x03\n" +
 	"\x1bStreamingSynthesizeResponse\x12\x1d\n" +
 	"\n" +
 	"audio_uuid\x18\x01 \x01(\tR\taudioUuid\x12\x14\n" +
@@ -5065,7 +5180,23 @@ const file_ondewo_t2s_text_to_speech_proto_rawDesc = "" +
 	"\x06config\x18\x06 \x01(\v2\x19.ondewo.t2s.RequestConfigR\x06config\x12'\n" +
 	"\x0fnormalized_text\x18\a \x01(\tR\x0enormalizedText\x12\x1f\n" +
 	"\vsample_rate\x18\b \x01(\x02R\n" +
-	"sampleRate\"R\n" +
+	"sampleRate\x12+\n" +
+	"\x0ftext_start_char\x18\t \x01(\x05H\x00R\rtextStartChar\x88\x01\x01\x12'\n" +
+	"\rtext_end_char\x18\n" +
+	" \x01(\x05H\x01R\vtextEndChar\x88\x01\x01\x129\n" +
+	"\fword_timings\x18\v \x03(\v2\x16.ondewo.t2s.WordTimingR\vwordTimingsB\x12\n" +
+	"\x10_text_start_charB\x10\n" +
+	"\x0e_text_end_char\"\xe6\x01\n" +
+	"\n" +
+	"WordTiming\x12\x12\n" +
+	"\x04word\x18\x01 \x01(\tR\x04word\x12%\n" +
+	"\x0fstart_time_in_s\x18\x02 \x01(\x02R\fstartTimeInS\x12!\n" +
+	"\rend_time_in_s\x18\x03 \x01(\x02R\n" +
+	"endTimeInS\x12+\n" +
+	"\x0ftext_start_char\x18\x04 \x01(\x05H\x00R\rtextStartChar\x88\x01\x01\x12'\n" +
+	"\rtext_end_char\x18\x05 \x01(\x05H\x01R\vtextEndChar\x88\x01\x01B\x12\n" +
+	"\x10_text_start_charB\x10\n" +
+	"\x0e_text_end_char\"R\n" +
 	"\x14NormalizeTextRequest\x12&\n" +
 	"\x0ft2s_pipeline_id\x18\x01 \x01(\tR\rt2sPipelineId\x12\x12\n" +
 	"\x04text\x18\x02 \x01(\tR\x04text\"@\n" +
@@ -5392,7 +5523,7 @@ func file_ondewo_t2s_text_to_speech_proto_rawDescGZIP() []byte {
 }
 
 var file_ondewo_t2s_text_to_speech_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_ondewo_t2s_text_to_speech_proto_msgTypes = make([]protoimpl.MessageInfo, 60)
+var file_ondewo_t2s_text_to_speech_proto_msgTypes = make([]protoimpl.MessageInfo, 61)
 var file_ondewo_t2s_text_to_speech_proto_goTypes = []any{
 	(Pcm)(0),         // 0: ondewo.t2s.Pcm
 	(AudioFormat)(0), // 1: ondewo.t2s.AudioFormat
@@ -5408,57 +5539,58 @@ var file_ondewo_t2s_text_to_speech_proto_goTypes = []any{
 	(*T2SCloudProviderConfigGoogle)(nil),            // 11: ondewo.t2s.T2sCloudProviderConfigGoogle
 	(*SynthesizeResponse)(nil),                      // 12: ondewo.t2s.SynthesizeResponse
 	(*StreamingSynthesizeResponse)(nil),             // 13: ondewo.t2s.StreamingSynthesizeResponse
-	(*NormalizeTextRequest)(nil),                    // 14: ondewo.t2s.NormalizeTextRequest
-	(*NormalizeTextResponse)(nil),                   // 15: ondewo.t2s.NormalizeTextResponse
-	(*T2SGetServiceInfoResponse)(nil),               // 16: ondewo.t2s.T2SGetServiceInfoResponse
-	(*ListT2SPipelinesRequest)(nil),                 // 17: ondewo.t2s.ListT2sPipelinesRequest
-	(*ListT2SPipelinesResponse)(nil),                // 18: ondewo.t2s.ListT2sPipelinesResponse
-	(*ListT2SLanguagesRequest)(nil),                 // 19: ondewo.t2s.ListT2sLanguagesRequest
-	(*ListT2SLanguagesResponse)(nil),                // 20: ondewo.t2s.ListT2sLanguagesResponse
-	(*ListT2SDomainsRequest)(nil),                   // 21: ondewo.t2s.ListT2sDomainsRequest
-	(*ListT2SDomainsResponse)(nil),                  // 22: ondewo.t2s.ListT2sDomainsResponse
-	(*ListT2SNormalizationPipelinesRequest)(nil),    // 23: ondewo.t2s.ListT2sNormalizationPipelinesRequest
-	(*ListT2SNormalizationPipelinesResponse)(nil),   // 24: ondewo.t2s.ListT2sNormalizationPipelinesResponse
-	(*T2SPipelineId)(nil),                           // 25: ondewo.t2s.T2sPipelineId
-	(*Text2SpeechConfig)(nil),                       // 26: ondewo.t2s.Text2SpeechConfig
-	(*T2SDescription)(nil),                          // 27: ondewo.t2s.T2SDescription
-	(*T2SInference)(nil),                            // 28: ondewo.t2s.T2SInference
-	(*CompositeInference)(nil),                      // 29: ondewo.t2s.CompositeInference
-	(*SingleInference)(nil),                         // 30: ondewo.t2s.SingleInference
-	(*Text2Mel)(nil),                                // 31: ondewo.t2s.Text2Mel
-	(*Text2Audio)(nil),                              // 32: ondewo.t2s.Text2Audio
-	(*GlowTTS)(nil),                                 // 33: ondewo.t2s.GlowTTS
-	(*GlowTTSTriton)(nil),                           // 34: ondewo.t2s.GlowTTSTriton
-	(*Vits)(nil),                                    // 35: ondewo.t2s.Vits
-	(*VitsTriton)(nil),                              // 36: ondewo.t2s.VitsTriton
-	(*T2SCloudServiceElevenLabs)(nil),               // 37: ondewo.t2s.T2sCloudServiceElevenLabs
-	(*VoiceSettings)(nil),                           // 38: ondewo.t2s.VoiceSettings
-	(*T2SCloudServiceAmazon)(nil),                   // 39: ondewo.t2s.T2sCloudServiceAmazon
-	(*T2SCloudServiceGoogle)(nil),                   // 40: ondewo.t2s.T2sCloudServiceGoogle
-	(*T2SCloudServiceMicrosoft)(nil),                // 41: ondewo.t2s.T2sCloudServiceMicrosoft
-	(*Qwen3TtsCustomVoice)(nil),                     // 42: ondewo.t2s.Qwen3TtsCustomVoice
-	(*Qwen3TtsBase)(nil),                            // 43: ondewo.t2s.Qwen3TtsBase
-	(*Mel2Audio)(nil),                               // 44: ondewo.t2s.Mel2Audio
-	(*HiFiGan)(nil),                                 // 45: ondewo.t2s.HiFiGan
-	(*HiFiGanTriton)(nil),                           // 46: ondewo.t2s.HiFiGanTriton
-	(*MbMelganTriton)(nil),                          // 47: ondewo.t2s.MbMelganTriton
-	(*Caching)(nil),                                 // 48: ondewo.t2s.Caching
-	(*T2SNormalization)(nil),                        // 49: ondewo.t2s.T2SNormalization
-	(*Postprocessing)(nil),                          // 50: ondewo.t2s.Postprocessing
-	(*Logmnse)(nil),                                 // 51: ondewo.t2s.Logmnse
-	(*Wiener)(nil),                                  // 52: ondewo.t2s.Wiener
-	(*Apodization)(nil),                             // 53: ondewo.t2s.Apodization
-	(*T2SCustomLengthScales)(nil),                   // 54: ondewo.t2s.T2SCustomLengthScales
-	(*PhonemizerId)(nil),                            // 55: ondewo.t2s.PhonemizerId
-	(*CustomPhonemizerProto)(nil),                   // 56: ondewo.t2s.CustomPhonemizerProto
-	(*Map)(nil),                                     // 57: ondewo.t2s.Map
-	(*ListCustomPhonemizerResponse)(nil),            // 58: ondewo.t2s.ListCustomPhonemizerResponse
-	(*ListCustomPhonemizerRequest)(nil),             // 59: ondewo.t2s.ListCustomPhonemizerRequest
-	(*UpdateCustomPhonemizerRequest)(nil),           // 60: ondewo.t2s.UpdateCustomPhonemizerRequest
-	(*CreateCustomPhonemizerRequest)(nil),           // 61: ondewo.t2s.CreateCustomPhonemizerRequest
-	(*VoiceCloningRequest)(nil),                     // 62: ondewo.t2s.VoiceCloningRequest
-	(*structpb.Struct)(nil),                         // 63: google.protobuf.Struct
-	(*emptypb.Empty)(nil),                           // 64: google.protobuf.Empty
+	(*WordTiming)(nil),                              // 14: ondewo.t2s.WordTiming
+	(*NormalizeTextRequest)(nil),                    // 15: ondewo.t2s.NormalizeTextRequest
+	(*NormalizeTextResponse)(nil),                   // 16: ondewo.t2s.NormalizeTextResponse
+	(*T2SGetServiceInfoResponse)(nil),               // 17: ondewo.t2s.T2SGetServiceInfoResponse
+	(*ListT2SPipelinesRequest)(nil),                 // 18: ondewo.t2s.ListT2sPipelinesRequest
+	(*ListT2SPipelinesResponse)(nil),                // 19: ondewo.t2s.ListT2sPipelinesResponse
+	(*ListT2SLanguagesRequest)(nil),                 // 20: ondewo.t2s.ListT2sLanguagesRequest
+	(*ListT2SLanguagesResponse)(nil),                // 21: ondewo.t2s.ListT2sLanguagesResponse
+	(*ListT2SDomainsRequest)(nil),                   // 22: ondewo.t2s.ListT2sDomainsRequest
+	(*ListT2SDomainsResponse)(nil),                  // 23: ondewo.t2s.ListT2sDomainsResponse
+	(*ListT2SNormalizationPipelinesRequest)(nil),    // 24: ondewo.t2s.ListT2sNormalizationPipelinesRequest
+	(*ListT2SNormalizationPipelinesResponse)(nil),   // 25: ondewo.t2s.ListT2sNormalizationPipelinesResponse
+	(*T2SPipelineId)(nil),                           // 26: ondewo.t2s.T2sPipelineId
+	(*Text2SpeechConfig)(nil),                       // 27: ondewo.t2s.Text2SpeechConfig
+	(*T2SDescription)(nil),                          // 28: ondewo.t2s.T2SDescription
+	(*T2SInference)(nil),                            // 29: ondewo.t2s.T2SInference
+	(*CompositeInference)(nil),                      // 30: ondewo.t2s.CompositeInference
+	(*SingleInference)(nil),                         // 31: ondewo.t2s.SingleInference
+	(*Text2Mel)(nil),                                // 32: ondewo.t2s.Text2Mel
+	(*Text2Audio)(nil),                              // 33: ondewo.t2s.Text2Audio
+	(*GlowTTS)(nil),                                 // 34: ondewo.t2s.GlowTTS
+	(*GlowTTSTriton)(nil),                           // 35: ondewo.t2s.GlowTTSTriton
+	(*Vits)(nil),                                    // 36: ondewo.t2s.Vits
+	(*VitsTriton)(nil),                              // 37: ondewo.t2s.VitsTriton
+	(*T2SCloudServiceElevenLabs)(nil),               // 38: ondewo.t2s.T2sCloudServiceElevenLabs
+	(*VoiceSettings)(nil),                           // 39: ondewo.t2s.VoiceSettings
+	(*T2SCloudServiceAmazon)(nil),                   // 40: ondewo.t2s.T2sCloudServiceAmazon
+	(*T2SCloudServiceGoogle)(nil),                   // 41: ondewo.t2s.T2sCloudServiceGoogle
+	(*T2SCloudServiceMicrosoft)(nil),                // 42: ondewo.t2s.T2sCloudServiceMicrosoft
+	(*Qwen3TtsCustomVoice)(nil),                     // 43: ondewo.t2s.Qwen3TtsCustomVoice
+	(*Qwen3TtsBase)(nil),                            // 44: ondewo.t2s.Qwen3TtsBase
+	(*Mel2Audio)(nil),                               // 45: ondewo.t2s.Mel2Audio
+	(*HiFiGan)(nil),                                 // 46: ondewo.t2s.HiFiGan
+	(*HiFiGanTriton)(nil),                           // 47: ondewo.t2s.HiFiGanTriton
+	(*MbMelganTriton)(nil),                          // 48: ondewo.t2s.MbMelganTriton
+	(*Caching)(nil),                                 // 49: ondewo.t2s.Caching
+	(*T2SNormalization)(nil),                        // 50: ondewo.t2s.T2SNormalization
+	(*Postprocessing)(nil),                          // 51: ondewo.t2s.Postprocessing
+	(*Logmnse)(nil),                                 // 52: ondewo.t2s.Logmnse
+	(*Wiener)(nil),                                  // 53: ondewo.t2s.Wiener
+	(*Apodization)(nil),                             // 54: ondewo.t2s.Apodization
+	(*T2SCustomLengthScales)(nil),                   // 55: ondewo.t2s.T2SCustomLengthScales
+	(*PhonemizerId)(nil),                            // 56: ondewo.t2s.PhonemizerId
+	(*CustomPhonemizerProto)(nil),                   // 57: ondewo.t2s.CustomPhonemizerProto
+	(*Map)(nil),                                     // 58: ondewo.t2s.Map
+	(*ListCustomPhonemizerResponse)(nil),            // 59: ondewo.t2s.ListCustomPhonemizerResponse
+	(*ListCustomPhonemizerRequest)(nil),             // 60: ondewo.t2s.ListCustomPhonemizerRequest
+	(*UpdateCustomPhonemizerRequest)(nil),           // 61: ondewo.t2s.UpdateCustomPhonemizerRequest
+	(*CreateCustomPhonemizerRequest)(nil),           // 62: ondewo.t2s.CreateCustomPhonemizerRequest
+	(*VoiceCloningRequest)(nil),                     // 63: ondewo.t2s.VoiceCloningRequest
+	(*structpb.Struct)(nil),                         // 64: google.protobuf.Struct
+	(*emptypb.Empty)(nil),                           // 65: google.protobuf.Empty
 }
 var file_ondewo_t2s_text_to_speech_proto_depIdxs = []int32{
 	7,  // 0: ondewo.t2s.SynthesizeRequest.config:type_name -> ondewo.t2s.RequestConfig
@@ -5467,94 +5599,95 @@ var file_ondewo_t2s_text_to_speech_proto_depIdxs = []int32{
 	12, // 3: ondewo.t2s.BatchSynthesizeResponse.batch_response:type_name -> ondewo.t2s.SynthesizeResponse
 	0,  // 4: ondewo.t2s.RequestConfig.pcm:type_name -> ondewo.t2s.Pcm
 	1,  // 5: ondewo.t2s.RequestConfig.audio_format:type_name -> ondewo.t2s.AudioFormat
-	63, // 6: ondewo.t2s.RequestConfig.t2s_service_config:type_name -> google.protobuf.Struct
+	64, // 6: ondewo.t2s.RequestConfig.t2s_service_config:type_name -> google.protobuf.Struct
 	8,  // 7: ondewo.t2s.RequestConfig.t2s_cloud_provider_config:type_name -> ondewo.t2s.T2sCloudProviderConfig
-	49, // 8: ondewo.t2s.RequestConfig.t2s_normalization:type_name -> ondewo.t2s.T2SNormalization
-	63, // 9: ondewo.t2s.RequestConfig.word_to_phoneme_mapping:type_name -> google.protobuf.Struct
+	50, // 8: ondewo.t2s.RequestConfig.t2s_normalization:type_name -> ondewo.t2s.T2SNormalization
+	64, // 9: ondewo.t2s.RequestConfig.word_to_phoneme_mapping:type_name -> google.protobuf.Struct
 	9,  // 10: ondewo.t2s.T2sCloudProviderConfig.t2s_cloud_provider_config_elevenlabs:type_name -> ondewo.t2s.T2sCloudProviderConfigElevenLabs
 	11, // 11: ondewo.t2s.T2sCloudProviderConfig.t2s_cloud_provider_config_google:type_name -> ondewo.t2s.T2sCloudProviderConfigGoogle
 	10, // 12: ondewo.t2s.T2sCloudProviderConfig.t2s_cloud_provider_config_microsoft:type_name -> ondewo.t2s.T2sCloudProviderConfigMicrosoft
 	7,  // 13: ondewo.t2s.SynthesizeResponse.config:type_name -> ondewo.t2s.RequestConfig
 	7,  // 14: ondewo.t2s.StreamingSynthesizeResponse.config:type_name -> ondewo.t2s.RequestConfig
-	26, // 15: ondewo.t2s.ListT2sPipelinesResponse.pipelines:type_name -> ondewo.t2s.Text2SpeechConfig
-	27, // 16: ondewo.t2s.Text2SpeechConfig.description:type_name -> ondewo.t2s.T2SDescription
-	28, // 17: ondewo.t2s.Text2SpeechConfig.inference:type_name -> ondewo.t2s.T2SInference
-	49, // 18: ondewo.t2s.Text2SpeechConfig.normalization:type_name -> ondewo.t2s.T2SNormalization
-	50, // 19: ondewo.t2s.Text2SpeechConfig.postprocessing:type_name -> ondewo.t2s.Postprocessing
-	29, // 20: ondewo.t2s.T2SInference.composite_inference:type_name -> ondewo.t2s.CompositeInference
-	30, // 21: ondewo.t2s.T2SInference.single_inference:type_name -> ondewo.t2s.SingleInference
-	48, // 22: ondewo.t2s.T2SInference.caching:type_name -> ondewo.t2s.Caching
-	31, // 23: ondewo.t2s.CompositeInference.text2mel:type_name -> ondewo.t2s.Text2Mel
-	44, // 24: ondewo.t2s.CompositeInference.mel2audio:type_name -> ondewo.t2s.Mel2Audio
-	32, // 25: ondewo.t2s.SingleInference.text2audio:type_name -> ondewo.t2s.Text2Audio
-	33, // 26: ondewo.t2s.Text2Mel.glow_tts:type_name -> ondewo.t2s.GlowTTS
-	34, // 27: ondewo.t2s.Text2Mel.glow_tts_triton:type_name -> ondewo.t2s.GlowTTSTriton
-	35, // 28: ondewo.t2s.Text2Audio.vits:type_name -> ondewo.t2s.Vits
-	36, // 29: ondewo.t2s.Text2Audio.vits_triton:type_name -> ondewo.t2s.VitsTriton
-	37, // 30: ondewo.t2s.Text2Audio.t2s_cloud_service_elevenlabs:type_name -> ondewo.t2s.T2sCloudServiceElevenLabs
-	39, // 31: ondewo.t2s.Text2Audio.t2s_cloud_service_amazon:type_name -> ondewo.t2s.T2sCloudServiceAmazon
-	40, // 32: ondewo.t2s.Text2Audio.t2s_cloud_service_google:type_name -> ondewo.t2s.T2sCloudServiceGoogle
-	41, // 33: ondewo.t2s.Text2Audio.t2s_cloud_service_microsoft:type_name -> ondewo.t2s.T2sCloudServiceMicrosoft
-	42, // 34: ondewo.t2s.Text2Audio.qwen3_tts_custom_voice:type_name -> ondewo.t2s.Qwen3TtsCustomVoice
-	43, // 35: ondewo.t2s.Text2Audio.qwen3_tts_base:type_name -> ondewo.t2s.Qwen3TtsBase
-	38, // 36: ondewo.t2s.T2sCloudServiceElevenLabs.voice_settings:type_name -> ondewo.t2s.VoiceSettings
-	63, // 37: ondewo.t2s.Qwen3TtsCustomVoice.qwen3_tts_server_header:type_name -> google.protobuf.Struct
-	63, // 38: ondewo.t2s.Qwen3TtsBase.qwen3_tts_server_header:type_name -> google.protobuf.Struct
-	47, // 39: ondewo.t2s.Mel2Audio.mb_melgan_triton:type_name -> ondewo.t2s.MbMelganTriton
-	45, // 40: ondewo.t2s.Mel2Audio.hifi_gan:type_name -> ondewo.t2s.HiFiGan
-	46, // 41: ondewo.t2s.Mel2Audio.hifi_gan_triton:type_name -> ondewo.t2s.HiFiGanTriton
-	54, // 42: ondewo.t2s.T2SNormalization.custom_length_scales:type_name -> ondewo.t2s.T2SCustomLengthScales
-	51, // 43: ondewo.t2s.Postprocessing.logmmse:type_name -> ondewo.t2s.Logmnse
-	52, // 44: ondewo.t2s.Postprocessing.wiener:type_name -> ondewo.t2s.Wiener
-	53, // 45: ondewo.t2s.Postprocessing.apodization:type_name -> ondewo.t2s.Apodization
-	57, // 46: ondewo.t2s.CustomPhonemizerProto.maps:type_name -> ondewo.t2s.Map
-	56, // 47: ondewo.t2s.ListCustomPhonemizerResponse.phonemizers:type_name -> ondewo.t2s.CustomPhonemizerProto
-	2,  // 48: ondewo.t2s.UpdateCustomPhonemizerRequest.update_method:type_name -> ondewo.t2s.UpdateCustomPhonemizerRequest.UpdateMethod
-	57, // 49: ondewo.t2s.UpdateCustomPhonemizerRequest.maps:type_name -> ondewo.t2s.Map
-	57, // 50: ondewo.t2s.CreateCustomPhonemizerRequest.maps:type_name -> ondewo.t2s.Map
-	3,  // 51: ondewo.t2s.Text2Speech.Synthesize:input_type -> ondewo.t2s.SynthesizeRequest
-	4,  // 52: ondewo.t2s.Text2Speech.BatchSynthesize:input_type -> ondewo.t2s.BatchSynthesizeRequest
-	5,  // 53: ondewo.t2s.Text2Speech.StreamingSynthesize:input_type -> ondewo.t2s.StreamingSynthesizeRequest
-	14, // 54: ondewo.t2s.Text2Speech.NormalizeText:input_type -> ondewo.t2s.NormalizeTextRequest
-	25, // 55: ondewo.t2s.Text2Speech.GetT2sPipeline:input_type -> ondewo.t2s.T2sPipelineId
-	26, // 56: ondewo.t2s.Text2Speech.CreateT2sPipeline:input_type -> ondewo.t2s.Text2SpeechConfig
-	25, // 57: ondewo.t2s.Text2Speech.DeleteT2sPipeline:input_type -> ondewo.t2s.T2sPipelineId
-	26, // 58: ondewo.t2s.Text2Speech.UpdateT2sPipeline:input_type -> ondewo.t2s.Text2SpeechConfig
-	17, // 59: ondewo.t2s.Text2Speech.ListT2sPipelines:input_type -> ondewo.t2s.ListT2sPipelinesRequest
-	19, // 60: ondewo.t2s.Text2Speech.ListT2sLanguages:input_type -> ondewo.t2s.ListT2sLanguagesRequest
-	21, // 61: ondewo.t2s.Text2Speech.ListT2sDomains:input_type -> ondewo.t2s.ListT2sDomainsRequest
-	23, // 62: ondewo.t2s.Text2Speech.ListT2sNormalizationPipelines:input_type -> ondewo.t2s.ListT2sNormalizationPipelinesRequest
-	64, // 63: ondewo.t2s.Text2Speech.GetServiceInfo:input_type -> google.protobuf.Empty
-	55, // 64: ondewo.t2s.Text2Speech.GetCustomPhonemizer:input_type -> ondewo.t2s.PhonemizerId
-	61, // 65: ondewo.t2s.Text2Speech.CreateCustomPhonemizer:input_type -> ondewo.t2s.CreateCustomPhonemizerRequest
-	55, // 66: ondewo.t2s.Text2Speech.DeleteCustomPhonemizer:input_type -> ondewo.t2s.PhonemizerId
-	60, // 67: ondewo.t2s.Text2Speech.UpdateCustomPhonemizer:input_type -> ondewo.t2s.UpdateCustomPhonemizerRequest
-	59, // 68: ondewo.t2s.Text2Speech.ListCustomPhonemizer:input_type -> ondewo.t2s.ListCustomPhonemizerRequest
-	62, // 69: ondewo.t2s.Text2Speech.VoiceCloning:input_type -> ondewo.t2s.VoiceCloningRequest
-	12, // 70: ondewo.t2s.Text2Speech.Synthesize:output_type -> ondewo.t2s.SynthesizeResponse
-	6,  // 71: ondewo.t2s.Text2Speech.BatchSynthesize:output_type -> ondewo.t2s.BatchSynthesizeResponse
-	13, // 72: ondewo.t2s.Text2Speech.StreamingSynthesize:output_type -> ondewo.t2s.StreamingSynthesizeResponse
-	15, // 73: ondewo.t2s.Text2Speech.NormalizeText:output_type -> ondewo.t2s.NormalizeTextResponse
-	26, // 74: ondewo.t2s.Text2Speech.GetT2sPipeline:output_type -> ondewo.t2s.Text2SpeechConfig
-	25, // 75: ondewo.t2s.Text2Speech.CreateT2sPipeline:output_type -> ondewo.t2s.T2sPipelineId
-	64, // 76: ondewo.t2s.Text2Speech.DeleteT2sPipeline:output_type -> google.protobuf.Empty
-	64, // 77: ondewo.t2s.Text2Speech.UpdateT2sPipeline:output_type -> google.protobuf.Empty
-	18, // 78: ondewo.t2s.Text2Speech.ListT2sPipelines:output_type -> ondewo.t2s.ListT2sPipelinesResponse
-	20, // 79: ondewo.t2s.Text2Speech.ListT2sLanguages:output_type -> ondewo.t2s.ListT2sLanguagesResponse
-	22, // 80: ondewo.t2s.Text2Speech.ListT2sDomains:output_type -> ondewo.t2s.ListT2sDomainsResponse
-	24, // 81: ondewo.t2s.Text2Speech.ListT2sNormalizationPipelines:output_type -> ondewo.t2s.ListT2sNormalizationPipelinesResponse
-	16, // 82: ondewo.t2s.Text2Speech.GetServiceInfo:output_type -> ondewo.t2s.T2SGetServiceInfoResponse
-	56, // 83: ondewo.t2s.Text2Speech.GetCustomPhonemizer:output_type -> ondewo.t2s.CustomPhonemizerProto
-	55, // 84: ondewo.t2s.Text2Speech.CreateCustomPhonemizer:output_type -> ondewo.t2s.PhonemizerId
-	64, // 85: ondewo.t2s.Text2Speech.DeleteCustomPhonemizer:output_type -> google.protobuf.Empty
-	56, // 86: ondewo.t2s.Text2Speech.UpdateCustomPhonemizer:output_type -> ondewo.t2s.CustomPhonemizerProto
-	58, // 87: ondewo.t2s.Text2Speech.ListCustomPhonemizer:output_type -> ondewo.t2s.ListCustomPhonemizerResponse
-	64, // 88: ondewo.t2s.Text2Speech.VoiceCloning:output_type -> google.protobuf.Empty
-	70, // [70:89] is the sub-list for method output_type
-	51, // [51:70] is the sub-list for method input_type
-	51, // [51:51] is the sub-list for extension type_name
-	51, // [51:51] is the sub-list for extension extendee
-	0,  // [0:51] is the sub-list for field type_name
+	14, // 15: ondewo.t2s.StreamingSynthesizeResponse.word_timings:type_name -> ondewo.t2s.WordTiming
+	27, // 16: ondewo.t2s.ListT2sPipelinesResponse.pipelines:type_name -> ondewo.t2s.Text2SpeechConfig
+	28, // 17: ondewo.t2s.Text2SpeechConfig.description:type_name -> ondewo.t2s.T2SDescription
+	29, // 18: ondewo.t2s.Text2SpeechConfig.inference:type_name -> ondewo.t2s.T2SInference
+	50, // 19: ondewo.t2s.Text2SpeechConfig.normalization:type_name -> ondewo.t2s.T2SNormalization
+	51, // 20: ondewo.t2s.Text2SpeechConfig.postprocessing:type_name -> ondewo.t2s.Postprocessing
+	30, // 21: ondewo.t2s.T2SInference.composite_inference:type_name -> ondewo.t2s.CompositeInference
+	31, // 22: ondewo.t2s.T2SInference.single_inference:type_name -> ondewo.t2s.SingleInference
+	49, // 23: ondewo.t2s.T2SInference.caching:type_name -> ondewo.t2s.Caching
+	32, // 24: ondewo.t2s.CompositeInference.text2mel:type_name -> ondewo.t2s.Text2Mel
+	45, // 25: ondewo.t2s.CompositeInference.mel2audio:type_name -> ondewo.t2s.Mel2Audio
+	33, // 26: ondewo.t2s.SingleInference.text2audio:type_name -> ondewo.t2s.Text2Audio
+	34, // 27: ondewo.t2s.Text2Mel.glow_tts:type_name -> ondewo.t2s.GlowTTS
+	35, // 28: ondewo.t2s.Text2Mel.glow_tts_triton:type_name -> ondewo.t2s.GlowTTSTriton
+	36, // 29: ondewo.t2s.Text2Audio.vits:type_name -> ondewo.t2s.Vits
+	37, // 30: ondewo.t2s.Text2Audio.vits_triton:type_name -> ondewo.t2s.VitsTriton
+	38, // 31: ondewo.t2s.Text2Audio.t2s_cloud_service_elevenlabs:type_name -> ondewo.t2s.T2sCloudServiceElevenLabs
+	40, // 32: ondewo.t2s.Text2Audio.t2s_cloud_service_amazon:type_name -> ondewo.t2s.T2sCloudServiceAmazon
+	41, // 33: ondewo.t2s.Text2Audio.t2s_cloud_service_google:type_name -> ondewo.t2s.T2sCloudServiceGoogle
+	42, // 34: ondewo.t2s.Text2Audio.t2s_cloud_service_microsoft:type_name -> ondewo.t2s.T2sCloudServiceMicrosoft
+	43, // 35: ondewo.t2s.Text2Audio.qwen3_tts_custom_voice:type_name -> ondewo.t2s.Qwen3TtsCustomVoice
+	44, // 36: ondewo.t2s.Text2Audio.qwen3_tts_base:type_name -> ondewo.t2s.Qwen3TtsBase
+	39, // 37: ondewo.t2s.T2sCloudServiceElevenLabs.voice_settings:type_name -> ondewo.t2s.VoiceSettings
+	64, // 38: ondewo.t2s.Qwen3TtsCustomVoice.qwen3_tts_server_header:type_name -> google.protobuf.Struct
+	64, // 39: ondewo.t2s.Qwen3TtsBase.qwen3_tts_server_header:type_name -> google.protobuf.Struct
+	48, // 40: ondewo.t2s.Mel2Audio.mb_melgan_triton:type_name -> ondewo.t2s.MbMelganTriton
+	46, // 41: ondewo.t2s.Mel2Audio.hifi_gan:type_name -> ondewo.t2s.HiFiGan
+	47, // 42: ondewo.t2s.Mel2Audio.hifi_gan_triton:type_name -> ondewo.t2s.HiFiGanTriton
+	55, // 43: ondewo.t2s.T2SNormalization.custom_length_scales:type_name -> ondewo.t2s.T2SCustomLengthScales
+	52, // 44: ondewo.t2s.Postprocessing.logmmse:type_name -> ondewo.t2s.Logmnse
+	53, // 45: ondewo.t2s.Postprocessing.wiener:type_name -> ondewo.t2s.Wiener
+	54, // 46: ondewo.t2s.Postprocessing.apodization:type_name -> ondewo.t2s.Apodization
+	58, // 47: ondewo.t2s.CustomPhonemizerProto.maps:type_name -> ondewo.t2s.Map
+	57, // 48: ondewo.t2s.ListCustomPhonemizerResponse.phonemizers:type_name -> ondewo.t2s.CustomPhonemizerProto
+	2,  // 49: ondewo.t2s.UpdateCustomPhonemizerRequest.update_method:type_name -> ondewo.t2s.UpdateCustomPhonemizerRequest.UpdateMethod
+	58, // 50: ondewo.t2s.UpdateCustomPhonemizerRequest.maps:type_name -> ondewo.t2s.Map
+	58, // 51: ondewo.t2s.CreateCustomPhonemizerRequest.maps:type_name -> ondewo.t2s.Map
+	3,  // 52: ondewo.t2s.Text2Speech.Synthesize:input_type -> ondewo.t2s.SynthesizeRequest
+	4,  // 53: ondewo.t2s.Text2Speech.BatchSynthesize:input_type -> ondewo.t2s.BatchSynthesizeRequest
+	5,  // 54: ondewo.t2s.Text2Speech.StreamingSynthesize:input_type -> ondewo.t2s.StreamingSynthesizeRequest
+	15, // 55: ondewo.t2s.Text2Speech.NormalizeText:input_type -> ondewo.t2s.NormalizeTextRequest
+	26, // 56: ondewo.t2s.Text2Speech.GetT2sPipeline:input_type -> ondewo.t2s.T2sPipelineId
+	27, // 57: ondewo.t2s.Text2Speech.CreateT2sPipeline:input_type -> ondewo.t2s.Text2SpeechConfig
+	26, // 58: ondewo.t2s.Text2Speech.DeleteT2sPipeline:input_type -> ondewo.t2s.T2sPipelineId
+	27, // 59: ondewo.t2s.Text2Speech.UpdateT2sPipeline:input_type -> ondewo.t2s.Text2SpeechConfig
+	18, // 60: ondewo.t2s.Text2Speech.ListT2sPipelines:input_type -> ondewo.t2s.ListT2sPipelinesRequest
+	20, // 61: ondewo.t2s.Text2Speech.ListT2sLanguages:input_type -> ondewo.t2s.ListT2sLanguagesRequest
+	22, // 62: ondewo.t2s.Text2Speech.ListT2sDomains:input_type -> ondewo.t2s.ListT2sDomainsRequest
+	24, // 63: ondewo.t2s.Text2Speech.ListT2sNormalizationPipelines:input_type -> ondewo.t2s.ListT2sNormalizationPipelinesRequest
+	65, // 64: ondewo.t2s.Text2Speech.GetServiceInfo:input_type -> google.protobuf.Empty
+	56, // 65: ondewo.t2s.Text2Speech.GetCustomPhonemizer:input_type -> ondewo.t2s.PhonemizerId
+	62, // 66: ondewo.t2s.Text2Speech.CreateCustomPhonemizer:input_type -> ondewo.t2s.CreateCustomPhonemizerRequest
+	56, // 67: ondewo.t2s.Text2Speech.DeleteCustomPhonemizer:input_type -> ondewo.t2s.PhonemizerId
+	61, // 68: ondewo.t2s.Text2Speech.UpdateCustomPhonemizer:input_type -> ondewo.t2s.UpdateCustomPhonemizerRequest
+	60, // 69: ondewo.t2s.Text2Speech.ListCustomPhonemizer:input_type -> ondewo.t2s.ListCustomPhonemizerRequest
+	63, // 70: ondewo.t2s.Text2Speech.VoiceCloning:input_type -> ondewo.t2s.VoiceCloningRequest
+	12, // 71: ondewo.t2s.Text2Speech.Synthesize:output_type -> ondewo.t2s.SynthesizeResponse
+	6,  // 72: ondewo.t2s.Text2Speech.BatchSynthesize:output_type -> ondewo.t2s.BatchSynthesizeResponse
+	13, // 73: ondewo.t2s.Text2Speech.StreamingSynthesize:output_type -> ondewo.t2s.StreamingSynthesizeResponse
+	16, // 74: ondewo.t2s.Text2Speech.NormalizeText:output_type -> ondewo.t2s.NormalizeTextResponse
+	27, // 75: ondewo.t2s.Text2Speech.GetT2sPipeline:output_type -> ondewo.t2s.Text2SpeechConfig
+	26, // 76: ondewo.t2s.Text2Speech.CreateT2sPipeline:output_type -> ondewo.t2s.T2sPipelineId
+	65, // 77: ondewo.t2s.Text2Speech.DeleteT2sPipeline:output_type -> google.protobuf.Empty
+	65, // 78: ondewo.t2s.Text2Speech.UpdateT2sPipeline:output_type -> google.protobuf.Empty
+	19, // 79: ondewo.t2s.Text2Speech.ListT2sPipelines:output_type -> ondewo.t2s.ListT2sPipelinesResponse
+	21, // 80: ondewo.t2s.Text2Speech.ListT2sLanguages:output_type -> ondewo.t2s.ListT2sLanguagesResponse
+	23, // 81: ondewo.t2s.Text2Speech.ListT2sDomains:output_type -> ondewo.t2s.ListT2sDomainsResponse
+	25, // 82: ondewo.t2s.Text2Speech.ListT2sNormalizationPipelines:output_type -> ondewo.t2s.ListT2sNormalizationPipelinesResponse
+	17, // 83: ondewo.t2s.Text2Speech.GetServiceInfo:output_type -> ondewo.t2s.T2SGetServiceInfoResponse
+	57, // 84: ondewo.t2s.Text2Speech.GetCustomPhonemizer:output_type -> ondewo.t2s.CustomPhonemizerProto
+	56, // 85: ondewo.t2s.Text2Speech.CreateCustomPhonemizer:output_type -> ondewo.t2s.PhonemizerId
+	65, // 86: ondewo.t2s.Text2Speech.DeleteCustomPhonemizer:output_type -> google.protobuf.Empty
+	57, // 87: ondewo.t2s.Text2Speech.UpdateCustomPhonemizer:output_type -> ondewo.t2s.CustomPhonemizerProto
+	59, // 88: ondewo.t2s.Text2Speech.ListCustomPhonemizer:output_type -> ondewo.t2s.ListCustomPhonemizerResponse
+	65, // 89: ondewo.t2s.Text2Speech.VoiceCloning:output_type -> google.protobuf.Empty
+	71, // [71:90] is the sub-list for method output_type
+	52, // [52:71] is the sub-list for method input_type
+	52, // [52:52] is the sub-list for extension type_name
+	52, // [52:52] is the sub-list for extension extendee
+	0,  // [0:52] is the sub-list for field type_name
 }
 
 func init() { file_ondewo_t2s_text_to_speech_proto_init() }
@@ -5571,15 +5704,17 @@ func file_ondewo_t2s_text_to_speech_proto_init() {
 		(*RequestConfig_UseCache)(nil),
 		(*RequestConfig_T2SNormalization)(nil),
 	}
-	file_ondewo_t2s_text_to_speech_proto_msgTypes[39].OneofWrappers = []any{}
+	file_ondewo_t2s_text_to_speech_proto_msgTypes[10].OneofWrappers = []any{}
+	file_ondewo_t2s_text_to_speech_proto_msgTypes[11].OneofWrappers = []any{}
 	file_ondewo_t2s_text_to_speech_proto_msgTypes[40].OneofWrappers = []any{}
+	file_ondewo_t2s_text_to_speech_proto_msgTypes[41].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_ondewo_t2s_text_to_speech_proto_rawDesc), len(file_ondewo_t2s_text_to_speech_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   60,
+			NumMessages:   61,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

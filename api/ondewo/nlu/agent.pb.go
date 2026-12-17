@@ -1063,8 +1063,7 @@ func (x *Agent) GetWarmTransferSettings() *WarmTransferAgentSettings {
 	return nil
 }
 
-// The agent's settings of warm transfer intros. A text a <code>WarmTransferIntroConfig</code> leaves empty falls back
-// to the agent's text for the intro's language, then to the built-in default.
+// The agent's settings of warm transfer intros. A text a <code>WarmTransferIntroConfig</code> leaves empty falls back to the agent's text for the intro's language, then to the built-in default.
 type WarmTransferAgentSettings struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Whether warm transfer intros are enabled for the agent. Unset = enabled while the server's warm transfer
@@ -1140,8 +1139,7 @@ func (x *WarmTransferAgentSettings) GetExtraLexicon() map[string]*WarmTransferAg
 	return nil
 }
 
-// The default texts of warm transfer intros in one language. An empty text = the built-in default. The fields and
-// placeholders are those of the same-named fields of <code>WarmTransferIntroConfig</code>.
+// The default texts of warm transfer intros in one language. An empty text = the built-in default. The fields and placeholders are those of the same-named fields of <code>WarmTransferIntroConfig</code>.
 type WarmTransferAgentTexts struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The first question to the target (placeholder <code>{project}</code>).
@@ -1225,9 +1223,7 @@ func (x *WarmTransferAgentTexts) GetCallerUnreachableMessage() string {
 	return ""
 }
 
-// Additional entries of the closed decision lexicon of warm transfer intros in one language, matched before an LLM
-// classifies an answer. At most 50 entries in <code>accept_phrases</code> and <code>decline_phrases</code>
-// together.
+// Additional entries of the closed decision lexicon of warm transfer intros in one language, matched before an LLM classifies an answer. At most 50 entries in <code>accept_phrases</code> and <code>decline_phrases</code> together.
 type WarmTransferAgentLexicon struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Words and phrases that accept the call (and confirm the ready question), e.g. "übernehme".
@@ -1398,9 +1394,11 @@ type CreateAgentRequest struct {
 	// The agent
 	Agent *Agent `protobuf:"bytes,1,opt,name=agent,proto3" json:"agent,omitempty"`
 	// Optional. Specify the view of the returned agent (sparse view by default)
-	AgentView     AgentView `protobuf:"varint,2,opt,name=agent_view,json=agentView,proto3,enum=ondewo.nlu.AgentView" json:"agent_view,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	AgentView AgentView `protobuf:"varint,2,opt,name=agent_view,json=agentView,proto3,enum=ondewo.nlu.AgentView" json:"agent_view,omitempty"`
+	// Optional. If <code>true</code>, the system entity types (<code>sys.*</code>) are created without their predefined entities, which makes the creation considerably faster
+	SkipSystemEntities bool `protobuf:"varint,3,opt,name=skip_system_entities,json=skipSystemEntities,proto3" json:"skip_system_entities,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *CreateAgentRequest) Reset() {
@@ -1445,6 +1443,13 @@ func (x *CreateAgentRequest) GetAgentView() AgentView {
 		return x.AgentView
 	}
 	return AgentView_AGENT_VIEW_UNSPECIFIED
+}
+
+func (x *CreateAgentRequest) GetSkipSystemEntities() bool {
+	if x != nil {
+		return x.SkipSystemEntities
+	}
+	return false
 }
 
 // Request to update the agent
@@ -6134,8 +6139,7 @@ func (x *CreateProjectTechnicalUserRequest) GetName() string {
 	return ""
 }
 
-// Response with the freshly minted technical user's credentials.
-// The password is returned ONCE and cannot be retrieved later.
+// Response with the freshly minted technical user's credentials. The password is returned ONCE and cannot be retrieved later.
 type CreateProjectTechnicalUserResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The technical user's id (Keycloak sub / UUID).
@@ -6496,8 +6500,7 @@ func (x *RotateProjectTechnicalUserPasswordRequest) GetUserId() string {
 	return ""
 }
 
-// Response with the rotated password.
-// The password is returned ONCE and cannot be retrieved later.
+// Response with the rotated password. The password is returned ONCE and cannot be retrieved later.
 type RotateProjectTechnicalUserPasswordResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The technical user's id (Keycloak sub / UUID).
@@ -7868,11 +7871,12 @@ const file_ondewo_nlu_agent_proto_rawDesc = "" +
 	"\x05owner\x18\x02 \x01(\v2\x10.ondewo.nlu.UserR\x05owner\"\x98\x01\n" +
 	"\x14AgentOfUserWithOwner\x12D\n" +
 	"\x10agent_with_owner\x18\x01 \x01(\v2\x1a.ondewo.nlu.AgentWithOwnerR\x0eagentWithOwner\x12:\n" +
-	"\fproject_role\x18\x02 \x01(\v2\x17.ondewo.nlu.ProjectRoleR\vprojectRole\"s\n" +
+	"\fproject_role\x18\x02 \x01(\v2\x17.ondewo.nlu.ProjectRoleR\vprojectRole\"\xa5\x01\n" +
 	"\x12CreateAgentRequest\x12'\n" +
 	"\x05agent\x18\x01 \x01(\v2\x11.ondewo.nlu.AgentR\x05agent\x124\n" +
 	"\n" +
-	"agent_view\x18\x02 \x01(\x0e2\x15.ondewo.nlu.AgentViewR\tagentView\"\xb0\x01\n" +
+	"agent_view\x18\x02 \x01(\x0e2\x15.ondewo.nlu.AgentViewR\tagentView\x120\n" +
+	"\x14skip_system_entities\x18\x03 \x01(\bR\x12skipSystemEntities\"\xb0\x01\n" +
 	"\x12UpdateAgentRequest\x12'\n" +
 	"\x05agent\x18\x01 \x01(\v2\x11.ondewo.nlu.AgentR\x05agent\x124\n" +
 	"\n" +

@@ -56,8 +56,7 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// Identifies whether a transcription was produced by an automatic
-// speech-to-text system or by a human annotator.
+// Identifies whether a transcription was produced by an automatic speech-to-text system or by a human annotator.
 type TranscriptionType int32
 
 const (
@@ -110,8 +109,7 @@ func (TranscriptionType) EnumDescriptor() ([]byte, []int) {
 	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{0}
 }
 
-// Effort level for reasoning models (e.g. o1, o3). Controls the trade-off
-// between speed and quality.
+// Effort level for reasoning models (e.g. o1, o3). Controls the trade-off between speed and quality.
 type ReasoningEffort int32
 
 const (
@@ -419,6 +417,12 @@ const (
 	HeardTextPrecision_HEARD_TEXT_PRECISION_ESTIMATED_SERVER HeardTextPrecision = 3
 	// The played share of the audio was measured by the audio player and mapped proportionally onto the text.
 	HeardTextPrecision_HEARD_TEXT_PRECISION_PROPORTIONAL HeardTextPrecision = 4
+	// The played share of the audio was measured by the audio player and mapped onto the text through the speech
+	// synthesizer's per-segment text spans; proportionally only inside the segment that was cut.
+	HeardTextPrecision_HEARD_TEXT_PRECISION_SENTENCE_ALIGNED HeardTextPrecision = 5
+	// The played share of the audio was measured by the audio player and mapped onto the text through the speech
+	// synthesizer's word timings.
+	HeardTextPrecision_HEARD_TEXT_PRECISION_WORD_TIMED HeardTextPrecision = 6
 )
 
 // Enum value maps for HeardTextPrecision.
@@ -429,6 +433,8 @@ var (
 		2: "HEARD_TEXT_PRECISION_FULL",
 		3: "HEARD_TEXT_PRECISION_ESTIMATED_SERVER",
 		4: "HEARD_TEXT_PRECISION_PROPORTIONAL",
+		5: "HEARD_TEXT_PRECISION_SENTENCE_ALIGNED",
+		6: "HEARD_TEXT_PRECISION_WORD_TIMED",
 	}
 	HeardTextPrecision_value = map[string]int32{
 		"HEARD_TEXT_PRECISION_UNSPECIFIED":      0,
@@ -436,6 +442,8 @@ var (
 		"HEARD_TEXT_PRECISION_FULL":             2,
 		"HEARD_TEXT_PRECISION_ESTIMATED_SERVER": 3,
 		"HEARD_TEXT_PRECISION_PROPORTIONAL":     4,
+		"HEARD_TEXT_PRECISION_SENTENCE_ALIGNED": 5,
+		"HEARD_TEXT_PRECISION_WORD_TIMED":       6,
 	}
 )
 
@@ -780,8 +788,7 @@ func (WarmTransferIntroStage) EnumDescriptor() ([]byte, []int) {
 	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{11}
 }
 
-// Audio encoding of the audio content sent in the conversational query request.
-// Refer to the <a href="/speech/docs/basics">Cloud Speech API documentation</a> for more details.
+// Audio encoding of the audio content sent in the conversational query request. Refer to the <a href="/speech/docs/basics">Cloud Speech API documentation</a> for more details.
 type AudioEncoding int32
 
 const (
@@ -872,6 +879,59 @@ func (AudioEncoding) EnumDescriptor() ([]byte, []int) {
 	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{12}
 }
 
+// The phase a turn was in when it was interrupted.
+type SessionStepInterruptionPhase int32
+
+const (
+	// Not set.
+	SessionStepInterruptionPhase_SESSION_STEP_INTERRUPTION_PHASE_UNSPECIFIED SessionStepInterruptionPhase = 0
+	// The turn was still being generated.
+	SessionStepInterruptionPhase_SESSION_STEP_INTERRUPTION_PHASE_GENERATING SessionStepInterruptionPhase = 1
+	// The turn had finished generating; its answer was being played.
+	SessionStepInterruptionPhase_SESSION_STEP_INTERRUPTION_PHASE_FINISHED SessionStepInterruptionPhase = 2
+)
+
+// Enum value maps for SessionStepInterruptionPhase.
+var (
+	SessionStepInterruptionPhase_name = map[int32]string{
+		0: "SESSION_STEP_INTERRUPTION_PHASE_UNSPECIFIED",
+		1: "SESSION_STEP_INTERRUPTION_PHASE_GENERATING",
+		2: "SESSION_STEP_INTERRUPTION_PHASE_FINISHED",
+	}
+	SessionStepInterruptionPhase_value = map[string]int32{
+		"SESSION_STEP_INTERRUPTION_PHASE_UNSPECIFIED": 0,
+		"SESSION_STEP_INTERRUPTION_PHASE_GENERATING":  1,
+		"SESSION_STEP_INTERRUPTION_PHASE_FINISHED":    2,
+	}
+)
+
+func (x SessionStepInterruptionPhase) Enum() *SessionStepInterruptionPhase {
+	p := new(SessionStepInterruptionPhase)
+	*p = x
+	return p
+}
+
+func (x SessionStepInterruptionPhase) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (SessionStepInterruptionPhase) Descriptor() protoreflect.EnumDescriptor {
+	return file_ondewo_nlu_session_proto_enumTypes[13].Descriptor()
+}
+
+func (SessionStepInterruptionPhase) Type() protoreflect.EnumType {
+	return &file_ondewo_nlu_session_proto_enumTypes[13]
+}
+
+func (x SessionStepInterruptionPhase) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use SessionStepInterruptionPhase.Descriptor instead.
+func (SessionStepInterruptionPhase) EnumDescriptor() ([]byte, []int) {
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{13}
+}
+
 // Type of operator to compare
 type ComparisonOperator int32
 
@@ -925,11 +985,11 @@ func (x ComparisonOperator) String() string {
 }
 
 func (ComparisonOperator) Descriptor() protoreflect.EnumDescriptor {
-	return file_ondewo_nlu_session_proto_enumTypes[13].Descriptor()
+	return file_ondewo_nlu_session_proto_enumTypes[14].Descriptor()
 }
 
 func (ComparisonOperator) Type() protoreflect.EnumType {
-	return &file_ondewo_nlu_session_proto_enumTypes[13]
+	return &file_ondewo_nlu_session_proto_enumTypes[14]
 }
 
 func (x ComparisonOperator) Number() protoreflect.EnumNumber {
@@ -938,7 +998,7 @@ func (x ComparisonOperator) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ComparisonOperator.Descriptor instead.
 func (ComparisonOperator) EnumDescriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{13}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{14}
 }
 
 // The thumbs rating a user gives as feedback.
@@ -978,11 +1038,11 @@ func (x FeedbackRating) String() string {
 }
 
 func (FeedbackRating) Descriptor() protoreflect.EnumDescriptor {
-	return file_ondewo_nlu_session_proto_enumTypes[14].Descriptor()
+	return file_ondewo_nlu_session_proto_enumTypes[15].Descriptor()
 }
 
 func (FeedbackRating) Type() protoreflect.EnumType {
-	return &file_ondewo_nlu_session_proto_enumTypes[14]
+	return &file_ondewo_nlu_session_proto_enumTypes[15]
 }
 
 func (x FeedbackRating) Number() protoreflect.EnumNumber {
@@ -991,7 +1051,7 @@ func (x FeedbackRating) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use FeedbackRating.Descriptor instead.
 func (FeedbackRating) EnumDescriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{14}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{15}
 }
 
 // Who left a piece of feedback — distinguishes trusted reviewers from anonymous production end-users.
@@ -1036,11 +1096,11 @@ func (x FeedbackAuthorType) String() string {
 }
 
 func (FeedbackAuthorType) Descriptor() protoreflect.EnumDescriptor {
-	return file_ondewo_nlu_session_proto_enumTypes[15].Descriptor()
+	return file_ondewo_nlu_session_proto_enumTypes[16].Descriptor()
 }
 
 func (FeedbackAuthorType) Type() protoreflect.EnumType {
-	return &file_ondewo_nlu_session_proto_enumTypes[15]
+	return &file_ondewo_nlu_session_proto_enumTypes[16]
 }
 
 func (x FeedbackAuthorType) Number() protoreflect.EnumNumber {
@@ -1049,7 +1109,7 @@ func (x FeedbackAuthorType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use FeedbackAuthorType.Descriptor instead.
 func (FeedbackAuthorType) EnumDescriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{15}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{16}
 }
 
 // The scope a feedback filter targets: session-level, step-level, or both.
@@ -1089,11 +1149,11 @@ func (x FeedbackScope) String() string {
 }
 
 func (FeedbackScope) Descriptor() protoreflect.EnumDescriptor {
-	return file_ondewo_nlu_session_proto_enumTypes[16].Descriptor()
+	return file_ondewo_nlu_session_proto_enumTypes[17].Descriptor()
 }
 
 func (FeedbackScope) Type() protoreflect.EnumType {
-	return &file_ondewo_nlu_session_proto_enumTypes[16]
+	return &file_ondewo_nlu_session_proto_enumTypes[17]
 }
 
 func (x FeedbackScope) Number() protoreflect.EnumNumber {
@@ -1102,11 +1162,10 @@ func (x FeedbackScope) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use FeedbackScope.Descriptor instead.
 func (FeedbackScope) EnumDescriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{16}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{17}
 }
 
-// The calendar granularity of a feedback time series. When set (non-unspecified) it overrides the
-// fixed-width bucket_width_seconds on the request.
+// The calendar granularity of a feedback time series. When set (non-unspecified) it overrides the fixed-width bucket_width_seconds on the request.
 type FeedbackTimeGranularity int32
 
 const (
@@ -1155,11 +1214,11 @@ func (x FeedbackTimeGranularity) String() string {
 }
 
 func (FeedbackTimeGranularity) Descriptor() protoreflect.EnumDescriptor {
-	return file_ondewo_nlu_session_proto_enumTypes[17].Descriptor()
+	return file_ondewo_nlu_session_proto_enumTypes[18].Descriptor()
 }
 
 func (FeedbackTimeGranularity) Type() protoreflect.EnumType {
-	return &file_ondewo_nlu_session_proto_enumTypes[17]
+	return &file_ondewo_nlu_session_proto_enumTypes[18]
 }
 
 func (x FeedbackTimeGranularity) Number() protoreflect.EnumNumber {
@@ -1168,7 +1227,7 @@ func (x FeedbackTimeGranularity) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use FeedbackTimeGranularity.Descriptor instead.
 func (FeedbackTimeGranularity) EnumDescriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{17}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{18}
 }
 
 // Represents the options for views of resources.
@@ -1212,11 +1271,11 @@ func (x ResourceView) String() string {
 }
 
 func (ResourceView) Descriptor() protoreflect.EnumDescriptor {
-	return file_ondewo_nlu_session_proto_enumTypes[18].Descriptor()
+	return file_ondewo_nlu_session_proto_enumTypes[19].Descriptor()
 }
 
 func (ResourceView) Type() protoreflect.EnumType {
-	return &file_ondewo_nlu_session_proto_enumTypes[18]
+	return &file_ondewo_nlu_session_proto_enumTypes[19]
 }
 
 func (x ResourceView) Number() protoreflect.EnumNumber {
@@ -1225,7 +1284,7 @@ func (x ResourceView) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ResourceView.Descriptor instead.
 func (ResourceView) EnumDescriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{18}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{19}
 }
 
 // File type of an audio resource
@@ -1269,11 +1328,11 @@ func (x AudioFileResourceType) String() string {
 }
 
 func (AudioFileResourceType) Descriptor() protoreflect.EnumDescriptor {
-	return file_ondewo_nlu_session_proto_enumTypes[19].Descriptor()
+	return file_ondewo_nlu_session_proto_enumTypes[20].Descriptor()
 }
 
 func (AudioFileResourceType) Type() protoreflect.EnumType {
-	return &file_ondewo_nlu_session_proto_enumTypes[19]
+	return &file_ondewo_nlu_session_proto_enumTypes[20]
 }
 
 func (x AudioFileResourceType) Number() protoreflect.EnumNumber {
@@ -1282,7 +1341,7 @@ func (x AudioFileResourceType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use AudioFileResourceType.Descriptor instead.
 func (AudioFileResourceType) EnumDescriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{19}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{20}
 }
 
 // Type of the response message.
@@ -1328,11 +1387,11 @@ func (x StreamingRecognitionResult_MessageType) String() string {
 }
 
 func (StreamingRecognitionResult_MessageType) Descriptor() protoreflect.EnumDescriptor {
-	return file_ondewo_nlu_session_proto_enumTypes[20].Descriptor()
+	return file_ondewo_nlu_session_proto_enumTypes[21].Descriptor()
 }
 
 func (StreamingRecognitionResult_MessageType) Type() protoreflect.EnumType {
-	return &file_ondewo_nlu_session_proto_enumTypes[20]
+	return &file_ondewo_nlu_session_proto_enumTypes[21]
 }
 
 func (x StreamingRecognitionResult_MessageType) Number() protoreflect.EnumNumber {
@@ -1344,8 +1403,7 @@ func (StreamingRecognitionResult_MessageType) EnumDescriptor() ([]byte, []int) {
 	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{52, 0}
 }
 
-// Represents the options for views of a session.
-// A session can be a sizable object. Therefore, we provide a resource view that does not return all data
+// Represents the options for views of a session. A session can be a sizable object. Therefore, we provide a resource view that does not return all data
 type Session_View int32
 
 const (
@@ -1382,11 +1440,11 @@ func (x Session_View) String() string {
 }
 
 func (Session_View) Descriptor() protoreflect.EnumDescriptor {
-	return file_ondewo_nlu_session_proto_enumTypes[21].Descriptor()
+	return file_ondewo_nlu_session_proto_enumTypes[22].Descriptor()
 }
 
 func (Session_View) Type() protoreflect.EnumType {
-	return &file_ondewo_nlu_session_proto_enumTypes[21]
+	return &file_ondewo_nlu_session_proto_enumTypes[22]
 }
 
 func (x Session_View) Number() protoreflect.EnumNumber {
@@ -1398,8 +1456,7 @@ func (Session_View) EnumDescriptor() ([]byte, []int) {
 	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{56, 0}
 }
 
-// Represents the options for views of a session_review.
-// A session_review can be a sizable object. Therefore, we provide a resource view that does not return all data
+// Represents the options for views of a session_review. A session_review can be a sizable object. Therefore, we provide a resource view that does not return all data
 type SessionReview_View int32
 
 const (
@@ -1436,11 +1493,11 @@ func (x SessionReview_View) String() string {
 }
 
 func (SessionReview_View) Descriptor() protoreflect.EnumDescriptor {
-	return file_ondewo_nlu_session_proto_enumTypes[22].Descriptor()
+	return file_ondewo_nlu_session_proto_enumTypes[23].Descriptor()
 }
 
 func (SessionReview_View) Type() protoreflect.EnumType {
-	return &file_ondewo_nlu_session_proto_enumTypes[22]
+	return &file_ondewo_nlu_session_proto_enumTypes[23]
 }
 
 func (x SessionReview_View) Number() protoreflect.EnumNumber {
@@ -1449,7 +1506,7 @@ func (x SessionReview_View) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use SessionReview_View.Descriptor instead.
 func (SessionReview_View) EnumDescriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{71, 0}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{72, 0}
 }
 
 // The request to detect user&apos;s intent.
@@ -2291,8 +2348,7 @@ func (x *LlmToolCallMetadata) GetErrorMessage() string {
 	return ""
 }
 
-// Thinking / reasoning block emitted by the model (e.g. Anthropic extended thinking,
-// OpenAI o-series reasoning).
+// Thinking / reasoning block emitted by the model (e.g. Anthropic extended thinking, OpenAI o-series reasoning).
 type LlmThinkingMetadata struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Token attribution for the thinking block when surfaced by the provider.
@@ -3084,11 +3140,7 @@ func (x *LlmSafetyFinding) GetLocation() LlmSafetyLocation {
 	return LlmSafetyLocation_LLM_SAFETY_LOCATION_UNSPECIFIED
 }
 
-// Native safety assessment for one LLM call, computed at telemetry build time by
-// a dependency-free (regex / substring) assessor over the call's input / output
-// text. Additive, optional: absent when safety scoring is disabled. This is the
-// live MONITORING signal; the offline LLM-judge safety evaluators live in
-// <code>llm_evaluation.proto</code>.
+// Native safety assessment for one LLM call, computed at telemetry build time by a dependency-free (regex / substring) assessor over the call's input / output text. Additive, optional: absent when safety scoring is disabled. This is the live MONITORING signal; the offline LLM-judge safety evaluators live in <code>llm_evaluation.proto</code>.
 type LlmSafetyAssessment struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Detector categories that fired across input and output
@@ -3183,9 +3235,7 @@ func (x *LlmSafetyAssessment) GetFindings() []*LlmSafetyFinding {
 	return nil
 }
 
-// One retrieved RAG chunk surfaced during an LLM call. Mirrors the five-field
-// chunk already emitted into <code>outputs.retrieved_chunks</code> (Struct) plus
-// a typed <code>rank</code>.
+// One retrieved RAG chunk surfaced during an LLM call. Mirrors the five-field chunk already emitted into <code>outputs.retrieved_chunks</code> (Struct) plus a typed <code>rank</code>.
 type LlmRetrievedChunk struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Source document identifier the chunk was retrieved from.
@@ -3277,9 +3327,7 @@ func (x *LlmRetrievedChunk) GetRank() int32 {
 	return 0
 }
 
-// Typed view of the chunks retrieved for one LLM call. Populated alongside the
-// unstructured <code>outputs.retrieved_chunks</code> Struct (field 18 on
-// LlmTelemetry, kept for back-compat); both carry the same chunk list.
+// Typed view of the chunks retrieved for one LLM call. Populated alongside the unstructured <code>outputs.retrieved_chunks</code> Struct (field 18 on LlmTelemetry, kept for back-compat); both carry the same chunk list.
 type LlmRetrievalMetadata struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The retrieved chunks in retrieval-result order.
@@ -3870,9 +3918,7 @@ func (x *LlmCcaiServiceUsage) GetModelNames() []string {
 	return nil
 }
 
-// Per-base-URL usage rollup across the scope. One entry per distinct
-// <code>LlmTelemetry.base_url</code>; calls whose model configuration states no base URL are
-// grouped under an empty <code>base_url</code>.
+// Per-base-URL usage rollup across the scope. One entry per distinct <code>LlmTelemetry.base_url</code>; calls whose model configuration states no base URL are grouped under an empty <code>base_url</code>.
 type LlmBaseUrlUsage struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Base URL the calls went through (proxy / OpenAI-compatible endpoint), with embedded
@@ -4458,10 +4504,7 @@ func (x *LlmReasoningEffortStat) GetLlmTokenUsage() *LlmTokenUsage {
 	return nil
 }
 
-// Aggregated telemetry across all LLM calls in one DetectIntent turn, or across
-// a session / agent-domain scope when used as a statistics report payload. The
-// breakdown fields (6+) are populated only for the matching report type; a
-// *_LLM_TOTAL_STATISTICS report populates all of them.
+// Aggregated telemetry across all LLM calls in one DetectIntent turn, or across a session / agent-domain scope when used as a statistics report payload. The breakdown fields (6+) are populated only for the matching report type; a *_LLM_TOTAL_STATISTICS report populates all of them.
 type LlmTelemetryReport struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Summed LlmTokenUsage across llm_telemetries.
@@ -4755,8 +4798,7 @@ func (x *LlmSafetyCategoryStat) GetRate() float64 {
 	return 0
 }
 
-// Native-safety breakdown aggregate across the LLM calls in scope. Computed from
-// the per-call LlmSafetyAssessment records.
+// Native-safety breakdown aggregate across the LLM calls in scope. Computed from the per-call LlmSafetyAssessment records.
 type LlmSafetyStats struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Number of LLM calls that carried a safety assessment in scope.
@@ -5287,9 +5329,7 @@ func (x *LlmTokenUsageUpdateEvent) GetLlmTokenUsage() *LlmTokenUsage {
 	return nil
 }
 
-// Emitted on a streaming DetectIntent when a node of an AI Team graph starts, completes or fails.
-// A node inside a nested graph (a subgraph, or a member agent of a supervisor or swarm) is reported too,
-// with its full <code>llm_agent_node_event_node_path</code>.
+// Emitted on a streaming DetectIntent when a node of an AI Team graph starts, completes or fails. A node inside a nested graph (a subgraph, or a member agent of a supervisor or swarm) is reported too, with its full <code>llm_agent_node_event_node_path</code>.
 type LlmAgentNodeEvent struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Id of this run of the node. The <code>LLM_AGENT_NODE_PHASE_STARTED</code> event and the
@@ -5761,10 +5801,7 @@ func (x *QueryResult) GetReferencedChunks() []*ReferencedChunk {
 	return nil
 }
 
-// The top-level message sent by the client to the <code>StreamingDetectIntent</code> method.
-// Multiple request messages should be sent in order:
-// 1.  The first message must contain <code>session</code>, <code>query_input</code> plus optionally <code>query_params</code> and/or <code>single_utterance</code>. The message must not contain <code>input_audio</code>.
-// 2.  If <code>query_input</code> was set to a streaming input audio config, all subsequent messages must contain only <code>input_audio</code>. Otherwise, finish the request stream.
+// The top-level message sent by the client to the <code>StreamingDetectIntent</code> method. Multiple request messages should be sent in order: 1.  The first message must contain <code>session</code>, <code>query_input</code> plus optionally <code>query_params</code> and/or <code>single_utterance</code>. The message must not contain <code>input_audio</code>. 2.  If <code>query_input</code> was set to a streaming input audio config, all subsequent messages must contain only <code>input_audio</code>. Otherwise, finish the request stream.
 type StreamingDetectIntentRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The name of the session the query is sent to.
@@ -5890,10 +5927,7 @@ func (x *StreamingDetectIntentRequest) GetClientTurnId() string {
 	return ""
 }
 
-// The top-level message returned from the <code>StreamingDetectIntent</code> method.
-// Multiple response messages can be returned in order:
-// 1.  If the input was set to streaming audio, the first one or more messages contain <code>recognition_result</code>. Each <code>recognition_result</code> represents a more complete transcript of what the user said. The last <code>recognition_result</code> has <code>is_final</code> set to <code>true</code>.
-// 2.  The next message contains <code>response_id</code>, <code>query_result</code> and optionally <code>webhook_status</code> if a WebHook was called.
+// The top-level message returned from the <code>StreamingDetectIntent</code> method. Multiple response messages can be returned in order: 1.  If the input was set to streaming audio, the first one or more messages contain <code>recognition_result</code>. Each <code>recognition_result</code> represents a more complete transcript of what the user said. The last <code>recognition_result</code> has <code>is_final</code> set to <code>true</code>. 2.  The next message contains <code>response_id</code>, <code>query_result</code> and optionally <code>webhook_status</code> if a WebHook was called.
 type StreamingDetectIntentResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The unique identifier of the response. It can be used to
@@ -6138,8 +6172,7 @@ func (*StreamingDetectIntentResponse_LlmTokenUsageUpdate) isStreamingDetectInten
 func (*StreamingDetectIntentResponse_LlmAgentNodeEvent) isStreamingDetectIntentResponse_TelemetryEvent() {
 }
 
-// Controls one turn of a session. Sent as <code>StreamingDetectIntentRequest.turn_control</code> on a call-length
-// stream, or in an <code>InterruptTurnRequest</code>.
+// Controls one turn of a session. Sent as <code>StreamingDetectIntentRequest.turn_control</code> on a call-length stream, or in an <code>InterruptTurnRequest</code>.
 type TurnControl struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The control to apply.
@@ -6245,8 +6278,7 @@ func (*TurnControl_HeardReport) isTurnControl_TurnControl() {}
 
 func (*TurnControl_DiscardDraft) isTurnControl_TurnControl() {}
 
-// Cancels a turn. At least one of <code>response_id</code> and <code>client_turn_id</code> must be set; when both
-// are, <code>client_turn_id</code> is authoritative.
+// Cancels a turn. At least one of <code>response_id</code> and <code>client_turn_id</code> must be set; when both are, <code>client_turn_id</code> is authoritative.
 type CancelTurn struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The server's <code>response_id</code> of the turn, when the client has already received it; empty otherwise.
@@ -6467,9 +6499,7 @@ func (x *HeardMessage) GetFillerId() string {
 	return ""
 }
 
-// Reports what the user heard of a turn's answer. At least one of <code>response_id</code> and
-// <code>client_turn_id</code> must be set. The server keeps the report with the highest <code>revision</code> per
-// turn and ignores a lower or equal one.
+// Reports what the user heard of a turn's answer. At least one of <code>response_id</code> and <code>client_turn_id</code> must be set. The server keeps the report with the highest <code>revision</code> per turn and ignores a lower or equal one.
 type HeardReport struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The server's <code>response_id</code> of the turn, when the client has already received it; empty otherwise.
@@ -6571,11 +6601,7 @@ func (x *HeardReport) GetCallerOverlapDurationInS() float32 {
 	return 0
 }
 
-// Discards the session step of a preemptive draft: a turn the client started speculatively on a partial
-// transcript and then did not use. The server deletes the session step only when it belongs to this session and its
-// request carried <code>QueryParameters.preemptive_draft</code> = true; it answers
-// <code>TURN_CONTROL_ACK_STATUS_DRAFT_DISCARDED</code>. Any other step is kept and the server answers
-// <code>TURN_CONTROL_ACK_STATUS_UNKNOWN_TURN</code>.
+// Discards the session step of a preemptive draft: a turn the client started speculatively on a partial transcript and then did not use. The server deletes the session step only when it belongs to this session and its request carried <code>QueryParameters.preemptive_draft</code> = true; it answers <code>TURN_CONTROL_ACK_STATUS_DRAFT_DISCARDED</code>. Any other step is kept and the server answers <code>TURN_CONTROL_ACK_STATUS_UNKNOWN_TURN</code>.
 type DiscardDraft struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The server's <code>response_id</code> of the draft turn.
@@ -6798,11 +6824,7 @@ func (x *InterruptTurnResponse) GetTurnControlAck() *TurnControlAck {
 	return nil
 }
 
-// The configuration of one warm transfer intro, as resolved by the caller of
-// <code>PrepareWarmTransferIntro</code>. A text left empty (or unset, for an <code>optional</code> field) falls back
-// to the agent's default text for the language (<code>Agent.warm_transfer_settings</code>), then to the built-in
-// default. Texts are spoken to the target, never to the caller, except <code>caller_declined_message</code> and
-// <code>caller_unreachable_message</code>.
+// The configuration of one warm transfer intro, as resolved by the caller of <code>PrepareWarmTransferIntro</code>. A text left empty (or unset, for an <code>optional</code> field) falls back to the agent's default text for the language (<code>Agent.warm_transfer_settings</code>), then to the built-in default. Texts are spoken to the target, never to the caller, except <code>caller_declined_message</code> and <code>caller_unreachable_message</code>.
 type WarmTransferIntroConfig struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The LLM instruction (<code>WARM_TRANSFER_INTRO_TEXT_SOURCE_LLM_SUMMARY</code>) or the template text
@@ -7295,8 +7317,7 @@ func (x *WarmTransferIntroOutcome) GetCause() string {
 //
 // 3.  transcript: &quot;to be&quot;
 //
-//  4. transcript: &quot;to be or not to be&quot;
-//     is_final: true
+// 4.  transcript: &quot;to be or not to be&quot; is_final: true
 //
 // 5.  transcript: &quot; that&apos;s&quot;
 //
@@ -7304,19 +7325,13 @@ func (x *WarmTransferIntroOutcome) GetCause() string {
 //
 // 7.  recognition_event_type: <code>RECOGNITION_EVENT_END_OF_SINGLE_UTTERANCE</code>
 //
-//  8. transcript: &quot; that is the question&quot;
-//     is_final: true
+// 8.  transcript: &quot; that is the question&quot; is_final: true
 //
 // Only two of the responses contain final results (#4 and #8 indicated by <code>is_final: true</code>). Concatenating these generates the full transcript: <code>"to be or not to be that is the question"</code>.
 //
 // In each response we populate:
 //
-// <ul>
-//
-//	<li>for <code>MESSAGE_TYPE_TRANSCRIPT</code>: <code>transcript</code> and possibly <code>is_final</code>.</li>
-//	<li>for <code>MESSAGE_TYPE_END_OF_SINGLE_UTTERANCE</code>: only <code>event_type</code>.</li>
-//
-// </ul>
+// <ul> <li>for <code>MESSAGE_TYPE_TRANSCRIPT</code>: <code>transcript</code> and possibly <code>is_final</code>.</li> <li>for <code>MESSAGE_TYPE_END_OF_SINGLE_UTTERANCE</code>: only <code>event_type</code>.</li> </ul>
 type StreamingRecognitionResult struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Type of the result message.
@@ -7541,9 +7556,7 @@ func (x *TextInput) GetLanguageCode() string {
 	return ""
 }
 
-// Events allow for matching intents by event name instead of the natural language input.
-// For instance, input <code>&lt;event: { name: &quot;welcome_event&quot;, parameters: { name: &quot;Sam&quot; } }&gt;</code> can trigger a personalized welcome response.
-// The parameter <code>name</code> may be used by the agent in the response: <code>&quot;Hello #welcome_event.name! What can I do for you today?&quot;</code>.
+// Events allow for matching intents by event name instead of the natural language input. For instance, input <code>&lt;event: { name: &quot;welcome_event&quot;, parameters: { name: &quot;Sam&quot; } }&gt;</code> can trigger a personalized welcome response. The parameter <code>name</code> may be used by the agent in the response: <code>&quot;Hello #welcome_event.name! What can I do for you today?&quot;</code>.
 type EventInput struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The unique identifier of the event.
@@ -7738,8 +7751,11 @@ type SessionStep struct {
 	// Aggregated LLM telemetry for this step (one entry per LLM invocation,
 	// plus turn-level totals).
 	LlmTelemetryReport *LlmTelemetryReport `protobuf:"bytes,11,opt,name=llm_telemetry_report,json=llmTelemetryReport,proto3" json:"llm_telemetry_report,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// Read-only. How the step's turn was interrupted; set only when it was. The server fills it from the step it
+	// stored and ignores a value a client sends.
+	Interruption  *SessionStepInterruption `protobuf:"bytes,12,opt,name=interruption,proto3" json:"interruption,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SessionStep) Reset() {
@@ -7849,6 +7865,158 @@ func (x *SessionStep) GetLlmTelemetryReport() *LlmTelemetryReport {
 	return nil
 }
 
+func (x *SessionStep) GetInterruption() *SessionStepInterruption {
+	if x != nil {
+		return x.Interruption
+	}
+	return nil
+}
+
+// How a session step's turn was interrupted. Read-only; the server fills it from the step it stored.
+type SessionStepInterruption struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Whether the turn was interrupted: cancelled, or its answer was not heard in full.
+	Interrupted bool `protobuf:"varint,1,opt,name=interrupted,proto3" json:"interrupted,omitempty"`
+	// Whether the turn was cancelled by a <code>CancelTurn</code>.
+	Cancelled bool `protobuf:"varint,2,opt,name=cancelled,proto3" json:"cancelled,omitempty"`
+	// The phase the turn was in when it was interrupted.
+	Phase SessionStepInterruptionPhase `protobuf:"varint,3,opt,name=phase,proto3,enum=ondewo.nlu.SessionStepInterruptionPhase" json:"phase,omitempty"`
+	// Why the turn was interrupted.
+	TurnInterruptionReason TurnInterruptionReason `protobuf:"varint,4,opt,name=turn_interruption_reason,json=turnInterruptionReason,proto3,enum=ondewo.nlu.TurnInterruptionReason" json:"turn_interruption_reason,omitempty"`
+	// <code>HeardReport.revision</code> of the report applied; <code>0</code> when none arrived.
+	HeardReportRevision int32 `protobuf:"varint,5,opt,name=heard_report_revision,json=heardReportRevision,proto3" json:"heard_report_revision,omitempty"`
+	// How the heard text of the applied report was determined.
+	HeardTextPrecision HeardTextPrecision `protobuf:"varint,6,opt,name=heard_text_precision,json=heardTextPrecision,proto3,enum=ondewo.nlu.HeardTextPrecision" json:"heard_text_precision,omitempty"`
+	// Unicode code points of the answer the user heard.
+	HeardCharCount int32 `protobuf:"varint,7,opt,name=heard_char_count,json=heardCharCount,proto3" json:"heard_char_count,omitempty"`
+	// Unicode code points of the answer that was spoken, queued or skipped.
+	TotalCharCount int32 `protobuf:"varint,8,opt,name=total_char_count,json=totalCharCount,proto3" json:"total_char_count,omitempty"`
+	// The answer text as generated, before it was rewritten to the heard text.
+	GeneratedText string `protobuf:"bytes,9,opt,name=generated_text,json=generatedText,proto3" json:"generated_text,omitempty"`
+	// The tools the turn called whose result was never recorded.
+	ToolsInFlight []string `protobuf:"bytes,10,rep,name=tools_in_flight,json=toolsInFlight,proto3" json:"tools_in_flight,omitempty"`
+	// Number of messages whose SIP trigger was not executed because the turn was interrupted first.
+	SkippedSipTriggerCount int32 `protobuf:"varint,11,opt,name=skipped_sip_trigger_count,json=skippedSipTriggerCount,proto3" json:"skipped_sip_trigger_count,omitempty"`
+	// Duration of heard audio that was played after the user had started speaking, in seconds.
+	CallerOverlapDurationInS float32 `protobuf:"fixed32,12,opt,name=caller_overlap_duration_in_s,json=callerOverlapDurationInS,proto3" json:"caller_overlap_duration_in_s,omitempty"`
+	unknownFields            protoimpl.UnknownFields
+	sizeCache                protoimpl.SizeCache
+}
+
+func (x *SessionStepInterruption) Reset() {
+	*x = SessionStepInterruption{}
+	mi := &file_ondewo_nlu_session_proto_msgTypes[58]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SessionStepInterruption) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SessionStepInterruption) ProtoMessage() {}
+
+func (x *SessionStepInterruption) ProtoReflect() protoreflect.Message {
+	mi := &file_ondewo_nlu_session_proto_msgTypes[58]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SessionStepInterruption.ProtoReflect.Descriptor instead.
+func (*SessionStepInterruption) Descriptor() ([]byte, []int) {
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{58}
+}
+
+func (x *SessionStepInterruption) GetInterrupted() bool {
+	if x != nil {
+		return x.Interrupted
+	}
+	return false
+}
+
+func (x *SessionStepInterruption) GetCancelled() bool {
+	if x != nil {
+		return x.Cancelled
+	}
+	return false
+}
+
+func (x *SessionStepInterruption) GetPhase() SessionStepInterruptionPhase {
+	if x != nil {
+		return x.Phase
+	}
+	return SessionStepInterruptionPhase_SESSION_STEP_INTERRUPTION_PHASE_UNSPECIFIED
+}
+
+func (x *SessionStepInterruption) GetTurnInterruptionReason() TurnInterruptionReason {
+	if x != nil {
+		return x.TurnInterruptionReason
+	}
+	return TurnInterruptionReason_TURN_INTERRUPTION_REASON_UNSPECIFIED
+}
+
+func (x *SessionStepInterruption) GetHeardReportRevision() int32 {
+	if x != nil {
+		return x.HeardReportRevision
+	}
+	return 0
+}
+
+func (x *SessionStepInterruption) GetHeardTextPrecision() HeardTextPrecision {
+	if x != nil {
+		return x.HeardTextPrecision
+	}
+	return HeardTextPrecision_HEARD_TEXT_PRECISION_UNSPECIFIED
+}
+
+func (x *SessionStepInterruption) GetHeardCharCount() int32 {
+	if x != nil {
+		return x.HeardCharCount
+	}
+	return 0
+}
+
+func (x *SessionStepInterruption) GetTotalCharCount() int32 {
+	if x != nil {
+		return x.TotalCharCount
+	}
+	return 0
+}
+
+func (x *SessionStepInterruption) GetGeneratedText() string {
+	if x != nil {
+		return x.GeneratedText
+	}
+	return ""
+}
+
+func (x *SessionStepInterruption) GetToolsInFlight() []string {
+	if x != nil {
+		return x.ToolsInFlight
+	}
+	return nil
+}
+
+func (x *SessionStepInterruption) GetSkippedSipTriggerCount() int32 {
+	if x != nil {
+		return x.SkippedSipTriggerCount
+	}
+	return 0
+}
+
+func (x *SessionStepInterruption) GetCallerOverlapDurationInS() float32 {
+	if x != nil {
+		return x.CallerOverlapDurationInS
+	}
+	return 0
+}
+
 // This message is a request to get a session step
 type GetSessionStepRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -7864,7 +8032,7 @@ type GetSessionStepRequest struct {
 
 func (x *GetSessionStepRequest) Reset() {
 	*x = GetSessionStepRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[58]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7876,7 +8044,7 @@ func (x *GetSessionStepRequest) String() string {
 func (*GetSessionStepRequest) ProtoMessage() {}
 
 func (x *GetSessionStepRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[58]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7889,7 +8057,7 @@ func (x *GetSessionStepRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSessionStepRequest.ProtoReflect.Descriptor instead.
 func (*GetSessionStepRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{58}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *GetSessionStepRequest) GetName() string {
@@ -7923,7 +8091,7 @@ type UpdateSessionStepRequest struct {
 
 func (x *UpdateSessionStepRequest) Reset() {
 	*x = UpdateSessionStepRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[59]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7935,7 +8103,7 @@ func (x *UpdateSessionStepRequest) String() string {
 func (*UpdateSessionStepRequest) ProtoMessage() {}
 
 func (x *UpdateSessionStepRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[59]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7948,7 +8116,7 @@ func (x *UpdateSessionStepRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateSessionStepRequest.ProtoReflect.Descriptor instead.
 func (*UpdateSessionStepRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{59}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *UpdateSessionStepRequest) GetSessionStep() *SessionStep {
@@ -7984,7 +8152,7 @@ type DeleteSessionStepRequest struct {
 
 func (x *DeleteSessionStepRequest) Reset() {
 	*x = DeleteSessionStepRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[60]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7996,7 +8164,7 @@ func (x *DeleteSessionStepRequest) String() string {
 func (*DeleteSessionStepRequest) ProtoMessage() {}
 
 func (x *DeleteSessionStepRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[60]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8009,7 +8177,7 @@ func (x *DeleteSessionStepRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteSessionStepRequest.ProtoReflect.Descriptor instead.
 func (*DeleteSessionStepRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{60}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *DeleteSessionStepRequest) GetName() string {
@@ -8036,7 +8204,7 @@ type CreateSessionStepRequest struct {
 
 func (x *CreateSessionStepRequest) Reset() {
 	*x = CreateSessionStepRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[61]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8048,7 +8216,7 @@ func (x *CreateSessionStepRequest) String() string {
 func (*CreateSessionStepRequest) ProtoMessage() {}
 
 func (x *CreateSessionStepRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[61]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8061,7 +8229,7 @@ func (x *CreateSessionStepRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateSessionStepRequest.ProtoReflect.Descriptor instead.
 func (*CreateSessionStepRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{61}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *CreateSessionStepRequest) GetSessionId() string {
@@ -8134,7 +8302,7 @@ type ListSessionsRequest struct {
 
 func (x *ListSessionsRequest) Reset() {
 	*x = ListSessionsRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[62]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8146,7 +8314,7 @@ func (x *ListSessionsRequest) String() string {
 func (*ListSessionsRequest) ProtoMessage() {}
 
 func (x *ListSessionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[62]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8159,7 +8327,7 @@ func (x *ListSessionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSessionsRequest.ProtoReflect.Descriptor instead.
 func (*ListSessionsRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{62}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *ListSessionsRequest) GetParent() string {
@@ -8214,7 +8382,7 @@ type ContextFilter struct {
 
 func (x *ContextFilter) Reset() {
 	*x = ContextFilter{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[63]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8226,7 +8394,7 @@ func (x *ContextFilter) String() string {
 func (*ContextFilter) ProtoMessage() {}
 
 func (x *ContextFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[63]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8239,7 +8407,7 @@ func (x *ContextFilter) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContextFilter.ProtoReflect.Descriptor instead.
 func (*ContextFilter) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{63}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *ContextFilter) GetContextName() string {
@@ -8397,7 +8565,7 @@ type SessionFilter struct {
 
 func (x *SessionFilter) Reset() {
 	*x = SessionFilter{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[64]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8409,7 +8577,7 @@ func (x *SessionFilter) String() string {
 func (*SessionFilter) ProtoMessage() {}
 
 func (x *SessionFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[64]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8422,7 +8590,7 @@ func (x *SessionFilter) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SessionFilter.ProtoReflect.Descriptor instead.
 func (*SessionFilter) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{64}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{65}
 }
 
 func (x *SessionFilter) GetLanguageCodes() []string {
@@ -8860,7 +9028,7 @@ type SessionInfo struct {
 
 func (x *SessionInfo) Reset() {
 	*x = SessionInfo{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[65]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8872,7 +9040,7 @@ func (x *SessionInfo) String() string {
 func (*SessionInfo) ProtoMessage() {}
 
 func (x *SessionInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[65]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8885,7 +9053,7 @@ func (x *SessionInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SessionInfo.ProtoReflect.Descriptor instead.
 func (*SessionInfo) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{65}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{66}
 }
 
 func (x *SessionInfo) GetLanguageCodes() []string {
@@ -9133,7 +9301,7 @@ type ListSessionsResponse struct {
 
 func (x *ListSessionsResponse) Reset() {
 	*x = ListSessionsResponse{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[66]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9145,7 +9313,7 @@ func (x *ListSessionsResponse) String() string {
 func (*ListSessionsResponse) ProtoMessage() {}
 
 func (x *ListSessionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[66]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9158,7 +9326,7 @@ func (x *ListSessionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSessionsResponse.ProtoReflect.Descriptor instead.
 func (*ListSessionsResponse) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{66}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{67}
 }
 
 func (x *ListSessionsResponse) GetSessions() []*Session {
@@ -9192,7 +9360,7 @@ type GetSessionRequest struct {
 
 func (x *GetSessionRequest) Reset() {
 	*x = GetSessionRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[67]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9204,7 +9372,7 @@ func (x *GetSessionRequest) String() string {
 func (*GetSessionRequest) ProtoMessage() {}
 
 func (x *GetSessionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[67]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9217,7 +9385,7 @@ func (x *GetSessionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSessionRequest.ProtoReflect.Descriptor instead.
 func (*GetSessionRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{67}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{68}
 }
 
 func (x *GetSessionRequest) GetSessionId() string {
@@ -9260,7 +9428,7 @@ type CreateSessionRequest struct {
 
 func (x *CreateSessionRequest) Reset() {
 	*x = CreateSessionRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[68]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9272,7 +9440,7 @@ func (x *CreateSessionRequest) String() string {
 func (*CreateSessionRequest) ProtoMessage() {}
 
 func (x *CreateSessionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[68]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9285,7 +9453,7 @@ func (x *CreateSessionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateSessionRequest.ProtoReflect.Descriptor instead.
 func (*CreateSessionRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{68}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{69}
 }
 
 func (x *CreateSessionRequest) GetParent() string {
@@ -9328,7 +9496,7 @@ type DeleteSessionRequest struct {
 
 func (x *DeleteSessionRequest) Reset() {
 	*x = DeleteSessionRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[69]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9340,7 +9508,7 @@ func (x *DeleteSessionRequest) String() string {
 func (*DeleteSessionRequest) ProtoMessage() {}
 
 func (x *DeleteSessionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[69]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9353,7 +9521,7 @@ func (x *DeleteSessionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteSessionRequest.ProtoReflect.Descriptor instead.
 func (*DeleteSessionRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{69}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{70}
 }
 
 func (x *DeleteSessionRequest) GetSessionId() string {
@@ -9363,8 +9531,7 @@ func (x *DeleteSessionRequest) GetSessionId() string {
 	return ""
 }
 
-// Request to persist a session review for a given session.
-// As a side effect, training data in ondewo-cai may also be updated.
+// Request to persist a session review for a given session. As a side effect, training data in ondewo-cai may also be updated.
 type CreateSessionReviewRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The unique identifier for the session under review
@@ -9384,7 +9551,7 @@ type CreateSessionReviewRequest struct {
 
 func (x *CreateSessionReviewRequest) Reset() {
 	*x = CreateSessionReviewRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[70]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9396,7 +9563,7 @@ func (x *CreateSessionReviewRequest) String() string {
 func (*CreateSessionReviewRequest) ProtoMessage() {}
 
 func (x *CreateSessionReviewRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[70]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9409,7 +9576,7 @@ func (x *CreateSessionReviewRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateSessionReviewRequest.ProtoReflect.Descriptor instead.
 func (*CreateSessionReviewRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{70}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{71}
 }
 
 func (x *CreateSessionReviewRequest) GetSessionId() string {
@@ -9462,7 +9629,7 @@ type SessionReview struct {
 
 func (x *SessionReview) Reset() {
 	*x = SessionReview{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[71]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9474,7 +9641,7 @@ func (x *SessionReview) String() string {
 func (*SessionReview) ProtoMessage() {}
 
 func (x *SessionReview) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[71]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9487,7 +9654,7 @@ func (x *SessionReview) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SessionReview.ProtoReflect.Descriptor instead.
 func (*SessionReview) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{71}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{72}
 }
 
 func (x *SessionReview) GetName() string {
@@ -9573,7 +9740,7 @@ type SessionReviewStep struct {
 
 func (x *SessionReviewStep) Reset() {
 	*x = SessionReviewStep{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[72]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9585,7 +9752,7 @@ func (x *SessionReviewStep) String() string {
 func (*SessionReviewStep) ProtoMessage() {}
 
 func (x *SessionReviewStep) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[72]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9598,7 +9765,7 @@ func (x *SessionReviewStep) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SessionReviewStep.ProtoReflect.Descriptor instead.
 func (*SessionReviewStep) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{72}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{73}
 }
 
 func (x *SessionReviewStep) GetName() string {
@@ -9724,7 +9891,7 @@ type DetectedIntent struct {
 
 func (x *DetectedIntent) Reset() {
 	*x = DetectedIntent{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[73]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9736,7 +9903,7 @@ func (x *DetectedIntent) String() string {
 func (*DetectedIntent) ProtoMessage() {}
 
 func (x *DetectedIntent) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[73]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9749,7 +9916,7 @@ func (x *DetectedIntent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DetectedIntent.ProtoReflect.Descriptor instead.
 func (*DetectedIntent) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{73}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{74}
 }
 
 func (x *DetectedIntent) GetIntent() *Intent {
@@ -9798,7 +9965,7 @@ type ListSessionLabelsRequest struct {
 
 func (x *ListSessionLabelsRequest) Reset() {
 	*x = ListSessionLabelsRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[74]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9810,7 +9977,7 @@ func (x *ListSessionLabelsRequest) String() string {
 func (*ListSessionLabelsRequest) ProtoMessage() {}
 
 func (x *ListSessionLabelsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[74]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9823,7 +9990,7 @@ func (x *ListSessionLabelsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSessionLabelsRequest.ProtoReflect.Descriptor instead.
 func (*ListSessionLabelsRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{74}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{75}
 }
 
 func (x *ListSessionLabelsRequest) GetSessionId() string {
@@ -9849,7 +10016,7 @@ type ListSessionLabelsOfAllSessionsRequest struct {
 
 func (x *ListSessionLabelsOfAllSessionsRequest) Reset() {
 	*x = ListSessionLabelsOfAllSessionsRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[75]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9861,7 +10028,7 @@ func (x *ListSessionLabelsOfAllSessionsRequest) String() string {
 func (*ListSessionLabelsOfAllSessionsRequest) ProtoMessage() {}
 
 func (x *ListSessionLabelsOfAllSessionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[75]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9874,7 +10041,7 @@ func (x *ListSessionLabelsOfAllSessionsRequest) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use ListSessionLabelsOfAllSessionsRequest.ProtoReflect.Descriptor instead.
 func (*ListSessionLabelsOfAllSessionsRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{75}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{76}
 }
 
 func (x *ListSessionLabelsOfAllSessionsRequest) GetParent() string {
@@ -9909,7 +10076,7 @@ type ListSessionLabelsResponse struct {
 
 func (x *ListSessionLabelsResponse) Reset() {
 	*x = ListSessionLabelsResponse{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[76]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9921,7 +10088,7 @@ func (x *ListSessionLabelsResponse) String() string {
 func (*ListSessionLabelsResponse) ProtoMessage() {}
 
 func (x *ListSessionLabelsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[76]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9934,7 +10101,7 @@ func (x *ListSessionLabelsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSessionLabelsResponse.ProtoReflect.Descriptor instead.
 func (*ListSessionLabelsResponse) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{76}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{77}
 }
 
 func (x *ListSessionLabelsResponse) GetLabels() []string {
@@ -9960,7 +10127,7 @@ type ListLanguageCodesOfAllSessionsRequest struct {
 
 func (x *ListLanguageCodesOfAllSessionsRequest) Reset() {
 	*x = ListLanguageCodesOfAllSessionsRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[77]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9972,7 +10139,7 @@ func (x *ListLanguageCodesOfAllSessionsRequest) String() string {
 func (*ListLanguageCodesOfAllSessionsRequest) ProtoMessage() {}
 
 func (x *ListLanguageCodesOfAllSessionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[77]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9985,7 +10152,7 @@ func (x *ListLanguageCodesOfAllSessionsRequest) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use ListLanguageCodesOfAllSessionsRequest.ProtoReflect.Descriptor instead.
 func (*ListLanguageCodesOfAllSessionsRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{77}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{78}
 }
 
 func (x *ListLanguageCodesOfAllSessionsRequest) GetParent() string {
@@ -10020,7 +10187,7 @@ type ListLanguageCodesResponse struct {
 
 func (x *ListLanguageCodesResponse) Reset() {
 	*x = ListLanguageCodesResponse{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[78]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10032,7 +10199,7 @@ func (x *ListLanguageCodesResponse) String() string {
 func (*ListLanguageCodesResponse) ProtoMessage() {}
 
 func (x *ListLanguageCodesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[78]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10045,7 +10212,7 @@ func (x *ListLanguageCodesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListLanguageCodesResponse.ProtoReflect.Descriptor instead.
 func (*ListLanguageCodesResponse) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{78}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{79}
 }
 
 func (x *ListLanguageCodesResponse) GetLanguageCodes() []string {
@@ -10071,7 +10238,7 @@ type ListMatchedIntentsOfAllSessionsRequest struct {
 
 func (x *ListMatchedIntentsOfAllSessionsRequest) Reset() {
 	*x = ListMatchedIntentsOfAllSessionsRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[79]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10083,7 +10250,7 @@ func (x *ListMatchedIntentsOfAllSessionsRequest) String() string {
 func (*ListMatchedIntentsOfAllSessionsRequest) ProtoMessage() {}
 
 func (x *ListMatchedIntentsOfAllSessionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[79]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10096,7 +10263,7 @@ func (x *ListMatchedIntentsOfAllSessionsRequest) ProtoReflect() protoreflect.Mes
 
 // Deprecated: Use ListMatchedIntentsOfAllSessionsRequest.ProtoReflect.Descriptor instead.
 func (*ListMatchedIntentsOfAllSessionsRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{79}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{80}
 }
 
 func (x *ListMatchedIntentsOfAllSessionsRequest) GetParent() string {
@@ -10131,7 +10298,7 @@ type ListMatchedIntentsResponse struct {
 
 func (x *ListMatchedIntentsResponse) Reset() {
 	*x = ListMatchedIntentsResponse{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[80]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10143,7 +10310,7 @@ func (x *ListMatchedIntentsResponse) String() string {
 func (*ListMatchedIntentsResponse) ProtoMessage() {}
 
 func (x *ListMatchedIntentsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[80]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10156,7 +10323,7 @@ func (x *ListMatchedIntentsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMatchedIntentsResponse.ProtoReflect.Descriptor instead.
 func (*ListMatchedIntentsResponse) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{80}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{81}
 }
 
 func (x *ListMatchedIntentsResponse) GetMatchedIntents() []string {
@@ -10182,7 +10349,7 @@ type ListMatchedEntityTypesOfAllSessionsRequest struct {
 
 func (x *ListMatchedEntityTypesOfAllSessionsRequest) Reset() {
 	*x = ListMatchedEntityTypesOfAllSessionsRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[81]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10194,7 +10361,7 @@ func (x *ListMatchedEntityTypesOfAllSessionsRequest) String() string {
 func (*ListMatchedEntityTypesOfAllSessionsRequest) ProtoMessage() {}
 
 func (x *ListMatchedEntityTypesOfAllSessionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[81]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10207,7 +10374,7 @@ func (x *ListMatchedEntityTypesOfAllSessionsRequest) ProtoReflect() protoreflect
 
 // Deprecated: Use ListMatchedEntityTypesOfAllSessionsRequest.ProtoReflect.Descriptor instead.
 func (*ListMatchedEntityTypesOfAllSessionsRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{81}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{82}
 }
 
 func (x *ListMatchedEntityTypesOfAllSessionsRequest) GetParent() string {
@@ -10242,7 +10409,7 @@ type ListMatchedEntityTypesResponse struct {
 
 func (x *ListMatchedEntityTypesResponse) Reset() {
 	*x = ListMatchedEntityTypesResponse{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[82]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10254,7 +10421,7 @@ func (x *ListMatchedEntityTypesResponse) String() string {
 func (*ListMatchedEntityTypesResponse) ProtoMessage() {}
 
 func (x *ListMatchedEntityTypesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[82]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10267,7 +10434,7 @@ func (x *ListMatchedEntityTypesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMatchedEntityTypesResponse.ProtoReflect.Descriptor instead.
 func (*ListMatchedEntityTypesResponse) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{82}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{83}
 }
 
 func (x *ListMatchedEntityTypesResponse) GetMatchedEntityTypes() []string {
@@ -10293,7 +10460,7 @@ type ListUserIdsOfAllSessionsRequest struct {
 
 func (x *ListUserIdsOfAllSessionsRequest) Reset() {
 	*x = ListUserIdsOfAllSessionsRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[83]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10305,7 +10472,7 @@ func (x *ListUserIdsOfAllSessionsRequest) String() string {
 func (*ListUserIdsOfAllSessionsRequest) ProtoMessage() {}
 
 func (x *ListUserIdsOfAllSessionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[83]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10318,7 +10485,7 @@ func (x *ListUserIdsOfAllSessionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListUserIdsOfAllSessionsRequest.ProtoReflect.Descriptor instead.
 func (*ListUserIdsOfAllSessionsRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{83}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{84}
 }
 
 func (x *ListUserIdsOfAllSessionsRequest) GetParent() string {
@@ -10353,7 +10520,7 @@ type ListUserIdsResponse struct {
 
 func (x *ListUserIdsResponse) Reset() {
 	*x = ListUserIdsResponse{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[84]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10365,7 +10532,7 @@ func (x *ListUserIdsResponse) String() string {
 func (*ListUserIdsResponse) ProtoMessage() {}
 
 func (x *ListUserIdsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[84]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10378,7 +10545,7 @@ func (x *ListUserIdsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListUserIdsResponse.ProtoReflect.Descriptor instead.
 func (*ListUserIdsResponse) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{84}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{85}
 }
 
 func (x *ListUserIdsResponse) GetUserIds() []string {
@@ -10404,7 +10571,7 @@ type ListIdentifiedUserIdsOfAllSessionsRequest struct {
 
 func (x *ListIdentifiedUserIdsOfAllSessionsRequest) Reset() {
 	*x = ListIdentifiedUserIdsOfAllSessionsRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[85]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[86]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10416,7 +10583,7 @@ func (x *ListIdentifiedUserIdsOfAllSessionsRequest) String() string {
 func (*ListIdentifiedUserIdsOfAllSessionsRequest) ProtoMessage() {}
 
 func (x *ListIdentifiedUserIdsOfAllSessionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[85]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[86]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10429,7 +10596,7 @@ func (x *ListIdentifiedUserIdsOfAllSessionsRequest) ProtoReflect() protoreflect.
 
 // Deprecated: Use ListIdentifiedUserIdsOfAllSessionsRequest.ProtoReflect.Descriptor instead.
 func (*ListIdentifiedUserIdsOfAllSessionsRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{85}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{86}
 }
 
 func (x *ListIdentifiedUserIdsOfAllSessionsRequest) GetParent() string {
@@ -10464,7 +10631,7 @@ type ListIdentifiedUserIdsResponse struct {
 
 func (x *ListIdentifiedUserIdsResponse) Reset() {
 	*x = ListIdentifiedUserIdsResponse{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[86]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[87]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10476,7 +10643,7 @@ func (x *ListIdentifiedUserIdsResponse) String() string {
 func (*ListIdentifiedUserIdsResponse) ProtoMessage() {}
 
 func (x *ListIdentifiedUserIdsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[86]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[87]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10489,7 +10656,7 @@ func (x *ListIdentifiedUserIdsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListIdentifiedUserIdsResponse.ProtoReflect.Descriptor instead.
 func (*ListIdentifiedUserIdsResponse) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{86}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{87}
 }
 
 func (x *ListIdentifiedUserIdsResponse) GetIdentifiedUserIds() []string {
@@ -10515,7 +10682,7 @@ type ListTagsOfAllSessionsRequest struct {
 
 func (x *ListTagsOfAllSessionsRequest) Reset() {
 	*x = ListTagsOfAllSessionsRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[87]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[88]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10527,7 +10694,7 @@ func (x *ListTagsOfAllSessionsRequest) String() string {
 func (*ListTagsOfAllSessionsRequest) ProtoMessage() {}
 
 func (x *ListTagsOfAllSessionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[87]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[88]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10540,7 +10707,7 @@ func (x *ListTagsOfAllSessionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTagsOfAllSessionsRequest.ProtoReflect.Descriptor instead.
 func (*ListTagsOfAllSessionsRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{87}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{88}
 }
 
 func (x *ListTagsOfAllSessionsRequest) GetParent() string {
@@ -10575,7 +10742,7 @@ type ListTagsResponse struct {
 
 func (x *ListTagsResponse) Reset() {
 	*x = ListTagsResponse{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[88]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[89]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10587,7 +10754,7 @@ func (x *ListTagsResponse) String() string {
 func (*ListTagsResponse) ProtoMessage() {}
 
 func (x *ListTagsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[88]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[89]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10600,7 +10767,7 @@ func (x *ListTagsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTagsResponse.ProtoReflect.Descriptor instead.
 func (*ListTagsResponse) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{88}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{89}
 }
 
 func (x *ListTagsResponse) GetTags() []string {
@@ -10626,7 +10793,7 @@ type ListInputContextsOfAllSessionsRequest struct {
 
 func (x *ListInputContextsOfAllSessionsRequest) Reset() {
 	*x = ListInputContextsOfAllSessionsRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[89]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[90]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10638,7 +10805,7 @@ func (x *ListInputContextsOfAllSessionsRequest) String() string {
 func (*ListInputContextsOfAllSessionsRequest) ProtoMessage() {}
 
 func (x *ListInputContextsOfAllSessionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[89]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[90]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10651,7 +10818,7 @@ func (x *ListInputContextsOfAllSessionsRequest) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use ListInputContextsOfAllSessionsRequest.ProtoReflect.Descriptor instead.
 func (*ListInputContextsOfAllSessionsRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{89}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{90}
 }
 
 func (x *ListInputContextsOfAllSessionsRequest) GetParent() string {
@@ -10686,7 +10853,7 @@ type ListInputContextsResponse struct {
 
 func (x *ListInputContextsResponse) Reset() {
 	*x = ListInputContextsResponse{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[90]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[91]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10698,7 +10865,7 @@ func (x *ListInputContextsResponse) String() string {
 func (*ListInputContextsResponse) ProtoMessage() {}
 
 func (x *ListInputContextsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[90]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[91]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10711,7 +10878,7 @@ func (x *ListInputContextsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListInputContextsResponse.ProtoReflect.Descriptor instead.
 func (*ListInputContextsResponse) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{90}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{91}
 }
 
 func (x *ListInputContextsResponse) GetInputContexts() []string {
@@ -10737,7 +10904,7 @@ type ListOutputContextsOfAllSessionsRequest struct {
 
 func (x *ListOutputContextsOfAllSessionsRequest) Reset() {
 	*x = ListOutputContextsOfAllSessionsRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[91]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[92]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10749,7 +10916,7 @@ func (x *ListOutputContextsOfAllSessionsRequest) String() string {
 func (*ListOutputContextsOfAllSessionsRequest) ProtoMessage() {}
 
 func (x *ListOutputContextsOfAllSessionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[91]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[92]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10762,7 +10929,7 @@ func (x *ListOutputContextsOfAllSessionsRequest) ProtoReflect() protoreflect.Mes
 
 // Deprecated: Use ListOutputContextsOfAllSessionsRequest.ProtoReflect.Descriptor instead.
 func (*ListOutputContextsOfAllSessionsRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{91}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{92}
 }
 
 func (x *ListOutputContextsOfAllSessionsRequest) GetParent() string {
@@ -10797,7 +10964,7 @@ type ListOutputContextsResponse struct {
 
 func (x *ListOutputContextsResponse) Reset() {
 	*x = ListOutputContextsResponse{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[92]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[93]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10809,7 +10976,7 @@ func (x *ListOutputContextsResponse) String() string {
 func (*ListOutputContextsResponse) ProtoMessage() {}
 
 func (x *ListOutputContextsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[92]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[93]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10822,7 +10989,7 @@ func (x *ListOutputContextsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListOutputContextsResponse.ProtoReflect.Descriptor instead.
 func (*ListOutputContextsResponse) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{92}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{93}
 }
 
 func (x *ListOutputContextsResponse) GetOutputContexts() []string {
@@ -10848,7 +11015,7 @@ type ListPlatformsOfAllSessionsRequest struct {
 
 func (x *ListPlatformsOfAllSessionsRequest) Reset() {
 	*x = ListPlatformsOfAllSessionsRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[93]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[94]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10860,7 +11027,7 @@ func (x *ListPlatformsOfAllSessionsRequest) String() string {
 func (*ListPlatformsOfAllSessionsRequest) ProtoMessage() {}
 
 func (x *ListPlatformsOfAllSessionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[93]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[94]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10873,7 +11040,7 @@ func (x *ListPlatformsOfAllSessionsRequest) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use ListPlatformsOfAllSessionsRequest.ProtoReflect.Descriptor instead.
 func (*ListPlatformsOfAllSessionsRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{93}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{94}
 }
 
 func (x *ListPlatformsOfAllSessionsRequest) GetParent() string {
@@ -10908,7 +11075,7 @@ type ListPlatformsResponse struct {
 
 func (x *ListPlatformsResponse) Reset() {
 	*x = ListPlatformsResponse{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[94]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[95]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10920,7 +11087,7 @@ func (x *ListPlatformsResponse) String() string {
 func (*ListPlatformsResponse) ProtoMessage() {}
 
 func (x *ListPlatformsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[94]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[95]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10933,7 +11100,7 @@ func (x *ListPlatformsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPlatformsResponse.ProtoReflect.Descriptor instead.
 func (*ListPlatformsResponse) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{94}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{95}
 }
 
 func (x *ListPlatformsResponse) GetPlatforms() []string {
@@ -10959,7 +11126,7 @@ type ListAccountIdsOfAllSessionsRequest struct {
 
 func (x *ListAccountIdsOfAllSessionsRequest) Reset() {
 	*x = ListAccountIdsOfAllSessionsRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[95]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[96]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10971,7 +11138,7 @@ func (x *ListAccountIdsOfAllSessionsRequest) String() string {
 func (*ListAccountIdsOfAllSessionsRequest) ProtoMessage() {}
 
 func (x *ListAccountIdsOfAllSessionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[95]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[96]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10984,7 +11151,7 @@ func (x *ListAccountIdsOfAllSessionsRequest) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use ListAccountIdsOfAllSessionsRequest.ProtoReflect.Descriptor instead.
 func (*ListAccountIdsOfAllSessionsRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{95}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{96}
 }
 
 func (x *ListAccountIdsOfAllSessionsRequest) GetParent() string {
@@ -11019,7 +11186,7 @@ type ListAccountIdsResponse struct {
 
 func (x *ListAccountIdsResponse) Reset() {
 	*x = ListAccountIdsResponse{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[96]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[97]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11031,7 +11198,7 @@ func (x *ListAccountIdsResponse) String() string {
 func (*ListAccountIdsResponse) ProtoMessage() {}
 
 func (x *ListAccountIdsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[96]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[97]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11044,7 +11211,7 @@ func (x *ListAccountIdsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAccountIdsResponse.ProtoReflect.Descriptor instead.
 func (*ListAccountIdsResponse) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{96}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{97}
 }
 
 func (x *ListAccountIdsResponse) GetAccountIds() []string {
@@ -11068,7 +11235,7 @@ type ListPropertyIdsOfAllSessionsRequest struct {
 
 func (x *ListPropertyIdsOfAllSessionsRequest) Reset() {
 	*x = ListPropertyIdsOfAllSessionsRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[97]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[98]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11080,7 +11247,7 @@ func (x *ListPropertyIdsOfAllSessionsRequest) String() string {
 func (*ListPropertyIdsOfAllSessionsRequest) ProtoMessage() {}
 
 func (x *ListPropertyIdsOfAllSessionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[97]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[98]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11093,7 +11260,7 @@ func (x *ListPropertyIdsOfAllSessionsRequest) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use ListPropertyIdsOfAllSessionsRequest.ProtoReflect.Descriptor instead.
 func (*ListPropertyIdsOfAllSessionsRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{97}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{98}
 }
 
 func (x *ListPropertyIdsOfAllSessionsRequest) GetParent() string {
@@ -11121,7 +11288,7 @@ type ListPropertyIdsResponse struct {
 
 func (x *ListPropertyIdsResponse) Reset() {
 	*x = ListPropertyIdsResponse{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[98]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[99]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11133,7 +11300,7 @@ func (x *ListPropertyIdsResponse) String() string {
 func (*ListPropertyIdsResponse) ProtoMessage() {}
 
 func (x *ListPropertyIdsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[98]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[99]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11146,7 +11313,7 @@ func (x *ListPropertyIdsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPropertyIdsResponse.ProtoReflect.Descriptor instead.
 func (*ListPropertyIdsResponse) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{98}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{99}
 }
 
 func (x *ListPropertyIdsResponse) GetPropertyIds() []string {
@@ -11170,7 +11337,7 @@ type ListDatastreamIdsOfAllSessionsRequest struct {
 
 func (x *ListDatastreamIdsOfAllSessionsRequest) Reset() {
 	*x = ListDatastreamIdsOfAllSessionsRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[99]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[100]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11182,7 +11349,7 @@ func (x *ListDatastreamIdsOfAllSessionsRequest) String() string {
 func (*ListDatastreamIdsOfAllSessionsRequest) ProtoMessage() {}
 
 func (x *ListDatastreamIdsOfAllSessionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[99]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[100]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11195,7 +11362,7 @@ func (x *ListDatastreamIdsOfAllSessionsRequest) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use ListDatastreamIdsOfAllSessionsRequest.ProtoReflect.Descriptor instead.
 func (*ListDatastreamIdsOfAllSessionsRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{99}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{100}
 }
 
 func (x *ListDatastreamIdsOfAllSessionsRequest) GetParent() string {
@@ -11223,7 +11390,7 @@ type ListDatastreamIdsResponse struct {
 
 func (x *ListDatastreamIdsResponse) Reset() {
 	*x = ListDatastreamIdsResponse{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[100]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[101]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11235,7 +11402,7 @@ func (x *ListDatastreamIdsResponse) String() string {
 func (*ListDatastreamIdsResponse) ProtoMessage() {}
 
 func (x *ListDatastreamIdsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[100]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[101]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11248,7 +11415,7 @@ func (x *ListDatastreamIdsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDatastreamIdsResponse.ProtoReflect.Descriptor instead.
 func (*ListDatastreamIdsResponse) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{100}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{101}
 }
 
 func (x *ListDatastreamIdsResponse) GetDatastreamIds() []string {
@@ -11274,7 +11441,7 @@ type ListOriginIdsOfAllSessionsRequest struct {
 
 func (x *ListOriginIdsOfAllSessionsRequest) Reset() {
 	*x = ListOriginIdsOfAllSessionsRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[101]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[102]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11286,7 +11453,7 @@ func (x *ListOriginIdsOfAllSessionsRequest) String() string {
 func (*ListOriginIdsOfAllSessionsRequest) ProtoMessage() {}
 
 func (x *ListOriginIdsOfAllSessionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[101]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[102]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11299,7 +11466,7 @@ func (x *ListOriginIdsOfAllSessionsRequest) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use ListOriginIdsOfAllSessionsRequest.ProtoReflect.Descriptor instead.
 func (*ListOriginIdsOfAllSessionsRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{101}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{102}
 }
 
 func (x *ListOriginIdsOfAllSessionsRequest) GetParent() string {
@@ -11334,7 +11501,7 @@ type ListOriginIdsResponse struct {
 
 func (x *ListOriginIdsResponse) Reset() {
 	*x = ListOriginIdsResponse{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[102]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[103]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11346,7 +11513,7 @@ func (x *ListOriginIdsResponse) String() string {
 func (*ListOriginIdsResponse) ProtoMessage() {}
 
 func (x *ListOriginIdsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[102]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[103]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11359,7 +11526,7 @@ func (x *ListOriginIdsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListOriginIdsResponse.ProtoReflect.Descriptor instead.
 func (*ListOriginIdsResponse) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{102}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{103}
 }
 
 func (x *ListOriginIdsResponse) GetOriginIds() []string {
@@ -11382,7 +11549,7 @@ type AddSessionLabelsRequest struct {
 
 func (x *AddSessionLabelsRequest) Reset() {
 	*x = AddSessionLabelsRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[103]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[104]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11394,7 +11561,7 @@ func (x *AddSessionLabelsRequest) String() string {
 func (*AddSessionLabelsRequest) ProtoMessage() {}
 
 func (x *AddSessionLabelsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[103]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[104]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11407,7 +11574,7 @@ func (x *AddSessionLabelsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddSessionLabelsRequest.ProtoReflect.Descriptor instead.
 func (*AddSessionLabelsRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{103}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{104}
 }
 
 func (x *AddSessionLabelsRequest) GetSessionId() string {
@@ -11437,7 +11604,7 @@ type DeleteSessionLabelsRequest struct {
 
 func (x *DeleteSessionLabelsRequest) Reset() {
 	*x = DeleteSessionLabelsRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[104]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[105]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11449,7 +11616,7 @@ func (x *DeleteSessionLabelsRequest) String() string {
 func (*DeleteSessionLabelsRequest) ProtoMessage() {}
 
 func (x *DeleteSessionLabelsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[104]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[105]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11462,7 +11629,7 @@ func (x *DeleteSessionLabelsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteSessionLabelsRequest.ProtoReflect.Descriptor instead.
 func (*DeleteSessionLabelsRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{104}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{105}
 }
 
 func (x *DeleteSessionLabelsRequest) GetSessionId() string {
@@ -11492,7 +11659,7 @@ type AddSessionCommentRequest struct {
 
 func (x *AddSessionCommentRequest) Reset() {
 	*x = AddSessionCommentRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[105]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[106]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11504,7 +11671,7 @@ func (x *AddSessionCommentRequest) String() string {
 func (*AddSessionCommentRequest) ProtoMessage() {}
 
 func (x *AddSessionCommentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[105]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[106]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11517,7 +11684,7 @@ func (x *AddSessionCommentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddSessionCommentRequest.ProtoReflect.Descriptor instead.
 func (*AddSessionCommentRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{105}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{106}
 }
 
 func (x *AddSessionCommentRequest) GetSessionId() string {
@@ -11547,7 +11714,7 @@ type DeleteSessionCommentsRequest struct {
 
 func (x *DeleteSessionCommentsRequest) Reset() {
 	*x = DeleteSessionCommentsRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[106]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[107]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11559,7 +11726,7 @@ func (x *DeleteSessionCommentsRequest) String() string {
 func (*DeleteSessionCommentsRequest) ProtoMessage() {}
 
 func (x *DeleteSessionCommentsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[106]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[107]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11572,7 +11739,7 @@ func (x *DeleteSessionCommentsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteSessionCommentsRequest.ProtoReflect.Descriptor instead.
 func (*DeleteSessionCommentsRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{106}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{107}
 }
 
 func (x *DeleteSessionCommentsRequest) GetSessionId() string {
@@ -11602,7 +11769,7 @@ type UpdateSessionCommentsRequest struct {
 
 func (x *UpdateSessionCommentsRequest) Reset() {
 	*x = UpdateSessionCommentsRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[107]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[108]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11614,7 +11781,7 @@ func (x *UpdateSessionCommentsRequest) String() string {
 func (*UpdateSessionCommentsRequest) ProtoMessage() {}
 
 func (x *UpdateSessionCommentsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[107]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[108]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11627,7 +11794,7 @@ func (x *UpdateSessionCommentsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateSessionCommentsRequest.ProtoReflect.Descriptor instead.
 func (*UpdateSessionCommentsRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{107}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{108}
 }
 
 func (x *UpdateSessionCommentsRequest) GetSessionId() string {
@@ -11691,7 +11858,7 @@ type ListSessionCommentsRequest struct {
 
 func (x *ListSessionCommentsRequest) Reset() {
 	*x = ListSessionCommentsRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[108]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[109]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11703,7 +11870,7 @@ func (x *ListSessionCommentsRequest) String() string {
 func (*ListSessionCommentsRequest) ProtoMessage() {}
 
 func (x *ListSessionCommentsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[108]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[109]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11716,7 +11883,7 @@ func (x *ListSessionCommentsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSessionCommentsRequest.ProtoReflect.Descriptor instead.
 func (*ListSessionCommentsRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{108}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{109}
 }
 
 func (x *ListSessionCommentsRequest) GetSessionId() string {
@@ -11768,7 +11935,7 @@ type ListSessionCommentsOfAllSessionsRequest struct {
 
 func (x *ListSessionCommentsOfAllSessionsRequest) Reset() {
 	*x = ListSessionCommentsOfAllSessionsRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[109]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[110]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11780,7 +11947,7 @@ func (x *ListSessionCommentsOfAllSessionsRequest) String() string {
 func (*ListSessionCommentsOfAllSessionsRequest) ProtoMessage() {}
 
 func (x *ListSessionCommentsOfAllSessionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[109]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[110]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11793,7 +11960,7 @@ func (x *ListSessionCommentsOfAllSessionsRequest) ProtoReflect() protoreflect.Me
 
 // Deprecated: Use ListSessionCommentsOfAllSessionsRequest.ProtoReflect.Descriptor instead.
 func (*ListSessionCommentsOfAllSessionsRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{109}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{110}
 }
 
 func (x *ListSessionCommentsOfAllSessionsRequest) GetParent() string {
@@ -11873,7 +12040,7 @@ type ListSessionCommentsResponse struct {
 
 func (x *ListSessionCommentsResponse) Reset() {
 	*x = ListSessionCommentsResponse{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[110]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[111]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11885,7 +12052,7 @@ func (x *ListSessionCommentsResponse) String() string {
 func (*ListSessionCommentsResponse) ProtoMessage() {}
 
 func (x *ListSessionCommentsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[110]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[111]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11898,7 +12065,7 @@ func (x *ListSessionCommentsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSessionCommentsResponse.ProtoReflect.Descriptor instead.
 func (*ListSessionCommentsResponse) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{110}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{111}
 }
 
 func (x *ListSessionCommentsResponse) GetComment() []*Comment {
@@ -11917,12 +12084,7 @@ func (x *ListSessionCommentsResponse) GetPageToken() string {
 
 // A single piece of user feedback about a whole session or a single session step (turn).
 //
-// The rating is intentionally extensible: <code>rating</code> carries the thumbs signal surfaced in the UI
-// today, while <code>score</code> and <code>categorical_value</code> allow richer scales (star / NPS / CSAT)
-// to be added later without a schema change. The feedback is pinned to the exact forensic context it is
-// about (<code>session_id</code>, <code>session_step_id</code>, <code>response_id</code>,
-// <code>session_step_llm_telemetry_id</code>) so the full conversation state up to the feedback can be
-// reconstructed from the already-persisted session step.
+// The rating is intentionally extensible: <code>rating</code> carries the thumbs signal surfaced in the UI today, while <code>score</code> and <code>categorical_value</code> allow richer scales (star / NPS / CSAT) to be added later without a schema change. The feedback is pinned to the exact forensic context it is about (<code>session_id</code>, <code>session_step_id</code>, <code>response_id</code>, <code>session_step_llm_telemetry_id</code>) so the full conversation state up to the feedback can be reconstructed from the already-persisted session step.
 type SessionFeedback struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The resource name of the feedback.
@@ -11979,7 +12141,7 @@ type SessionFeedback struct {
 
 func (x *SessionFeedback) Reset() {
 	*x = SessionFeedback{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[111]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[112]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11991,7 +12153,7 @@ func (x *SessionFeedback) String() string {
 func (*SessionFeedback) ProtoMessage() {}
 
 func (x *SessionFeedback) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[111]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[112]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12004,7 +12166,7 @@ func (x *SessionFeedback) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SessionFeedback.ProtoReflect.Descriptor instead.
 func (*SessionFeedback) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{111}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{112}
 }
 
 func (x *SessionFeedback) GetName() string {
@@ -12153,7 +12315,7 @@ type AddSessionFeedbackRequest struct {
 
 func (x *AddSessionFeedbackRequest) Reset() {
 	*x = AddSessionFeedbackRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[112]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[113]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12165,7 +12327,7 @@ func (x *AddSessionFeedbackRequest) String() string {
 func (*AddSessionFeedbackRequest) ProtoMessage() {}
 
 func (x *AddSessionFeedbackRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[112]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[113]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12178,7 +12340,7 @@ func (x *AddSessionFeedbackRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddSessionFeedbackRequest.ProtoReflect.Descriptor instead.
 func (*AddSessionFeedbackRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{112}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{113}
 }
 
 func (x *AddSessionFeedbackRequest) GetSessionId() string {
@@ -12210,7 +12372,7 @@ type AddSessionStepFeedbackRequest struct {
 
 func (x *AddSessionStepFeedbackRequest) Reset() {
 	*x = AddSessionStepFeedbackRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[113]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[114]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12222,7 +12384,7 @@ func (x *AddSessionStepFeedbackRequest) String() string {
 func (*AddSessionStepFeedbackRequest) ProtoMessage() {}
 
 func (x *AddSessionStepFeedbackRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[113]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[114]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12235,7 +12397,7 @@ func (x *AddSessionStepFeedbackRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddSessionStepFeedbackRequest.ProtoReflect.Descriptor instead.
 func (*AddSessionStepFeedbackRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{113}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{114}
 }
 
 func (x *AddSessionStepFeedbackRequest) GetSessionId() string {
@@ -12272,7 +12434,7 @@ type GetSessionFeedbackRequest struct {
 
 func (x *GetSessionFeedbackRequest) Reset() {
 	*x = GetSessionFeedbackRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[114]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[115]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12284,7 +12446,7 @@ func (x *GetSessionFeedbackRequest) String() string {
 func (*GetSessionFeedbackRequest) ProtoMessage() {}
 
 func (x *GetSessionFeedbackRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[114]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[115]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12297,7 +12459,7 @@ func (x *GetSessionFeedbackRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSessionFeedbackRequest.ProtoReflect.Descriptor instead.
 func (*GetSessionFeedbackRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{114}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{115}
 }
 
 func (x *GetSessionFeedbackRequest) GetName() string {
@@ -12327,7 +12489,7 @@ type UpdateSessionFeedbackRequest struct {
 
 func (x *UpdateSessionFeedbackRequest) Reset() {
 	*x = UpdateSessionFeedbackRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[115]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[116]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12339,7 +12501,7 @@ func (x *UpdateSessionFeedbackRequest) String() string {
 func (*UpdateSessionFeedbackRequest) ProtoMessage() {}
 
 func (x *UpdateSessionFeedbackRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[115]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[116]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12352,7 +12514,7 @@ func (x *UpdateSessionFeedbackRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateSessionFeedbackRequest.ProtoReflect.Descriptor instead.
 func (*UpdateSessionFeedbackRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{115}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{116}
 }
 
 func (x *UpdateSessionFeedbackRequest) GetFeedback() *SessionFeedback {
@@ -12380,7 +12542,7 @@ type DeleteSessionFeedbackRequest struct {
 
 func (x *DeleteSessionFeedbackRequest) Reset() {
 	*x = DeleteSessionFeedbackRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[116]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[117]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12392,7 +12554,7 @@ func (x *DeleteSessionFeedbackRequest) String() string {
 func (*DeleteSessionFeedbackRequest) ProtoMessage() {}
 
 func (x *DeleteSessionFeedbackRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[116]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[117]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12405,7 +12567,7 @@ func (x *DeleteSessionFeedbackRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteSessionFeedbackRequest.ProtoReflect.Descriptor instead.
 func (*DeleteSessionFeedbackRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{116}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{117}
 }
 
 func (x *DeleteSessionFeedbackRequest) GetName() string {
@@ -12430,7 +12592,7 @@ type ListSessionFeedbackRequest struct {
 
 func (x *ListSessionFeedbackRequest) Reset() {
 	*x = ListSessionFeedbackRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[117]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[118]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12442,7 +12604,7 @@ func (x *ListSessionFeedbackRequest) String() string {
 func (*ListSessionFeedbackRequest) ProtoMessage() {}
 
 func (x *ListSessionFeedbackRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[117]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[118]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12455,7 +12617,7 @@ func (x *ListSessionFeedbackRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSessionFeedbackRequest.ProtoReflect.Descriptor instead.
 func (*ListSessionFeedbackRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{117}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{118}
 }
 
 func (x *ListSessionFeedbackRequest) GetSessionId() string {
@@ -12501,7 +12663,7 @@ type ListSessionFeedbackOfAllSessionsRequest struct {
 
 func (x *ListSessionFeedbackOfAllSessionsRequest) Reset() {
 	*x = ListSessionFeedbackOfAllSessionsRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[118]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[119]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12513,7 +12675,7 @@ func (x *ListSessionFeedbackOfAllSessionsRequest) String() string {
 func (*ListSessionFeedbackOfAllSessionsRequest) ProtoMessage() {}
 
 func (x *ListSessionFeedbackOfAllSessionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[118]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[119]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12526,7 +12688,7 @@ func (x *ListSessionFeedbackOfAllSessionsRequest) ProtoReflect() protoreflect.Me
 
 // Deprecated: Use ListSessionFeedbackOfAllSessionsRequest.ProtoReflect.Descriptor instead.
 func (*ListSessionFeedbackOfAllSessionsRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{118}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{119}
 }
 
 func (x *ListSessionFeedbackOfAllSessionsRequest) GetParent() string {
@@ -12586,7 +12748,7 @@ type ListSessionFeedbackResponse struct {
 
 func (x *ListSessionFeedbackResponse) Reset() {
 	*x = ListSessionFeedbackResponse{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[119]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[120]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12598,7 +12760,7 @@ func (x *ListSessionFeedbackResponse) String() string {
 func (*ListSessionFeedbackResponse) ProtoMessage() {}
 
 func (x *ListSessionFeedbackResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[119]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[120]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12611,7 +12773,7 @@ func (x *ListSessionFeedbackResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSessionFeedbackResponse.ProtoReflect.Descriptor instead.
 func (*ListSessionFeedbackResponse) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{119}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{120}
 }
 
 func (x *ListSessionFeedbackResponse) GetFeedback() []*SessionFeedback {
@@ -12635,9 +12797,7 @@ func (x *ListSessionFeedbackResponse) GetTotalCount() int32 {
 	return 0
 }
 
-// A key + up/down counts breakdown bucket (by language / intent / author type / ...).
-// A feedback-native filter for feedback list + analytics requests, complementing SessionFilter (which
-// filters the parent sessions). All set fields are AND-combined; repeated fields are OR-within-field.
+// A key + up/down counts breakdown bucket (by language / intent / author type / ...). A feedback-native filter for feedback list + analytics requests, complementing SessionFilter (which filters the parent sessions). All set fields are AND-combined; repeated fields are OR-within-field.
 type FeedbackFilter struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Keep only feedback with one of these ratings (thumbs up / down / unspecified).
@@ -12670,7 +12830,7 @@ type FeedbackFilter struct {
 
 func (x *FeedbackFilter) Reset() {
 	*x = FeedbackFilter{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[120]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[121]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12682,7 +12842,7 @@ func (x *FeedbackFilter) String() string {
 func (*FeedbackFilter) ProtoMessage() {}
 
 func (x *FeedbackFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[120]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[121]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12695,7 +12855,7 @@ func (x *FeedbackFilter) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FeedbackFilter.ProtoReflect.Descriptor instead.
 func (*FeedbackFilter) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{120}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{121}
 }
 
 func (x *FeedbackFilter) GetRatings() []FeedbackRating {
@@ -12798,7 +12958,7 @@ type FeedbackBreakdownBucket struct {
 
 func (x *FeedbackBreakdownBucket) Reset() {
 	*x = FeedbackBreakdownBucket{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[121]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[122]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12810,7 +12970,7 @@ func (x *FeedbackBreakdownBucket) String() string {
 func (*FeedbackBreakdownBucket) ProtoMessage() {}
 
 func (x *FeedbackBreakdownBucket) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[121]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[122]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12823,7 +12983,7 @@ func (x *FeedbackBreakdownBucket) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FeedbackBreakdownBucket.ProtoReflect.Descriptor instead.
 func (*FeedbackBreakdownBucket) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{121}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{122}
 }
 
 func (x *FeedbackBreakdownBucket) GetKey() string {
@@ -12895,7 +13055,7 @@ type FeedbackStatistics struct {
 
 func (x *FeedbackStatistics) Reset() {
 	*x = FeedbackStatistics{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[122]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[123]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12907,7 +13067,7 @@ func (x *FeedbackStatistics) String() string {
 func (*FeedbackStatistics) ProtoMessage() {}
 
 func (x *FeedbackStatistics) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[122]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[123]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12920,7 +13080,7 @@ func (x *FeedbackStatistics) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FeedbackStatistics.ProtoReflect.Descriptor instead.
 func (*FeedbackStatistics) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{122}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{123}
 }
 
 func (x *FeedbackStatistics) GetTotalFeedback() int32 {
@@ -13055,7 +13215,7 @@ type GetFeedbackStatisticsRequest struct {
 
 func (x *GetFeedbackStatisticsRequest) Reset() {
 	*x = GetFeedbackStatisticsRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[123]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[124]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13067,7 +13227,7 @@ func (x *GetFeedbackStatisticsRequest) String() string {
 func (*GetFeedbackStatisticsRequest) ProtoMessage() {}
 
 func (x *GetFeedbackStatisticsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[123]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[124]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13080,7 +13240,7 @@ func (x *GetFeedbackStatisticsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetFeedbackStatisticsRequest.ProtoReflect.Descriptor instead.
 func (*GetFeedbackStatisticsRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{123}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{124}
 }
 
 func (x *GetFeedbackStatisticsRequest) GetParent() string {
@@ -13129,7 +13289,7 @@ type GetFeedbackStatisticsResponse struct {
 
 func (x *GetFeedbackStatisticsResponse) Reset() {
 	*x = GetFeedbackStatisticsResponse{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[124]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[125]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13141,7 +13301,7 @@ func (x *GetFeedbackStatisticsResponse) String() string {
 func (*GetFeedbackStatisticsResponse) ProtoMessage() {}
 
 func (x *GetFeedbackStatisticsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[124]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[125]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13154,7 +13314,7 @@ func (x *GetFeedbackStatisticsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetFeedbackStatisticsResponse.ProtoReflect.Descriptor instead.
 func (*GetFeedbackStatisticsResponse) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{124}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{125}
 }
 
 func (x *GetFeedbackStatisticsResponse) GetStatistics() *FeedbackStatistics {
@@ -13183,7 +13343,7 @@ type FeedbackTimeSeriesBucket struct {
 
 func (x *FeedbackTimeSeriesBucket) Reset() {
 	*x = FeedbackTimeSeriesBucket{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[125]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[126]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13195,7 +13355,7 @@ func (x *FeedbackTimeSeriesBucket) String() string {
 func (*FeedbackTimeSeriesBucket) ProtoMessage() {}
 
 func (x *FeedbackTimeSeriesBucket) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[125]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[126]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13208,7 +13368,7 @@ func (x *FeedbackTimeSeriesBucket) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FeedbackTimeSeriesBucket.ProtoReflect.Descriptor instead.
 func (*FeedbackTimeSeriesBucket) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{125}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{126}
 }
 
 func (x *FeedbackTimeSeriesBucket) GetBucketStart() *timestamppb.Timestamp {
@@ -13276,7 +13436,7 @@ type GetFeedbackStatisticsTimeSeriesRequest struct {
 
 func (x *GetFeedbackStatisticsTimeSeriesRequest) Reset() {
 	*x = GetFeedbackStatisticsTimeSeriesRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[126]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[127]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13288,7 +13448,7 @@ func (x *GetFeedbackStatisticsTimeSeriesRequest) String() string {
 func (*GetFeedbackStatisticsTimeSeriesRequest) ProtoMessage() {}
 
 func (x *GetFeedbackStatisticsTimeSeriesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[126]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[127]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13301,7 +13461,7 @@ func (x *GetFeedbackStatisticsTimeSeriesRequest) ProtoReflect() protoreflect.Mes
 
 // Deprecated: Use GetFeedbackStatisticsTimeSeriesRequest.ProtoReflect.Descriptor instead.
 func (*GetFeedbackStatisticsTimeSeriesRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{126}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{127}
 }
 
 func (x *GetFeedbackStatisticsTimeSeriesRequest) GetParent() string {
@@ -13385,7 +13545,7 @@ type GetFeedbackStatisticsTimeSeriesResponse struct {
 
 func (x *GetFeedbackStatisticsTimeSeriesResponse) Reset() {
 	*x = GetFeedbackStatisticsTimeSeriesResponse{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[127]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[128]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13397,7 +13557,7 @@ func (x *GetFeedbackStatisticsTimeSeriesResponse) String() string {
 func (*GetFeedbackStatisticsTimeSeriesResponse) ProtoMessage() {}
 
 func (x *GetFeedbackStatisticsTimeSeriesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[127]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[128]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13410,7 +13570,7 @@ func (x *GetFeedbackStatisticsTimeSeriesResponse) ProtoReflect() protoreflect.Me
 
 // Deprecated: Use GetFeedbackStatisticsTimeSeriesResponse.ProtoReflect.Descriptor instead.
 func (*GetFeedbackStatisticsTimeSeriesResponse) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{127}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{128}
 }
 
 func (x *GetFeedbackStatisticsTimeSeriesResponse) GetBuckets() []*FeedbackTimeSeriesBucket {
@@ -13464,7 +13624,7 @@ type ListSessionReviewsRequest struct {
 
 func (x *ListSessionReviewsRequest) Reset() {
 	*x = ListSessionReviewsRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[128]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[129]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13476,7 +13636,7 @@ func (x *ListSessionReviewsRequest) String() string {
 func (*ListSessionReviewsRequest) ProtoMessage() {}
 
 func (x *ListSessionReviewsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[128]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[129]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13489,7 +13649,7 @@ func (x *ListSessionReviewsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSessionReviewsRequest.ProtoReflect.Descriptor instead.
 func (*ListSessionReviewsRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{128}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{129}
 }
 
 func (x *ListSessionReviewsRequest) GetSessionId() string {
@@ -13527,7 +13687,7 @@ type ListSessionReviewsResponse struct {
 
 func (x *ListSessionReviewsResponse) Reset() {
 	*x = ListSessionReviewsResponse{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[129]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[130]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13539,7 +13699,7 @@ func (x *ListSessionReviewsResponse) String() string {
 func (*ListSessionReviewsResponse) ProtoMessage() {}
 
 func (x *ListSessionReviewsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[129]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[130]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13552,7 +13712,7 @@ func (x *ListSessionReviewsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSessionReviewsResponse.ProtoReflect.Descriptor instead.
 func (*ListSessionReviewsResponse) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{129}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{130}
 }
 
 func (x *ListSessionReviewsResponse) GetSessionReviews() []*SessionReview {
@@ -13584,7 +13744,7 @@ type GetSessionReviewRequest struct {
 
 func (x *GetSessionReviewRequest) Reset() {
 	*x = GetSessionReviewRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[130]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[131]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13596,7 +13756,7 @@ func (x *GetSessionReviewRequest) String() string {
 func (*GetSessionReviewRequest) ProtoMessage() {}
 
 func (x *GetSessionReviewRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[130]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[131]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13609,7 +13769,7 @@ func (x *GetSessionReviewRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSessionReviewRequest.ProtoReflect.Descriptor instead.
 func (*GetSessionReviewRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{130}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{131}
 }
 
 func (x *GetSessionReviewRequest) GetSessionReviewId() string {
@@ -13649,7 +13809,7 @@ type GetLatestSessionReviewRequest struct {
 
 func (x *GetLatestSessionReviewRequest) Reset() {
 	*x = GetLatestSessionReviewRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[131]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[132]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13661,7 +13821,7 @@ func (x *GetLatestSessionReviewRequest) String() string {
 func (*GetLatestSessionReviewRequest) ProtoMessage() {}
 
 func (x *GetLatestSessionReviewRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[131]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[132]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13674,7 +13834,7 @@ func (x *GetLatestSessionReviewRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetLatestSessionReviewRequest.ProtoReflect.Descriptor instead.
 func (*GetLatestSessionReviewRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{131}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{132}
 }
 
 func (x *GetLatestSessionReviewRequest) GetSessionId() string {
@@ -13717,7 +13877,7 @@ type FileResource struct {
 
 func (x *FileResource) Reset() {
 	*x = FileResource{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[132]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[133]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13729,7 +13889,7 @@ func (x *FileResource) String() string {
 func (*FileResource) ProtoMessage() {}
 
 func (x *FileResource) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[132]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[133]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13742,7 +13902,7 @@ func (x *FileResource) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FileResource.ProtoReflect.Descriptor instead.
 func (*FileResource) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{132}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{133}
 }
 
 func (x *FileResource) GetFileResource() isFileResource_FileResource {
@@ -13845,7 +14005,7 @@ type DocumentFileResource struct {
 
 func (x *DocumentFileResource) Reset() {
 	*x = DocumentFileResource{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[133]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[134]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13857,7 +14017,7 @@ func (x *DocumentFileResource) String() string {
 func (*DocumentFileResource) ProtoMessage() {}
 
 func (x *DocumentFileResource) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[133]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[134]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13870,7 +14030,7 @@ func (x *DocumentFileResource) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DocumentFileResource.ProtoReflect.Descriptor instead.
 func (*DocumentFileResource) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{133}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{134}
 }
 
 func (x *DocumentFileResource) GetName() string {
@@ -13946,7 +14106,7 @@ type ImageFileResource struct {
 
 func (x *ImageFileResource) Reset() {
 	*x = ImageFileResource{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[134]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[135]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13958,7 +14118,7 @@ func (x *ImageFileResource) String() string {
 func (*ImageFileResource) ProtoMessage() {}
 
 func (x *ImageFileResource) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[134]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[135]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13971,7 +14131,7 @@ func (x *ImageFileResource) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImageFileResource.ProtoReflect.Descriptor instead.
 func (*ImageFileResource) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{134}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{135}
 }
 
 func (x *ImageFileResource) GetName() string {
@@ -14058,7 +14218,7 @@ type AudioFileResource struct {
 
 func (x *AudioFileResource) Reset() {
 	*x = AudioFileResource{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[135]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[136]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14070,7 +14230,7 @@ func (x *AudioFileResource) String() string {
 func (*AudioFileResource) ProtoMessage() {}
 
 func (x *AudioFileResource) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[135]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[136]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14083,7 +14243,7 @@ func (x *AudioFileResource) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AudioFileResource.ProtoReflect.Descriptor instead.
 func (*AudioFileResource) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{135}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{136}
 }
 
 func (x *AudioFileResource) GetName() string {
@@ -14200,7 +14360,7 @@ type VideoFileResource struct {
 
 func (x *VideoFileResource) Reset() {
 	*x = VideoFileResource{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[136]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[137]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14212,7 +14372,7 @@ func (x *VideoFileResource) String() string {
 func (*VideoFileResource) ProtoMessage() {}
 
 func (x *VideoFileResource) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[136]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[137]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14225,7 +14385,7 @@ func (x *VideoFileResource) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VideoFileResource.ProtoReflect.Descriptor instead.
 func (*VideoFileResource) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{136}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{137}
 }
 
 func (x *VideoFileResource) GetName() string {
@@ -14349,7 +14509,7 @@ type GetAudioFilesRequest struct {
 
 func (x *GetAudioFilesRequest) Reset() {
 	*x = GetAudioFilesRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[137]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[138]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14361,7 +14521,7 @@ func (x *GetAudioFilesRequest) String() string {
 func (*GetAudioFilesRequest) ProtoMessage() {}
 
 func (x *GetAudioFilesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[137]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[138]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14374,7 +14534,7 @@ func (x *GetAudioFilesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAudioFilesRequest.ProtoReflect.Descriptor instead.
 func (*GetAudioFilesRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{137}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{138}
 }
 
 func (x *GetAudioFilesRequest) GetParent() string {
@@ -14436,7 +14596,7 @@ type GetAudioFilesResponse struct {
 
 func (x *GetAudioFilesResponse) Reset() {
 	*x = GetAudioFilesResponse{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[138]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[139]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14448,7 +14608,7 @@ func (x *GetAudioFilesResponse) String() string {
 func (*GetAudioFilesResponse) ProtoMessage() {}
 
 func (x *GetAudioFilesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[138]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[139]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14461,7 +14621,7 @@ func (x *GetAudioFilesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAudioFilesResponse.ProtoReflect.Descriptor instead.
 func (*GetAudioFilesResponse) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{138}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{139}
 }
 
 func (x *GetAudioFilesResponse) GetAudioFiles() []*AudioFileResource {
@@ -14505,7 +14665,7 @@ type AddAudioFilesRequest struct {
 
 func (x *AddAudioFilesRequest) Reset() {
 	*x = AddAudioFilesRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[139]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[140]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14517,7 +14677,7 @@ func (x *AddAudioFilesRequest) String() string {
 func (*AddAudioFilesRequest) ProtoMessage() {}
 
 func (x *AddAudioFilesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[139]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[140]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14530,7 +14690,7 @@ func (x *AddAudioFilesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddAudioFilesRequest.ProtoReflect.Descriptor instead.
 func (*AddAudioFilesRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{139}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{140}
 }
 
 func (x *AddAudioFilesRequest) GetParent() string {
@@ -14575,7 +14735,7 @@ type AddAudioFilesResponse struct {
 
 func (x *AddAudioFilesResponse) Reset() {
 	*x = AddAudioFilesResponse{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[140]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[141]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14587,7 +14747,7 @@ func (x *AddAudioFilesResponse) String() string {
 func (*AddAudioFilesResponse) ProtoMessage() {}
 
 func (x *AddAudioFilesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[140]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[141]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14600,7 +14760,7 @@ func (x *AddAudioFilesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddAudioFilesResponse.ProtoReflect.Descriptor instead.
 func (*AddAudioFilesResponse) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{140}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{141}
 }
 
 func (x *AddAudioFilesResponse) GetAudioFileResources() []*AudioFileResource {
@@ -14632,7 +14792,7 @@ type DeleteAudioFilesRequest struct {
 
 func (x *DeleteAudioFilesRequest) Reset() {
 	*x = DeleteAudioFilesRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[141]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[142]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14644,7 +14804,7 @@ func (x *DeleteAudioFilesRequest) String() string {
 func (*DeleteAudioFilesRequest) ProtoMessage() {}
 
 func (x *DeleteAudioFilesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[141]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[142]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14657,7 +14817,7 @@ func (x *DeleteAudioFilesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteAudioFilesRequest.ProtoReflect.Descriptor instead.
 func (*DeleteAudioFilesRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{141}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{142}
 }
 
 func (x *DeleteAudioFilesRequest) GetParent() string {
@@ -14688,7 +14848,7 @@ type DeleteAudioFilesResponse struct {
 
 func (x *DeleteAudioFilesResponse) Reset() {
 	*x = DeleteAudioFilesResponse{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[142]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[143]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14700,7 +14860,7 @@ func (x *DeleteAudioFilesResponse) String() string {
 func (*DeleteAudioFilesResponse) ProtoMessage() {}
 
 func (x *DeleteAudioFilesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[142]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[143]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14713,7 +14873,7 @@ func (x *DeleteAudioFilesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteAudioFilesResponse.ProtoReflect.Descriptor instead.
 func (*DeleteAudioFilesResponse) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{142}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{143}
 }
 
 func (x *DeleteAudioFilesResponse) GetNames() []string {
@@ -14781,7 +14941,7 @@ type ListAudioFilesRequest struct {
 
 func (x *ListAudioFilesRequest) Reset() {
 	*x = ListAudioFilesRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[143]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[144]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14793,7 +14953,7 @@ func (x *ListAudioFilesRequest) String() string {
 func (*ListAudioFilesRequest) ProtoMessage() {}
 
 func (x *ListAudioFilesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[143]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[144]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14806,7 +14966,7 @@ func (x *ListAudioFilesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAudioFilesRequest.ProtoReflect.Descriptor instead.
 func (*ListAudioFilesRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{143}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{144}
 }
 
 func (x *ListAudioFilesRequest) GetParent() string {
@@ -14868,7 +15028,7 @@ type ListAudioFilesResponse struct {
 
 func (x *ListAudioFilesResponse) Reset() {
 	*x = ListAudioFilesResponse{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[144]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[145]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14880,7 +15040,7 @@ func (x *ListAudioFilesResponse) String() string {
 func (*ListAudioFilesResponse) ProtoMessage() {}
 
 func (x *ListAudioFilesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[144]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[145]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14893,7 +15053,7 @@ func (x *ListAudioFilesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAudioFilesResponse.ProtoReflect.Descriptor instead.
 func (*ListAudioFilesResponse) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{144}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{145}
 }
 
 func (x *ListAudioFilesResponse) GetAudioFiles() []*AudioFileResource {
@@ -14936,7 +15096,7 @@ type GetAudioFileOfSessionRequest struct {
 
 func (x *GetAudioFileOfSessionRequest) Reset() {
 	*x = GetAudioFileOfSessionRequest{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[145]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[146]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14948,7 +15108,7 @@ func (x *GetAudioFileOfSessionRequest) String() string {
 func (*GetAudioFileOfSessionRequest) ProtoMessage() {}
 
 func (x *GetAudioFileOfSessionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[145]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[146]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14961,7 +15121,7 @@ func (x *GetAudioFileOfSessionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAudioFileOfSessionRequest.ProtoReflect.Descriptor instead.
 func (*GetAudioFileOfSessionRequest) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{145}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{146}
 }
 
 func (x *GetAudioFileOfSessionRequest) GetParent() string {
@@ -15003,7 +15163,7 @@ type SessionInfo_ContextSteps struct {
 
 func (x *SessionInfo_ContextSteps) Reset() {
 	*x = SessionInfo_ContextSteps{}
-	mi := &file_ondewo_nlu_session_proto_msgTypes[146]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[147]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -15015,7 +15175,7 @@ func (x *SessionInfo_ContextSteps) String() string {
 func (*SessionInfo_ContextSteps) ProtoMessage() {}
 
 func (x *SessionInfo_ContextSteps) ProtoReflect() protoreflect.Message {
-	mi := &file_ondewo_nlu_session_proto_msgTypes[146]
+	mi := &file_ondewo_nlu_session_proto_msgTypes[147]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -15028,7 +15188,7 @@ func (x *SessionInfo_ContextSteps) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SessionInfo_ContextSteps.ProtoReflect.Descriptor instead.
 func (*SessionInfo_ContextSteps) Descriptor() ([]byte, []int) {
-	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{65, 0}
+	return file_ondewo_nlu_session_proto_rawDescGZIP(), []int{66, 0}
 }
 
 func (x *SessionInfo_ContextSteps) GetContexts() []*Context {
@@ -15629,7 +15789,7 @@ const file_ondewo_nlu_session_proto_rawDesc = "" +
 	"\x04View\x12\x14\n" +
 	"\x10VIEW_UNSPECIFIED\x10\x00\x12\r\n" +
 	"\tVIEW_FULL\x10\x01\x12\x0f\n" +
-	"\vVIEW_SPARSE\x10\x02\"\x94\x05\n" +
+	"\vVIEW_SPARSE\x10\x02\"\xdd\x05\n" +
 	"\vSessionStep\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12S\n" +
 	"\x15detect_intent_request\x18\x02 \x01(\v2\x1f.ondewo.nlu.DetectIntentRequestR\x13detectIntentRequest\x12V\n" +
@@ -15646,7 +15806,22 @@ const file_ondewo_nlu_session_proto_rawDesc = "" +
 	"modifiedBy\x12O\n" +
 	"\x14audio_file_resources\x18\n" +
 	" \x03(\v2\x1d.ondewo.nlu.AudioFileResourceR\x12audioFileResources\x12P\n" +
-	"\x14llm_telemetry_report\x18\v \x01(\v2\x1e.ondewo.nlu.LlmTelemetryReportR\x12llmTelemetryReport\"f\n" +
+	"\x14llm_telemetry_report\x18\v \x01(\v2\x1e.ondewo.nlu.LlmTelemetryReportR\x12llmTelemetryReport\x12G\n" +
+	"\finterruption\x18\f \x01(\v2#.ondewo.nlu.SessionStepInterruptionR\finterruption\"\x9b\x05\n" +
+	"\x17SessionStepInterruption\x12 \n" +
+	"\vinterrupted\x18\x01 \x01(\bR\vinterrupted\x12\x1c\n" +
+	"\tcancelled\x18\x02 \x01(\bR\tcancelled\x12>\n" +
+	"\x05phase\x18\x03 \x01(\x0e2(.ondewo.nlu.SessionStepInterruptionPhaseR\x05phase\x12\\\n" +
+	"\x18turn_interruption_reason\x18\x04 \x01(\x0e2\".ondewo.nlu.TurnInterruptionReasonR\x16turnInterruptionReason\x122\n" +
+	"\x15heard_report_revision\x18\x05 \x01(\x05R\x13heardReportRevision\x12P\n" +
+	"\x14heard_text_precision\x18\x06 \x01(\x0e2\x1e.ondewo.nlu.HeardTextPrecisionR\x12heardTextPrecision\x12(\n" +
+	"\x10heard_char_count\x18\a \x01(\x05R\x0eheardCharCount\x12(\n" +
+	"\x10total_char_count\x18\b \x01(\x05R\x0etotalCharCount\x12%\n" +
+	"\x0egenerated_text\x18\t \x01(\tR\rgeneratedText\x12&\n" +
+	"\x0ftools_in_flight\x18\n" +
+	" \x03(\tR\rtoolsInFlight\x129\n" +
+	"\x19skipped_sip_trigger_count\x18\v \x01(\x05R\x16skippedSipTriggerCount\x12>\n" +
+	"\x1ccaller_overlap_duration_in_s\x18\f \x01(\x02R\x18callerOverlapDurationInS\"f\n" +
 	"\x15GetSessionStepRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x129\n" +
 	"\n" +
@@ -16297,13 +16472,15 @@ const file_ondewo_nlu_session_proto_rawDesc = "" +
 	"\"TURN_INTERRUPTION_REASON_BOT_MUTED\x10\a*b\n" +
 	"\x14BackgroundWorkPolicy\x12\x1f\n" +
 	"\x1bBACKGROUND_WORK_POLICY_KEEP\x10\x00\x12)\n" +
-	"%BACKGROUND_WORK_POLICY_CANCEL_PENDING\x10\x01*\xd0\x01\n" +
+	"%BACKGROUND_WORK_POLICY_CANCEL_PENDING\x10\x01*\xa0\x02\n" +
 	"\x12HeardTextPrecision\x12$\n" +
 	" HEARD_TEXT_PRECISION_UNSPECIFIED\x10\x00\x12#\n" +
 	"\x1fHEARD_TEXT_PRECISION_NONE_HEARD\x10\x01\x12\x1d\n" +
 	"\x19HEARD_TEXT_PRECISION_FULL\x10\x02\x12)\n" +
 	"%HEARD_TEXT_PRECISION_ESTIMATED_SERVER\x10\x03\x12%\n" +
-	"!HEARD_TEXT_PRECISION_PROPORTIONAL\x10\x04*\xed\x02\n" +
+	"!HEARD_TEXT_PRECISION_PROPORTIONAL\x10\x04\x12)\n" +
+	"%HEARD_TEXT_PRECISION_SENTENCE_ALIGNED\x10\x05\x12#\n" +
+	"\x1fHEARD_TEXT_PRECISION_WORD_TIMED\x10\x06*\xed\x02\n" +
 	"\x14TurnControlAckStatus\x12'\n" +
 	"#TURN_CONTROL_ACK_STATUS_UNSPECIFIED\x10\x00\x12%\n" +
 	"!TURN_CONTROL_ACK_STATUS_CANCELLED\x10\x01\x12,\n" +
@@ -16343,7 +16520,11 @@ const file_ondewo_nlu_session_proto_rawDesc = "" +
 	"\x12AUDIO_ENCODING_AMR\x10\x04\x12\x19\n" +
 	"\x15AUDIO_ENCODING_AMR_WB\x10\x05\x12\x1b\n" +
 	"\x17AUDIO_ENCODING_OGG_OPUS\x10\x06\x12)\n" +
-	"%AUDIO_ENCODING_SPEEX_WITH_HEADER_BYTE\x10\a*\x83\x01\n" +
+	"%AUDIO_ENCODING_SPEEX_WITH_HEADER_BYTE\x10\a*\xad\x01\n" +
+	"\x1cSessionStepInterruptionPhase\x12/\n" +
+	"+SESSION_STEP_INTERRUPTION_PHASE_UNSPECIFIED\x10\x00\x12.\n" +
+	"*SESSION_STEP_INTERRUPTION_PHASE_GENERATING\x10\x01\x12,\n" +
+	"(SESSION_STEP_INTERRUPTION_PHASE_FINISHED\x10\x02*\x83\x01\n" +
 	"\x12ComparisonOperator\x12\t\n" +
 	"\x05EQUAL\x10\x00\x12\v\n" +
 	"\aGREATER\x10\x01\x12\x14\n" +
@@ -16451,8 +16632,8 @@ func file_ondewo_nlu_session_proto_rawDescGZIP() []byte {
 	return file_ondewo_nlu_session_proto_rawDescData
 }
 
-var file_ondewo_nlu_session_proto_enumTypes = make([]protoimpl.EnumInfo, 23)
-var file_ondewo_nlu_session_proto_msgTypes = make([]protoimpl.MessageInfo, 147)
+var file_ondewo_nlu_session_proto_enumTypes = make([]protoimpl.EnumInfo, 24)
+var file_ondewo_nlu_session_proto_msgTypes = make([]protoimpl.MessageInfo, 148)
 var file_ondewo_nlu_session_proto_goTypes = []any{
 	(TranscriptionType)(0),                             // 0: ondewo.nlu.TranscriptionType
 	(ReasoningEffort)(0),                               // 1: ondewo.nlu.ReasoningEffort
@@ -16467,580 +16648,586 @@ var file_ondewo_nlu_session_proto_goTypes = []any{
 	(WarmTransferIntroDecidedBy)(0),                    // 10: ondewo.nlu.WarmTransferIntroDecidedBy
 	(WarmTransferIntroStage)(0),                        // 11: ondewo.nlu.WarmTransferIntroStage
 	(AudioEncoding)(0),                                 // 12: ondewo.nlu.AudioEncoding
-	(ComparisonOperator)(0),                            // 13: ondewo.nlu.ComparisonOperator
-	(FeedbackRating)(0),                                // 14: ondewo.nlu.FeedbackRating
-	(FeedbackAuthorType)(0),                            // 15: ondewo.nlu.FeedbackAuthorType
-	(FeedbackScope)(0),                                 // 16: ondewo.nlu.FeedbackScope
-	(FeedbackTimeGranularity)(0),                       // 17: ondewo.nlu.FeedbackTimeGranularity
-	(ResourceView)(0),                                  // 18: ondewo.nlu.ResourceView
-	(AudioFileResourceType)(0),                         // 19: ondewo.nlu.AudioFileResourceType
-	(StreamingRecognitionResult_MessageType)(0),        // 20: ondewo.nlu.StreamingRecognitionResult.MessageType
-	(Session_View)(0),                                  // 21: ondewo.nlu.Session.View
-	(SessionReview_View)(0),                            // 22: ondewo.nlu.SessionReview.View
-	(*DetectIntentRequest)(nil),                        // 23: ondewo.nlu.DetectIntentRequest
-	(*DetectIntentResponse)(nil),                       // 24: ondewo.nlu.DetectIntentResponse
-	(*QueryParameters)(nil),                            // 25: ondewo.nlu.QueryParameters
-	(*S2TTranscription)(nil),                           // 26: ondewo.nlu.S2tTranscription
-	(*QueryInput)(nil),                                 // 27: ondewo.nlu.QueryInput
-	(*LlmTokenUsage)(nil),                              // 28: ondewo.nlu.LlmTokenUsage
-	(*LlmToolCallMetadata)(nil),                        // 29: ondewo.nlu.LlmToolCallMetadata
-	(*LlmThinkingMetadata)(nil),                        // 30: ondewo.nlu.LlmThinkingMetadata
-	(*LlmTelemetry)(nil),                               // 31: ondewo.nlu.LlmTelemetry
-	(*LlmSafetyFinding)(nil),                           // 32: ondewo.nlu.LlmSafetyFinding
-	(*LlmSafetyAssessment)(nil),                        // 33: ondewo.nlu.LlmSafetyAssessment
-	(*LlmRetrievedChunk)(nil),                          // 34: ondewo.nlu.LlmRetrievedChunk
-	(*LlmRetrievalMetadata)(nil),                       // 35: ondewo.nlu.LlmRetrievalMetadata
-	(*LlmLatencyStats)(nil),                            // 36: ondewo.nlu.LlmLatencyStats
-	(*LlmCacheStats)(nil),                              // 37: ondewo.nlu.LlmCacheStats
-	(*LlmModelUsage)(nil),                              // 38: ondewo.nlu.LlmModelUsage
-	(*LlmProviderUsage)(nil),                           // 39: ondewo.nlu.LlmProviderUsage
-	(*LlmCcaiServiceUsage)(nil),                        // 40: ondewo.nlu.LlmCcaiServiceUsage
-	(*LlmBaseUrlUsage)(nil),                            // 41: ondewo.nlu.LlmBaseUrlUsage
-	(*LlmAgentUsage)(nil),                              // 42: ondewo.nlu.LlmAgentUsage
-	(*LlmToolUsage)(nil),                               // 43: ondewo.nlu.LlmToolUsage
-	(*LlmErrorStat)(nil),                               // 44: ondewo.nlu.LlmErrorStat
-	(*LlmErrorStats)(nil),                              // 45: ondewo.nlu.LlmErrorStats
-	(*LlmFinishReasonStat)(nil),                        // 46: ondewo.nlu.LlmFinishReasonStat
-	(*LlmReasoningEffortStat)(nil),                     // 47: ondewo.nlu.LlmReasoningEffortStat
-	(*LlmTelemetryReport)(nil),                         // 48: ondewo.nlu.LlmTelemetryReport
-	(*LlmSafetyCategoryStat)(nil),                      // 49: ondewo.nlu.LlmSafetyCategoryStat
-	(*LlmSafetyStats)(nil),                             // 50: ondewo.nlu.LlmSafetyStats
-	(*LlmCallStartedEvent)(nil),                        // 51: ondewo.nlu.LlmCallStartedEvent
-	(*LlmCallFinishedEvent)(nil),                       // 52: ondewo.nlu.LlmCallFinishedEvent
-	(*LlmToolCallStartedEvent)(nil),                    // 53: ondewo.nlu.LlmToolCallStartedEvent
-	(*LlmToolCallFinishedEvent)(nil),                   // 54: ondewo.nlu.LlmToolCallFinishedEvent
-	(*LlmThinkingDeltaEvent)(nil),                      // 55: ondewo.nlu.LlmThinkingDeltaEvent
-	(*LlmTokenUsageUpdateEvent)(nil),                   // 56: ondewo.nlu.LlmTokenUsageUpdateEvent
-	(*LlmAgentNodeEvent)(nil),                          // 57: ondewo.nlu.LlmAgentNodeEvent
-	(*ReferencedChunk)(nil),                            // 58: ondewo.nlu.ReferencedChunk
-	(*QueryResult)(nil),                                // 59: ondewo.nlu.QueryResult
-	(*StreamingDetectIntentRequest)(nil),               // 60: ondewo.nlu.StreamingDetectIntentRequest
-	(*StreamingDetectIntentResponse)(nil),              // 61: ondewo.nlu.StreamingDetectIntentResponse
-	(*TurnControl)(nil),                                // 62: ondewo.nlu.TurnControl
-	(*CancelTurn)(nil),                                 // 63: ondewo.nlu.CancelTurn
-	(*HeardMessage)(nil),                               // 64: ondewo.nlu.HeardMessage
-	(*HeardReport)(nil),                                // 65: ondewo.nlu.HeardReport
-	(*DiscardDraft)(nil),                               // 66: ondewo.nlu.DiscardDraft
-	(*TurnControlAck)(nil),                             // 67: ondewo.nlu.TurnControlAck
-	(*InterruptTurnRequest)(nil),                       // 68: ondewo.nlu.InterruptTurnRequest
-	(*InterruptTurnResponse)(nil),                      // 69: ondewo.nlu.InterruptTurnResponse
-	(*WarmTransferIntroConfig)(nil),                    // 70: ondewo.nlu.WarmTransferIntroConfig
-	(*PrepareWarmTransferIntroRequest)(nil),            // 71: ondewo.nlu.PrepareWarmTransferIntroRequest
-	(*PrepareWarmTransferIntroResponse)(nil),           // 72: ondewo.nlu.PrepareWarmTransferIntroResponse
-	(*GetWarmTransferIntroOutcomeRequest)(nil),         // 73: ondewo.nlu.GetWarmTransferIntroOutcomeRequest
-	(*WarmTransferIntroOutcome)(nil),                   // 74: ondewo.nlu.WarmTransferIntroOutcome
-	(*StreamingRecognitionResult)(nil),                 // 75: ondewo.nlu.StreamingRecognitionResult
-	(*InputAudioConfig)(nil),                           // 76: ondewo.nlu.InputAudioConfig
-	(*TextInput)(nil),                                  // 77: ondewo.nlu.TextInput
-	(*EventInput)(nil),                                 // 78: ondewo.nlu.EventInput
-	(*Session)(nil),                                    // 79: ondewo.nlu.Session
-	(*SessionStep)(nil),                                // 80: ondewo.nlu.SessionStep
-	(*GetSessionStepRequest)(nil),                      // 81: ondewo.nlu.GetSessionStepRequest
-	(*UpdateSessionStepRequest)(nil),                   // 82: ondewo.nlu.UpdateSessionStepRequest
-	(*DeleteSessionStepRequest)(nil),                   // 83: ondewo.nlu.DeleteSessionStepRequest
-	(*CreateSessionStepRequest)(nil),                   // 84: ondewo.nlu.CreateSessionStepRequest
-	(*ListSessionsRequest)(nil),                        // 85: ondewo.nlu.ListSessionsRequest
-	(*ContextFilter)(nil),                              // 86: ondewo.nlu.ContextFilter
-	(*SessionFilter)(nil),                              // 87: ondewo.nlu.SessionFilter
-	(*SessionInfo)(nil),                                // 88: ondewo.nlu.SessionInfo
-	(*ListSessionsResponse)(nil),                       // 89: ondewo.nlu.ListSessionsResponse
-	(*GetSessionRequest)(nil),                          // 90: ondewo.nlu.GetSessionRequest
-	(*CreateSessionRequest)(nil),                       // 91: ondewo.nlu.CreateSessionRequest
-	(*DeleteSessionRequest)(nil),                       // 92: ondewo.nlu.DeleteSessionRequest
-	(*CreateSessionReviewRequest)(nil),                 // 93: ondewo.nlu.CreateSessionReviewRequest
-	(*SessionReview)(nil),                              // 94: ondewo.nlu.SessionReview
-	(*SessionReviewStep)(nil),                          // 95: ondewo.nlu.SessionReviewStep
-	(*DetectedIntent)(nil),                             // 96: ondewo.nlu.DetectedIntent
-	(*ListSessionLabelsRequest)(nil),                   // 97: ondewo.nlu.ListSessionLabelsRequest
-	(*ListSessionLabelsOfAllSessionsRequest)(nil),      // 98: ondewo.nlu.ListSessionLabelsOfAllSessionsRequest
-	(*ListSessionLabelsResponse)(nil),                  // 99: ondewo.nlu.ListSessionLabelsResponse
-	(*ListLanguageCodesOfAllSessionsRequest)(nil),      // 100: ondewo.nlu.ListLanguageCodesOfAllSessionsRequest
-	(*ListLanguageCodesResponse)(nil),                  // 101: ondewo.nlu.ListLanguageCodesResponse
-	(*ListMatchedIntentsOfAllSessionsRequest)(nil),     // 102: ondewo.nlu.ListMatchedIntentsOfAllSessionsRequest
-	(*ListMatchedIntentsResponse)(nil),                 // 103: ondewo.nlu.ListMatchedIntentsResponse
-	(*ListMatchedEntityTypesOfAllSessionsRequest)(nil), // 104: ondewo.nlu.ListMatchedEntityTypesOfAllSessionsRequest
-	(*ListMatchedEntityTypesResponse)(nil),             // 105: ondewo.nlu.ListMatchedEntityTypesResponse
-	(*ListUserIdsOfAllSessionsRequest)(nil),            // 106: ondewo.nlu.ListUserIdsOfAllSessionsRequest
-	(*ListUserIdsResponse)(nil),                        // 107: ondewo.nlu.ListUserIdsResponse
-	(*ListIdentifiedUserIdsOfAllSessionsRequest)(nil),  // 108: ondewo.nlu.ListIdentifiedUserIdsOfAllSessionsRequest
-	(*ListIdentifiedUserIdsResponse)(nil),              // 109: ondewo.nlu.ListIdentifiedUserIdsResponse
-	(*ListTagsOfAllSessionsRequest)(nil),               // 110: ondewo.nlu.ListTagsOfAllSessionsRequest
-	(*ListTagsResponse)(nil),                           // 111: ondewo.nlu.ListTagsResponse
-	(*ListInputContextsOfAllSessionsRequest)(nil),      // 112: ondewo.nlu.ListInputContextsOfAllSessionsRequest
-	(*ListInputContextsResponse)(nil),                  // 113: ondewo.nlu.ListInputContextsResponse
-	(*ListOutputContextsOfAllSessionsRequest)(nil),     // 114: ondewo.nlu.ListOutputContextsOfAllSessionsRequest
-	(*ListOutputContextsResponse)(nil),                 // 115: ondewo.nlu.ListOutputContextsResponse
-	(*ListPlatformsOfAllSessionsRequest)(nil),          // 116: ondewo.nlu.ListPlatformsOfAllSessionsRequest
-	(*ListPlatformsResponse)(nil),                      // 117: ondewo.nlu.ListPlatformsResponse
-	(*ListAccountIdsOfAllSessionsRequest)(nil),         // 118: ondewo.nlu.ListAccountIdsOfAllSessionsRequest
-	(*ListAccountIdsResponse)(nil),                     // 119: ondewo.nlu.ListAccountIdsResponse
-	(*ListPropertyIdsOfAllSessionsRequest)(nil),        // 120: ondewo.nlu.ListPropertyIdsOfAllSessionsRequest
-	(*ListPropertyIdsResponse)(nil),                    // 121: ondewo.nlu.ListPropertyIdsResponse
-	(*ListDatastreamIdsOfAllSessionsRequest)(nil),      // 122: ondewo.nlu.ListDatastreamIdsOfAllSessionsRequest
-	(*ListDatastreamIdsResponse)(nil),                  // 123: ondewo.nlu.ListDatastreamIdsResponse
-	(*ListOriginIdsOfAllSessionsRequest)(nil),          // 124: ondewo.nlu.ListOriginIdsOfAllSessionsRequest
-	(*ListOriginIdsResponse)(nil),                      // 125: ondewo.nlu.ListOriginIdsResponse
-	(*AddSessionLabelsRequest)(nil),                    // 126: ondewo.nlu.AddSessionLabelsRequest
-	(*DeleteSessionLabelsRequest)(nil),                 // 127: ondewo.nlu.DeleteSessionLabelsRequest
-	(*AddSessionCommentRequest)(nil),                   // 128: ondewo.nlu.AddSessionCommentRequest
-	(*DeleteSessionCommentsRequest)(nil),               // 129: ondewo.nlu.DeleteSessionCommentsRequest
-	(*UpdateSessionCommentsRequest)(nil),               // 130: ondewo.nlu.UpdateSessionCommentsRequest
-	(*ListSessionCommentsRequest)(nil),                 // 131: ondewo.nlu.ListSessionCommentsRequest
-	(*ListSessionCommentsOfAllSessionsRequest)(nil),    // 132: ondewo.nlu.ListSessionCommentsOfAllSessionsRequest
-	(*ListSessionCommentsResponse)(nil),                // 133: ondewo.nlu.ListSessionCommentsResponse
-	(*SessionFeedback)(nil),                            // 134: ondewo.nlu.SessionFeedback
-	(*AddSessionFeedbackRequest)(nil),                  // 135: ondewo.nlu.AddSessionFeedbackRequest
-	(*AddSessionStepFeedbackRequest)(nil),              // 136: ondewo.nlu.AddSessionStepFeedbackRequest
-	(*GetSessionFeedbackRequest)(nil),                  // 137: ondewo.nlu.GetSessionFeedbackRequest
-	(*UpdateSessionFeedbackRequest)(nil),               // 138: ondewo.nlu.UpdateSessionFeedbackRequest
-	(*DeleteSessionFeedbackRequest)(nil),               // 139: ondewo.nlu.DeleteSessionFeedbackRequest
-	(*ListSessionFeedbackRequest)(nil),                 // 140: ondewo.nlu.ListSessionFeedbackRequest
-	(*ListSessionFeedbackOfAllSessionsRequest)(nil),    // 141: ondewo.nlu.ListSessionFeedbackOfAllSessionsRequest
-	(*ListSessionFeedbackResponse)(nil),                // 142: ondewo.nlu.ListSessionFeedbackResponse
-	(*FeedbackFilter)(nil),                             // 143: ondewo.nlu.FeedbackFilter
-	(*FeedbackBreakdownBucket)(nil),                    // 144: ondewo.nlu.FeedbackBreakdownBucket
-	(*FeedbackStatistics)(nil),                         // 145: ondewo.nlu.FeedbackStatistics
-	(*GetFeedbackStatisticsRequest)(nil),               // 146: ondewo.nlu.GetFeedbackStatisticsRequest
-	(*GetFeedbackStatisticsResponse)(nil),              // 147: ondewo.nlu.GetFeedbackStatisticsResponse
-	(*FeedbackTimeSeriesBucket)(nil),                   // 148: ondewo.nlu.FeedbackTimeSeriesBucket
-	(*GetFeedbackStatisticsTimeSeriesRequest)(nil),     // 149: ondewo.nlu.GetFeedbackStatisticsTimeSeriesRequest
-	(*GetFeedbackStatisticsTimeSeriesResponse)(nil),    // 150: ondewo.nlu.GetFeedbackStatisticsTimeSeriesResponse
-	(*ListSessionReviewsRequest)(nil),                  // 151: ondewo.nlu.ListSessionReviewsRequest
-	(*ListSessionReviewsResponse)(nil),                 // 152: ondewo.nlu.ListSessionReviewsResponse
-	(*GetSessionReviewRequest)(nil),                    // 153: ondewo.nlu.GetSessionReviewRequest
-	(*GetLatestSessionReviewRequest)(nil),              // 154: ondewo.nlu.GetLatestSessionReviewRequest
-	(*FileResource)(nil),                               // 155: ondewo.nlu.FileResource
-	(*DocumentFileResource)(nil),                       // 156: ondewo.nlu.DocumentFileResource
-	(*ImageFileResource)(nil),                          // 157: ondewo.nlu.ImageFileResource
-	(*AudioFileResource)(nil),                          // 158: ondewo.nlu.AudioFileResource
-	(*VideoFileResource)(nil),                          // 159: ondewo.nlu.VideoFileResource
-	(*GetAudioFilesRequest)(nil),                       // 160: ondewo.nlu.GetAudioFilesRequest
-	(*GetAudioFilesResponse)(nil),                      // 161: ondewo.nlu.GetAudioFilesResponse
-	(*AddAudioFilesRequest)(nil),                       // 162: ondewo.nlu.AddAudioFilesRequest
-	(*AddAudioFilesResponse)(nil),                      // 163: ondewo.nlu.AddAudioFilesResponse
-	(*DeleteAudioFilesRequest)(nil),                    // 164: ondewo.nlu.DeleteAudioFilesRequest
-	(*DeleteAudioFilesResponse)(nil),                   // 165: ondewo.nlu.DeleteAudioFilesResponse
-	(*ListAudioFilesRequest)(nil),                      // 166: ondewo.nlu.ListAudioFilesRequest
-	(*ListAudioFilesResponse)(nil),                     // 167: ondewo.nlu.ListAudioFilesResponse
-	(*GetAudioFileOfSessionRequest)(nil),               // 168: ondewo.nlu.GetAudioFileOfSessionRequest
-	(*SessionInfo_ContextSteps)(nil),                   // 169: ondewo.nlu.SessionInfo.ContextSteps
-	(*status.Status)(nil),                              // 170: google.rpc.Status
-	(*latlng.LatLng)(nil),                              // 171: google.type.LatLng
-	(*Context)(nil),                                    // 172: ondewo.nlu.Context
-	(*structpb.Struct)(nil),                            // 173: google.protobuf.Struct
-	(Intent_Message_Platform)(0),                       // 174: ondewo.nlu.Intent.Message.Platform
-	(*timestamppb.Timestamp)(nil),                      // 175: google.protobuf.Timestamp
-	(*LlmEvaluationFeedback)(nil),                      // 176: ondewo.nlu.LlmEvaluationFeedback
-	(CcaiServiceProvider)(0),                           // 177: ondewo.nlu.CcaiServiceProvider
-	(*Intent_Message)(nil),                             // 178: ondewo.nlu.Intent.Message
-	(*Intent)(nil),                                     // 179: ondewo.nlu.Intent
-	(*fieldmaskpb.FieldMask)(nil),                      // 180: google.protobuf.FieldMask
-	(*EntityType)(nil),                                 // 181: ondewo.nlu.EntityType
-	(*Comment)(nil),                                    // 182: ondewo.nlu.Comment
-	(*Intent_TrainingPhrase)(nil),                      // 183: ondewo.nlu.Intent.TrainingPhrase
-	(SortingMode)(0),                                   // 184: ondewo.nlu.SortingMode
-	(*emptypb.Empty)(nil),                              // 185: google.protobuf.Empty
+	(SessionStepInterruptionPhase)(0),                  // 13: ondewo.nlu.SessionStepInterruptionPhase
+	(ComparisonOperator)(0),                            // 14: ondewo.nlu.ComparisonOperator
+	(FeedbackRating)(0),                                // 15: ondewo.nlu.FeedbackRating
+	(FeedbackAuthorType)(0),                            // 16: ondewo.nlu.FeedbackAuthorType
+	(FeedbackScope)(0),                                 // 17: ondewo.nlu.FeedbackScope
+	(FeedbackTimeGranularity)(0),                       // 18: ondewo.nlu.FeedbackTimeGranularity
+	(ResourceView)(0),                                  // 19: ondewo.nlu.ResourceView
+	(AudioFileResourceType)(0),                         // 20: ondewo.nlu.AudioFileResourceType
+	(StreamingRecognitionResult_MessageType)(0),        // 21: ondewo.nlu.StreamingRecognitionResult.MessageType
+	(Session_View)(0),                                  // 22: ondewo.nlu.Session.View
+	(SessionReview_View)(0),                            // 23: ondewo.nlu.SessionReview.View
+	(*DetectIntentRequest)(nil),                        // 24: ondewo.nlu.DetectIntentRequest
+	(*DetectIntentResponse)(nil),                       // 25: ondewo.nlu.DetectIntentResponse
+	(*QueryParameters)(nil),                            // 26: ondewo.nlu.QueryParameters
+	(*S2TTranscription)(nil),                           // 27: ondewo.nlu.S2tTranscription
+	(*QueryInput)(nil),                                 // 28: ondewo.nlu.QueryInput
+	(*LlmTokenUsage)(nil),                              // 29: ondewo.nlu.LlmTokenUsage
+	(*LlmToolCallMetadata)(nil),                        // 30: ondewo.nlu.LlmToolCallMetadata
+	(*LlmThinkingMetadata)(nil),                        // 31: ondewo.nlu.LlmThinkingMetadata
+	(*LlmTelemetry)(nil),                               // 32: ondewo.nlu.LlmTelemetry
+	(*LlmSafetyFinding)(nil),                           // 33: ondewo.nlu.LlmSafetyFinding
+	(*LlmSafetyAssessment)(nil),                        // 34: ondewo.nlu.LlmSafetyAssessment
+	(*LlmRetrievedChunk)(nil),                          // 35: ondewo.nlu.LlmRetrievedChunk
+	(*LlmRetrievalMetadata)(nil),                       // 36: ondewo.nlu.LlmRetrievalMetadata
+	(*LlmLatencyStats)(nil),                            // 37: ondewo.nlu.LlmLatencyStats
+	(*LlmCacheStats)(nil),                              // 38: ondewo.nlu.LlmCacheStats
+	(*LlmModelUsage)(nil),                              // 39: ondewo.nlu.LlmModelUsage
+	(*LlmProviderUsage)(nil),                           // 40: ondewo.nlu.LlmProviderUsage
+	(*LlmCcaiServiceUsage)(nil),                        // 41: ondewo.nlu.LlmCcaiServiceUsage
+	(*LlmBaseUrlUsage)(nil),                            // 42: ondewo.nlu.LlmBaseUrlUsage
+	(*LlmAgentUsage)(nil),                              // 43: ondewo.nlu.LlmAgentUsage
+	(*LlmToolUsage)(nil),                               // 44: ondewo.nlu.LlmToolUsage
+	(*LlmErrorStat)(nil),                               // 45: ondewo.nlu.LlmErrorStat
+	(*LlmErrorStats)(nil),                              // 46: ondewo.nlu.LlmErrorStats
+	(*LlmFinishReasonStat)(nil),                        // 47: ondewo.nlu.LlmFinishReasonStat
+	(*LlmReasoningEffortStat)(nil),                     // 48: ondewo.nlu.LlmReasoningEffortStat
+	(*LlmTelemetryReport)(nil),                         // 49: ondewo.nlu.LlmTelemetryReport
+	(*LlmSafetyCategoryStat)(nil),                      // 50: ondewo.nlu.LlmSafetyCategoryStat
+	(*LlmSafetyStats)(nil),                             // 51: ondewo.nlu.LlmSafetyStats
+	(*LlmCallStartedEvent)(nil),                        // 52: ondewo.nlu.LlmCallStartedEvent
+	(*LlmCallFinishedEvent)(nil),                       // 53: ondewo.nlu.LlmCallFinishedEvent
+	(*LlmToolCallStartedEvent)(nil),                    // 54: ondewo.nlu.LlmToolCallStartedEvent
+	(*LlmToolCallFinishedEvent)(nil),                   // 55: ondewo.nlu.LlmToolCallFinishedEvent
+	(*LlmThinkingDeltaEvent)(nil),                      // 56: ondewo.nlu.LlmThinkingDeltaEvent
+	(*LlmTokenUsageUpdateEvent)(nil),                   // 57: ondewo.nlu.LlmTokenUsageUpdateEvent
+	(*LlmAgentNodeEvent)(nil),                          // 58: ondewo.nlu.LlmAgentNodeEvent
+	(*ReferencedChunk)(nil),                            // 59: ondewo.nlu.ReferencedChunk
+	(*QueryResult)(nil),                                // 60: ondewo.nlu.QueryResult
+	(*StreamingDetectIntentRequest)(nil),               // 61: ondewo.nlu.StreamingDetectIntentRequest
+	(*StreamingDetectIntentResponse)(nil),              // 62: ondewo.nlu.StreamingDetectIntentResponse
+	(*TurnControl)(nil),                                // 63: ondewo.nlu.TurnControl
+	(*CancelTurn)(nil),                                 // 64: ondewo.nlu.CancelTurn
+	(*HeardMessage)(nil),                               // 65: ondewo.nlu.HeardMessage
+	(*HeardReport)(nil),                                // 66: ondewo.nlu.HeardReport
+	(*DiscardDraft)(nil),                               // 67: ondewo.nlu.DiscardDraft
+	(*TurnControlAck)(nil),                             // 68: ondewo.nlu.TurnControlAck
+	(*InterruptTurnRequest)(nil),                       // 69: ondewo.nlu.InterruptTurnRequest
+	(*InterruptTurnResponse)(nil),                      // 70: ondewo.nlu.InterruptTurnResponse
+	(*WarmTransferIntroConfig)(nil),                    // 71: ondewo.nlu.WarmTransferIntroConfig
+	(*PrepareWarmTransferIntroRequest)(nil),            // 72: ondewo.nlu.PrepareWarmTransferIntroRequest
+	(*PrepareWarmTransferIntroResponse)(nil),           // 73: ondewo.nlu.PrepareWarmTransferIntroResponse
+	(*GetWarmTransferIntroOutcomeRequest)(nil),         // 74: ondewo.nlu.GetWarmTransferIntroOutcomeRequest
+	(*WarmTransferIntroOutcome)(nil),                   // 75: ondewo.nlu.WarmTransferIntroOutcome
+	(*StreamingRecognitionResult)(nil),                 // 76: ondewo.nlu.StreamingRecognitionResult
+	(*InputAudioConfig)(nil),                           // 77: ondewo.nlu.InputAudioConfig
+	(*TextInput)(nil),                                  // 78: ondewo.nlu.TextInput
+	(*EventInput)(nil),                                 // 79: ondewo.nlu.EventInput
+	(*Session)(nil),                                    // 80: ondewo.nlu.Session
+	(*SessionStep)(nil),                                // 81: ondewo.nlu.SessionStep
+	(*SessionStepInterruption)(nil),                    // 82: ondewo.nlu.SessionStepInterruption
+	(*GetSessionStepRequest)(nil),                      // 83: ondewo.nlu.GetSessionStepRequest
+	(*UpdateSessionStepRequest)(nil),                   // 84: ondewo.nlu.UpdateSessionStepRequest
+	(*DeleteSessionStepRequest)(nil),                   // 85: ondewo.nlu.DeleteSessionStepRequest
+	(*CreateSessionStepRequest)(nil),                   // 86: ondewo.nlu.CreateSessionStepRequest
+	(*ListSessionsRequest)(nil),                        // 87: ondewo.nlu.ListSessionsRequest
+	(*ContextFilter)(nil),                              // 88: ondewo.nlu.ContextFilter
+	(*SessionFilter)(nil),                              // 89: ondewo.nlu.SessionFilter
+	(*SessionInfo)(nil),                                // 90: ondewo.nlu.SessionInfo
+	(*ListSessionsResponse)(nil),                       // 91: ondewo.nlu.ListSessionsResponse
+	(*GetSessionRequest)(nil),                          // 92: ondewo.nlu.GetSessionRequest
+	(*CreateSessionRequest)(nil),                       // 93: ondewo.nlu.CreateSessionRequest
+	(*DeleteSessionRequest)(nil),                       // 94: ondewo.nlu.DeleteSessionRequest
+	(*CreateSessionReviewRequest)(nil),                 // 95: ondewo.nlu.CreateSessionReviewRequest
+	(*SessionReview)(nil),                              // 96: ondewo.nlu.SessionReview
+	(*SessionReviewStep)(nil),                          // 97: ondewo.nlu.SessionReviewStep
+	(*DetectedIntent)(nil),                             // 98: ondewo.nlu.DetectedIntent
+	(*ListSessionLabelsRequest)(nil),                   // 99: ondewo.nlu.ListSessionLabelsRequest
+	(*ListSessionLabelsOfAllSessionsRequest)(nil),      // 100: ondewo.nlu.ListSessionLabelsOfAllSessionsRequest
+	(*ListSessionLabelsResponse)(nil),                  // 101: ondewo.nlu.ListSessionLabelsResponse
+	(*ListLanguageCodesOfAllSessionsRequest)(nil),      // 102: ondewo.nlu.ListLanguageCodesOfAllSessionsRequest
+	(*ListLanguageCodesResponse)(nil),                  // 103: ondewo.nlu.ListLanguageCodesResponse
+	(*ListMatchedIntentsOfAllSessionsRequest)(nil),     // 104: ondewo.nlu.ListMatchedIntentsOfAllSessionsRequest
+	(*ListMatchedIntentsResponse)(nil),                 // 105: ondewo.nlu.ListMatchedIntentsResponse
+	(*ListMatchedEntityTypesOfAllSessionsRequest)(nil), // 106: ondewo.nlu.ListMatchedEntityTypesOfAllSessionsRequest
+	(*ListMatchedEntityTypesResponse)(nil),             // 107: ondewo.nlu.ListMatchedEntityTypesResponse
+	(*ListUserIdsOfAllSessionsRequest)(nil),            // 108: ondewo.nlu.ListUserIdsOfAllSessionsRequest
+	(*ListUserIdsResponse)(nil),                        // 109: ondewo.nlu.ListUserIdsResponse
+	(*ListIdentifiedUserIdsOfAllSessionsRequest)(nil),  // 110: ondewo.nlu.ListIdentifiedUserIdsOfAllSessionsRequest
+	(*ListIdentifiedUserIdsResponse)(nil),              // 111: ondewo.nlu.ListIdentifiedUserIdsResponse
+	(*ListTagsOfAllSessionsRequest)(nil),               // 112: ondewo.nlu.ListTagsOfAllSessionsRequest
+	(*ListTagsResponse)(nil),                           // 113: ondewo.nlu.ListTagsResponse
+	(*ListInputContextsOfAllSessionsRequest)(nil),      // 114: ondewo.nlu.ListInputContextsOfAllSessionsRequest
+	(*ListInputContextsResponse)(nil),                  // 115: ondewo.nlu.ListInputContextsResponse
+	(*ListOutputContextsOfAllSessionsRequest)(nil),     // 116: ondewo.nlu.ListOutputContextsOfAllSessionsRequest
+	(*ListOutputContextsResponse)(nil),                 // 117: ondewo.nlu.ListOutputContextsResponse
+	(*ListPlatformsOfAllSessionsRequest)(nil),          // 118: ondewo.nlu.ListPlatformsOfAllSessionsRequest
+	(*ListPlatformsResponse)(nil),                      // 119: ondewo.nlu.ListPlatformsResponse
+	(*ListAccountIdsOfAllSessionsRequest)(nil),         // 120: ondewo.nlu.ListAccountIdsOfAllSessionsRequest
+	(*ListAccountIdsResponse)(nil),                     // 121: ondewo.nlu.ListAccountIdsResponse
+	(*ListPropertyIdsOfAllSessionsRequest)(nil),        // 122: ondewo.nlu.ListPropertyIdsOfAllSessionsRequest
+	(*ListPropertyIdsResponse)(nil),                    // 123: ondewo.nlu.ListPropertyIdsResponse
+	(*ListDatastreamIdsOfAllSessionsRequest)(nil),      // 124: ondewo.nlu.ListDatastreamIdsOfAllSessionsRequest
+	(*ListDatastreamIdsResponse)(nil),                  // 125: ondewo.nlu.ListDatastreamIdsResponse
+	(*ListOriginIdsOfAllSessionsRequest)(nil),          // 126: ondewo.nlu.ListOriginIdsOfAllSessionsRequest
+	(*ListOriginIdsResponse)(nil),                      // 127: ondewo.nlu.ListOriginIdsResponse
+	(*AddSessionLabelsRequest)(nil),                    // 128: ondewo.nlu.AddSessionLabelsRequest
+	(*DeleteSessionLabelsRequest)(nil),                 // 129: ondewo.nlu.DeleteSessionLabelsRequest
+	(*AddSessionCommentRequest)(nil),                   // 130: ondewo.nlu.AddSessionCommentRequest
+	(*DeleteSessionCommentsRequest)(nil),               // 131: ondewo.nlu.DeleteSessionCommentsRequest
+	(*UpdateSessionCommentsRequest)(nil),               // 132: ondewo.nlu.UpdateSessionCommentsRequest
+	(*ListSessionCommentsRequest)(nil),                 // 133: ondewo.nlu.ListSessionCommentsRequest
+	(*ListSessionCommentsOfAllSessionsRequest)(nil),    // 134: ondewo.nlu.ListSessionCommentsOfAllSessionsRequest
+	(*ListSessionCommentsResponse)(nil),                // 135: ondewo.nlu.ListSessionCommentsResponse
+	(*SessionFeedback)(nil),                            // 136: ondewo.nlu.SessionFeedback
+	(*AddSessionFeedbackRequest)(nil),                  // 137: ondewo.nlu.AddSessionFeedbackRequest
+	(*AddSessionStepFeedbackRequest)(nil),              // 138: ondewo.nlu.AddSessionStepFeedbackRequest
+	(*GetSessionFeedbackRequest)(nil),                  // 139: ondewo.nlu.GetSessionFeedbackRequest
+	(*UpdateSessionFeedbackRequest)(nil),               // 140: ondewo.nlu.UpdateSessionFeedbackRequest
+	(*DeleteSessionFeedbackRequest)(nil),               // 141: ondewo.nlu.DeleteSessionFeedbackRequest
+	(*ListSessionFeedbackRequest)(nil),                 // 142: ondewo.nlu.ListSessionFeedbackRequest
+	(*ListSessionFeedbackOfAllSessionsRequest)(nil),    // 143: ondewo.nlu.ListSessionFeedbackOfAllSessionsRequest
+	(*ListSessionFeedbackResponse)(nil),                // 144: ondewo.nlu.ListSessionFeedbackResponse
+	(*FeedbackFilter)(nil),                             // 145: ondewo.nlu.FeedbackFilter
+	(*FeedbackBreakdownBucket)(nil),                    // 146: ondewo.nlu.FeedbackBreakdownBucket
+	(*FeedbackStatistics)(nil),                         // 147: ondewo.nlu.FeedbackStatistics
+	(*GetFeedbackStatisticsRequest)(nil),               // 148: ondewo.nlu.GetFeedbackStatisticsRequest
+	(*GetFeedbackStatisticsResponse)(nil),              // 149: ondewo.nlu.GetFeedbackStatisticsResponse
+	(*FeedbackTimeSeriesBucket)(nil),                   // 150: ondewo.nlu.FeedbackTimeSeriesBucket
+	(*GetFeedbackStatisticsTimeSeriesRequest)(nil),     // 151: ondewo.nlu.GetFeedbackStatisticsTimeSeriesRequest
+	(*GetFeedbackStatisticsTimeSeriesResponse)(nil),    // 152: ondewo.nlu.GetFeedbackStatisticsTimeSeriesResponse
+	(*ListSessionReviewsRequest)(nil),                  // 153: ondewo.nlu.ListSessionReviewsRequest
+	(*ListSessionReviewsResponse)(nil),                 // 154: ondewo.nlu.ListSessionReviewsResponse
+	(*GetSessionReviewRequest)(nil),                    // 155: ondewo.nlu.GetSessionReviewRequest
+	(*GetLatestSessionReviewRequest)(nil),              // 156: ondewo.nlu.GetLatestSessionReviewRequest
+	(*FileResource)(nil),                               // 157: ondewo.nlu.FileResource
+	(*DocumentFileResource)(nil),                       // 158: ondewo.nlu.DocumentFileResource
+	(*ImageFileResource)(nil),                          // 159: ondewo.nlu.ImageFileResource
+	(*AudioFileResource)(nil),                          // 160: ondewo.nlu.AudioFileResource
+	(*VideoFileResource)(nil),                          // 161: ondewo.nlu.VideoFileResource
+	(*GetAudioFilesRequest)(nil),                       // 162: ondewo.nlu.GetAudioFilesRequest
+	(*GetAudioFilesResponse)(nil),                      // 163: ondewo.nlu.GetAudioFilesResponse
+	(*AddAudioFilesRequest)(nil),                       // 164: ondewo.nlu.AddAudioFilesRequest
+	(*AddAudioFilesResponse)(nil),                      // 165: ondewo.nlu.AddAudioFilesResponse
+	(*DeleteAudioFilesRequest)(nil),                    // 166: ondewo.nlu.DeleteAudioFilesRequest
+	(*DeleteAudioFilesResponse)(nil),                   // 167: ondewo.nlu.DeleteAudioFilesResponse
+	(*ListAudioFilesRequest)(nil),                      // 168: ondewo.nlu.ListAudioFilesRequest
+	(*ListAudioFilesResponse)(nil),                     // 169: ondewo.nlu.ListAudioFilesResponse
+	(*GetAudioFileOfSessionRequest)(nil),               // 170: ondewo.nlu.GetAudioFileOfSessionRequest
+	(*SessionInfo_ContextSteps)(nil),                   // 171: ondewo.nlu.SessionInfo.ContextSteps
+	(*status.Status)(nil),                              // 172: google.rpc.Status
+	(*latlng.LatLng)(nil),                              // 173: google.type.LatLng
+	(*Context)(nil),                                    // 174: ondewo.nlu.Context
+	(*structpb.Struct)(nil),                            // 175: google.protobuf.Struct
+	(Intent_Message_Platform)(0),                       // 176: ondewo.nlu.Intent.Message.Platform
+	(*timestamppb.Timestamp)(nil),                      // 177: google.protobuf.Timestamp
+	(*LlmEvaluationFeedback)(nil),                      // 178: ondewo.nlu.LlmEvaluationFeedback
+	(CcaiServiceProvider)(0),                           // 179: ondewo.nlu.CcaiServiceProvider
+	(*Intent_Message)(nil),                             // 180: ondewo.nlu.Intent.Message
+	(*Intent)(nil),                                     // 181: ondewo.nlu.Intent
+	(*fieldmaskpb.FieldMask)(nil),                      // 182: google.protobuf.FieldMask
+	(*EntityType)(nil),                                 // 183: ondewo.nlu.EntityType
+	(*Comment)(nil),                                    // 184: ondewo.nlu.Comment
+	(*Intent_TrainingPhrase)(nil),                      // 185: ondewo.nlu.Intent.TrainingPhrase
+	(SortingMode)(0),                                   // 186: ondewo.nlu.SortingMode
+	(*emptypb.Empty)(nil),                              // 187: google.protobuf.Empty
 }
 var file_ondewo_nlu_session_proto_depIdxs = []int32{
-	25,  // 0: ondewo.nlu.DetectIntentRequest.query_params:type_name -> ondewo.nlu.QueryParameters
-	27,  // 1: ondewo.nlu.DetectIntentRequest.query_input:type_name -> ondewo.nlu.QueryInput
-	59,  // 2: ondewo.nlu.DetectIntentResponse.query_result:type_name -> ondewo.nlu.QueryResult
-	170, // 3: ondewo.nlu.DetectIntentResponse.webhook_status:type_name -> google.rpc.Status
-	48,  // 4: ondewo.nlu.DetectIntentResponse.llm_telemetry_report:type_name -> ondewo.nlu.LlmTelemetryReport
-	171, // 5: ondewo.nlu.QueryParameters.geo_location:type_name -> google.type.LatLng
-	172, // 6: ondewo.nlu.QueryParameters.contexts:type_name -> ondewo.nlu.Context
-	173, // 7: ondewo.nlu.QueryParameters.payload:type_name -> google.protobuf.Struct
-	174, // 8: ondewo.nlu.QueryParameters.platforms:type_name -> ondewo.nlu.Intent.Message.Platform
-	26,  // 9: ondewo.nlu.QueryParameters.transcriptions:type_name -> ondewo.nlu.S2tTranscription
+	26,  // 0: ondewo.nlu.DetectIntentRequest.query_params:type_name -> ondewo.nlu.QueryParameters
+	28,  // 1: ondewo.nlu.DetectIntentRequest.query_input:type_name -> ondewo.nlu.QueryInput
+	60,  // 2: ondewo.nlu.DetectIntentResponse.query_result:type_name -> ondewo.nlu.QueryResult
+	172, // 3: ondewo.nlu.DetectIntentResponse.webhook_status:type_name -> google.rpc.Status
+	49,  // 4: ondewo.nlu.DetectIntentResponse.llm_telemetry_report:type_name -> ondewo.nlu.LlmTelemetryReport
+	173, // 5: ondewo.nlu.QueryParameters.geo_location:type_name -> google.type.LatLng
+	174, // 6: ondewo.nlu.QueryParameters.contexts:type_name -> ondewo.nlu.Context
+	175, // 7: ondewo.nlu.QueryParameters.payload:type_name -> google.protobuf.Struct
+	176, // 8: ondewo.nlu.QueryParameters.platforms:type_name -> ondewo.nlu.Intent.Message.Platform
+	27,  // 9: ondewo.nlu.QueryParameters.transcriptions:type_name -> ondewo.nlu.S2tTranscription
 	0,   // 10: ondewo.nlu.S2tTranscription.transcription_type:type_name -> ondewo.nlu.TranscriptionType
-	175, // 11: ondewo.nlu.S2tTranscription.created_at:type_name -> google.protobuf.Timestamp
-	175, // 12: ondewo.nlu.S2tTranscription.modified_at:type_name -> google.protobuf.Timestamp
-	76,  // 13: ondewo.nlu.QueryInput.audio_config:type_name -> ondewo.nlu.InputAudioConfig
-	77,  // 14: ondewo.nlu.QueryInput.text:type_name -> ondewo.nlu.TextInput
-	78,  // 15: ondewo.nlu.QueryInput.event:type_name -> ondewo.nlu.EventInput
-	155, // 16: ondewo.nlu.QueryInput.file_resources:type_name -> ondewo.nlu.FileResource
-	175, // 17: ondewo.nlu.LlmToolCallMetadata.start_time:type_name -> google.protobuf.Timestamp
-	175, // 18: ondewo.nlu.LlmToolCallMetadata.end_time:type_name -> google.protobuf.Timestamp
-	28,  // 19: ondewo.nlu.LlmToolCallMetadata.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
-	173, // 20: ondewo.nlu.LlmToolCallMetadata.arguments:type_name -> google.protobuf.Struct
-	173, // 21: ondewo.nlu.LlmToolCallMetadata.result:type_name -> google.protobuf.Struct
-	28,  // 22: ondewo.nlu.LlmThinkingMetadata.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
-	175, // 23: ondewo.nlu.LlmThinkingMetadata.start_time:type_name -> google.protobuf.Timestamp
-	175, // 24: ondewo.nlu.LlmThinkingMetadata.end_time:type_name -> google.protobuf.Timestamp
-	28,  // 25: ondewo.nlu.LlmTelemetry.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
-	29,  // 26: ondewo.nlu.LlmTelemetry.llm_tool_call_metadatas:type_name -> ondewo.nlu.LlmToolCallMetadata
-	30,  // 27: ondewo.nlu.LlmTelemetry.llm_thinking_metadata:type_name -> ondewo.nlu.LlmThinkingMetadata
-	175, // 28: ondewo.nlu.LlmTelemetry.start_time:type_name -> google.protobuf.Timestamp
-	175, // 29: ondewo.nlu.LlmTelemetry.end_time:type_name -> google.protobuf.Timestamp
-	173, // 30: ondewo.nlu.LlmTelemetry.metadata:type_name -> google.protobuf.Struct
-	173, // 31: ondewo.nlu.LlmTelemetry.inputs:type_name -> google.protobuf.Struct
-	173, // 32: ondewo.nlu.LlmTelemetry.outputs:type_name -> google.protobuf.Struct
-	176, // 33: ondewo.nlu.LlmTelemetry.llm_evaluation_feedbacks:type_name -> ondewo.nlu.LlmEvaluationFeedback
-	173, // 34: ondewo.nlu.LlmTelemetry.default_headers:type_name -> google.protobuf.Struct
-	173, // 35: ondewo.nlu.LlmTelemetry.default_query:type_name -> google.protobuf.Struct
-	173, // 36: ondewo.nlu.LlmTelemetry.openai_metadata:type_name -> google.protobuf.Struct
+	177, // 11: ondewo.nlu.S2tTranscription.created_at:type_name -> google.protobuf.Timestamp
+	177, // 12: ondewo.nlu.S2tTranscription.modified_at:type_name -> google.protobuf.Timestamp
+	77,  // 13: ondewo.nlu.QueryInput.audio_config:type_name -> ondewo.nlu.InputAudioConfig
+	78,  // 14: ondewo.nlu.QueryInput.text:type_name -> ondewo.nlu.TextInput
+	79,  // 15: ondewo.nlu.QueryInput.event:type_name -> ondewo.nlu.EventInput
+	157, // 16: ondewo.nlu.QueryInput.file_resources:type_name -> ondewo.nlu.FileResource
+	177, // 17: ondewo.nlu.LlmToolCallMetadata.start_time:type_name -> google.protobuf.Timestamp
+	177, // 18: ondewo.nlu.LlmToolCallMetadata.end_time:type_name -> google.protobuf.Timestamp
+	29,  // 19: ondewo.nlu.LlmToolCallMetadata.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
+	175, // 20: ondewo.nlu.LlmToolCallMetadata.arguments:type_name -> google.protobuf.Struct
+	175, // 21: ondewo.nlu.LlmToolCallMetadata.result:type_name -> google.protobuf.Struct
+	29,  // 22: ondewo.nlu.LlmThinkingMetadata.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
+	177, // 23: ondewo.nlu.LlmThinkingMetadata.start_time:type_name -> google.protobuf.Timestamp
+	177, // 24: ondewo.nlu.LlmThinkingMetadata.end_time:type_name -> google.protobuf.Timestamp
+	29,  // 25: ondewo.nlu.LlmTelemetry.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
+	30,  // 26: ondewo.nlu.LlmTelemetry.llm_tool_call_metadatas:type_name -> ondewo.nlu.LlmToolCallMetadata
+	31,  // 27: ondewo.nlu.LlmTelemetry.llm_thinking_metadata:type_name -> ondewo.nlu.LlmThinkingMetadata
+	177, // 28: ondewo.nlu.LlmTelemetry.start_time:type_name -> google.protobuf.Timestamp
+	177, // 29: ondewo.nlu.LlmTelemetry.end_time:type_name -> google.protobuf.Timestamp
+	175, // 30: ondewo.nlu.LlmTelemetry.metadata:type_name -> google.protobuf.Struct
+	175, // 31: ondewo.nlu.LlmTelemetry.inputs:type_name -> google.protobuf.Struct
+	175, // 32: ondewo.nlu.LlmTelemetry.outputs:type_name -> google.protobuf.Struct
+	178, // 33: ondewo.nlu.LlmTelemetry.llm_evaluation_feedbacks:type_name -> ondewo.nlu.LlmEvaluationFeedback
+	175, // 34: ondewo.nlu.LlmTelemetry.default_headers:type_name -> google.protobuf.Struct
+	175, // 35: ondewo.nlu.LlmTelemetry.default_query:type_name -> google.protobuf.Struct
+	175, // 36: ondewo.nlu.LlmTelemetry.openai_metadata:type_name -> google.protobuf.Struct
 	1,   // 37: ondewo.nlu.LlmTelemetry.reasoning_effort:type_name -> ondewo.nlu.ReasoningEffort
-	173, // 38: ondewo.nlu.LlmTelemetry.extra_headers:type_name -> google.protobuf.Struct
-	173, // 39: ondewo.nlu.LlmTelemetry.extra_query:type_name -> google.protobuf.Struct
-	173, // 40: ondewo.nlu.LlmTelemetry.extra_body:type_name -> google.protobuf.Struct
-	177, // 41: ondewo.nlu.LlmTelemetry.ccai_service_provider:type_name -> ondewo.nlu.CcaiServiceProvider
-	33,  // 42: ondewo.nlu.LlmTelemetry.llm_safety_assessment:type_name -> ondewo.nlu.LlmSafetyAssessment
-	35,  // 43: ondewo.nlu.LlmTelemetry.llm_retrieval_metadata:type_name -> ondewo.nlu.LlmRetrievalMetadata
+	175, // 38: ondewo.nlu.LlmTelemetry.extra_headers:type_name -> google.protobuf.Struct
+	175, // 39: ondewo.nlu.LlmTelemetry.extra_query:type_name -> google.protobuf.Struct
+	175, // 40: ondewo.nlu.LlmTelemetry.extra_body:type_name -> google.protobuf.Struct
+	179, // 41: ondewo.nlu.LlmTelemetry.ccai_service_provider:type_name -> ondewo.nlu.CcaiServiceProvider
+	34,  // 42: ondewo.nlu.LlmTelemetry.llm_safety_assessment:type_name -> ondewo.nlu.LlmSafetyAssessment
+	36,  // 43: ondewo.nlu.LlmTelemetry.llm_retrieval_metadata:type_name -> ondewo.nlu.LlmRetrievalMetadata
 	2,   // 44: ondewo.nlu.LlmSafetyFinding.location:type_name -> ondewo.nlu.LlmSafetyLocation
-	32,  // 45: ondewo.nlu.LlmSafetyAssessment.findings:type_name -> ondewo.nlu.LlmSafetyFinding
-	34,  // 46: ondewo.nlu.LlmRetrievalMetadata.chunks:type_name -> ondewo.nlu.LlmRetrievedChunk
-	28,  // 47: ondewo.nlu.LlmModelUsage.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
-	37,  // 48: ondewo.nlu.LlmModelUsage.cache_stats:type_name -> ondewo.nlu.LlmCacheStats
-	177, // 49: ondewo.nlu.LlmModelUsage.ccai_service_provider:type_name -> ondewo.nlu.CcaiServiceProvider
-	28,  // 50: ondewo.nlu.LlmProviderUsage.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
-	177, // 51: ondewo.nlu.LlmCcaiServiceUsage.ccai_service_provider:type_name -> ondewo.nlu.CcaiServiceProvider
-	28,  // 52: ondewo.nlu.LlmCcaiServiceUsage.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
-	28,  // 53: ondewo.nlu.LlmBaseUrlUsage.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
-	28,  // 54: ondewo.nlu.LlmAgentUsage.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
-	28,  // 55: ondewo.nlu.LlmToolUsage.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
-	173, // 56: ondewo.nlu.LlmToolUsage.arguments:type_name -> google.protobuf.Struct
-	44,  // 57: ondewo.nlu.LlmErrorStats.errors_by_class:type_name -> ondewo.nlu.LlmErrorStat
+	33,  // 45: ondewo.nlu.LlmSafetyAssessment.findings:type_name -> ondewo.nlu.LlmSafetyFinding
+	35,  // 46: ondewo.nlu.LlmRetrievalMetadata.chunks:type_name -> ondewo.nlu.LlmRetrievedChunk
+	29,  // 47: ondewo.nlu.LlmModelUsage.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
+	38,  // 48: ondewo.nlu.LlmModelUsage.cache_stats:type_name -> ondewo.nlu.LlmCacheStats
+	179, // 49: ondewo.nlu.LlmModelUsage.ccai_service_provider:type_name -> ondewo.nlu.CcaiServiceProvider
+	29,  // 50: ondewo.nlu.LlmProviderUsage.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
+	179, // 51: ondewo.nlu.LlmCcaiServiceUsage.ccai_service_provider:type_name -> ondewo.nlu.CcaiServiceProvider
+	29,  // 52: ondewo.nlu.LlmCcaiServiceUsage.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
+	29,  // 53: ondewo.nlu.LlmBaseUrlUsage.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
+	29,  // 54: ondewo.nlu.LlmAgentUsage.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
+	29,  // 55: ondewo.nlu.LlmToolUsage.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
+	175, // 56: ondewo.nlu.LlmToolUsage.arguments:type_name -> google.protobuf.Struct
+	45,  // 57: ondewo.nlu.LlmErrorStats.errors_by_class:type_name -> ondewo.nlu.LlmErrorStat
 	1,   // 58: ondewo.nlu.LlmReasoningEffortStat.reasoning_effort:type_name -> ondewo.nlu.ReasoningEffort
-	28,  // 59: ondewo.nlu.LlmReasoningEffortStat.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
-	28,  // 60: ondewo.nlu.LlmTelemetryReport.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
-	31,  // 61: ondewo.nlu.LlmTelemetryReport.llm_telemetries:type_name -> ondewo.nlu.LlmTelemetry
-	38,  // 62: ondewo.nlu.LlmTelemetryReport.models_used:type_name -> ondewo.nlu.LlmModelUsage
-	39,  // 63: ondewo.nlu.LlmTelemetryReport.providers_used:type_name -> ondewo.nlu.LlmProviderUsage
-	40,  // 64: ondewo.nlu.LlmTelemetryReport.ccai_services_used:type_name -> ondewo.nlu.LlmCcaiServiceUsage
-	42,  // 65: ondewo.nlu.LlmTelemetryReport.agents_used:type_name -> ondewo.nlu.LlmAgentUsage
-	43,  // 66: ondewo.nlu.LlmTelemetryReport.tools_used:type_name -> ondewo.nlu.LlmToolUsage
-	36,  // 67: ondewo.nlu.LlmTelemetryReport.latency_stats:type_name -> ondewo.nlu.LlmLatencyStats
-	37,  // 68: ondewo.nlu.LlmTelemetryReport.cache_stats:type_name -> ondewo.nlu.LlmCacheStats
-	45,  // 69: ondewo.nlu.LlmTelemetryReport.error_stats:type_name -> ondewo.nlu.LlmErrorStats
-	46,  // 70: ondewo.nlu.LlmTelemetryReport.finish_reason_distribution:type_name -> ondewo.nlu.LlmFinishReasonStat
-	47,  // 71: ondewo.nlu.LlmTelemetryReport.reasoning_effort_distribution:type_name -> ondewo.nlu.LlmReasoningEffortStat
-	50,  // 72: ondewo.nlu.LlmTelemetryReport.safety_stats:type_name -> ondewo.nlu.LlmSafetyStats
-	41,  // 73: ondewo.nlu.LlmTelemetryReport.base_urls_used:type_name -> ondewo.nlu.LlmBaseUrlUsage
-	49,  // 74: ondewo.nlu.LlmSafetyStats.category_stats:type_name -> ondewo.nlu.LlmSafetyCategoryStat
-	175, // 75: ondewo.nlu.LlmCallStartedEvent.start_time:type_name -> google.protobuf.Timestamp
-	175, // 76: ondewo.nlu.LlmCallFinishedEvent.end_time:type_name -> google.protobuf.Timestamp
-	28,  // 77: ondewo.nlu.LlmCallFinishedEvent.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
-	173, // 78: ondewo.nlu.LlmToolCallStartedEvent.arguments:type_name -> google.protobuf.Struct
-	175, // 79: ondewo.nlu.LlmToolCallStartedEvent.start_time:type_name -> google.protobuf.Timestamp
-	175, // 80: ondewo.nlu.LlmToolCallFinishedEvent.end_time:type_name -> google.protobuf.Timestamp
-	28,  // 81: ondewo.nlu.LlmToolCallFinishedEvent.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
-	173, // 82: ondewo.nlu.LlmToolCallFinishedEvent.result:type_name -> google.protobuf.Struct
-	175, // 83: ondewo.nlu.LlmThinkingDeltaEvent.timestamp:type_name -> google.protobuf.Timestamp
-	28,  // 84: ondewo.nlu.LlmTokenUsageUpdateEvent.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
+	29,  // 59: ondewo.nlu.LlmReasoningEffortStat.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
+	29,  // 60: ondewo.nlu.LlmTelemetryReport.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
+	32,  // 61: ondewo.nlu.LlmTelemetryReport.llm_telemetries:type_name -> ondewo.nlu.LlmTelemetry
+	39,  // 62: ondewo.nlu.LlmTelemetryReport.models_used:type_name -> ondewo.nlu.LlmModelUsage
+	40,  // 63: ondewo.nlu.LlmTelemetryReport.providers_used:type_name -> ondewo.nlu.LlmProviderUsage
+	41,  // 64: ondewo.nlu.LlmTelemetryReport.ccai_services_used:type_name -> ondewo.nlu.LlmCcaiServiceUsage
+	43,  // 65: ondewo.nlu.LlmTelemetryReport.agents_used:type_name -> ondewo.nlu.LlmAgentUsage
+	44,  // 66: ondewo.nlu.LlmTelemetryReport.tools_used:type_name -> ondewo.nlu.LlmToolUsage
+	37,  // 67: ondewo.nlu.LlmTelemetryReport.latency_stats:type_name -> ondewo.nlu.LlmLatencyStats
+	38,  // 68: ondewo.nlu.LlmTelemetryReport.cache_stats:type_name -> ondewo.nlu.LlmCacheStats
+	46,  // 69: ondewo.nlu.LlmTelemetryReport.error_stats:type_name -> ondewo.nlu.LlmErrorStats
+	47,  // 70: ondewo.nlu.LlmTelemetryReport.finish_reason_distribution:type_name -> ondewo.nlu.LlmFinishReasonStat
+	48,  // 71: ondewo.nlu.LlmTelemetryReport.reasoning_effort_distribution:type_name -> ondewo.nlu.LlmReasoningEffortStat
+	51,  // 72: ondewo.nlu.LlmTelemetryReport.safety_stats:type_name -> ondewo.nlu.LlmSafetyStats
+	42,  // 73: ondewo.nlu.LlmTelemetryReport.base_urls_used:type_name -> ondewo.nlu.LlmBaseUrlUsage
+	50,  // 74: ondewo.nlu.LlmSafetyStats.category_stats:type_name -> ondewo.nlu.LlmSafetyCategoryStat
+	177, // 75: ondewo.nlu.LlmCallStartedEvent.start_time:type_name -> google.protobuf.Timestamp
+	177, // 76: ondewo.nlu.LlmCallFinishedEvent.end_time:type_name -> google.protobuf.Timestamp
+	29,  // 77: ondewo.nlu.LlmCallFinishedEvent.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
+	175, // 78: ondewo.nlu.LlmToolCallStartedEvent.arguments:type_name -> google.protobuf.Struct
+	177, // 79: ondewo.nlu.LlmToolCallStartedEvent.start_time:type_name -> google.protobuf.Timestamp
+	177, // 80: ondewo.nlu.LlmToolCallFinishedEvent.end_time:type_name -> google.protobuf.Timestamp
+	29,  // 81: ondewo.nlu.LlmToolCallFinishedEvent.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
+	175, // 82: ondewo.nlu.LlmToolCallFinishedEvent.result:type_name -> google.protobuf.Struct
+	177, // 83: ondewo.nlu.LlmThinkingDeltaEvent.timestamp:type_name -> google.protobuf.Timestamp
+	29,  // 84: ondewo.nlu.LlmTokenUsageUpdateEvent.llm_token_usage:type_name -> ondewo.nlu.LlmTokenUsage
 	3,   // 85: ondewo.nlu.LlmAgentNodeEvent.llm_agent_node_phase:type_name -> ondewo.nlu.LlmAgentNodePhase
-	175, // 86: ondewo.nlu.LlmAgentNodeEvent.timestamp:type_name -> google.protobuf.Timestamp
-	173, // 87: ondewo.nlu.QueryResult.parameters:type_name -> google.protobuf.Struct
-	178, // 88: ondewo.nlu.QueryResult.fulfillment_messages:type_name -> ondewo.nlu.Intent.Message
-	173, // 89: ondewo.nlu.QueryResult.webhook_payload:type_name -> google.protobuf.Struct
-	172, // 90: ondewo.nlu.QueryResult.output_contexts:type_name -> ondewo.nlu.Context
-	179, // 91: ondewo.nlu.QueryResult.intent:type_name -> ondewo.nlu.Intent
-	173, // 92: ondewo.nlu.QueryResult.diagnostic_info:type_name -> google.protobuf.Struct
-	155, // 93: ondewo.nlu.QueryResult.file_resources:type_name -> ondewo.nlu.FileResource
-	48,  // 94: ondewo.nlu.QueryResult.llm_telemetry_report:type_name -> ondewo.nlu.LlmTelemetryReport
-	58,  // 95: ondewo.nlu.QueryResult.referenced_chunks:type_name -> ondewo.nlu.ReferencedChunk
-	25,  // 96: ondewo.nlu.StreamingDetectIntentRequest.query_params:type_name -> ondewo.nlu.QueryParameters
-	27,  // 97: ondewo.nlu.StreamingDetectIntentRequest.query_input:type_name -> ondewo.nlu.QueryInput
-	62,  // 98: ondewo.nlu.StreamingDetectIntentRequest.turn_control:type_name -> ondewo.nlu.TurnControl
-	75,  // 99: ondewo.nlu.StreamingDetectIntentResponse.recognition_result:type_name -> ondewo.nlu.StreamingRecognitionResult
-	59,  // 100: ondewo.nlu.StreamingDetectIntentResponse.query_result:type_name -> ondewo.nlu.QueryResult
-	170, // 101: ondewo.nlu.StreamingDetectIntentResponse.webhook_status:type_name -> google.rpc.Status
-	51,  // 102: ondewo.nlu.StreamingDetectIntentResponse.llm_call_started:type_name -> ondewo.nlu.LlmCallStartedEvent
-	52,  // 103: ondewo.nlu.StreamingDetectIntentResponse.llm_call_finished:type_name -> ondewo.nlu.LlmCallFinishedEvent
-	53,  // 104: ondewo.nlu.StreamingDetectIntentResponse.llm_tool_call_started:type_name -> ondewo.nlu.LlmToolCallStartedEvent
-	54,  // 105: ondewo.nlu.StreamingDetectIntentResponse.llm_tool_call_finished:type_name -> ondewo.nlu.LlmToolCallFinishedEvent
-	55,  // 106: ondewo.nlu.StreamingDetectIntentResponse.llm_thinking_delta:type_name -> ondewo.nlu.LlmThinkingDeltaEvent
-	56,  // 107: ondewo.nlu.StreamingDetectIntentResponse.llm_token_usage_update:type_name -> ondewo.nlu.LlmTokenUsageUpdateEvent
-	57,  // 108: ondewo.nlu.StreamingDetectIntentResponse.llm_agent_node_event:type_name -> ondewo.nlu.LlmAgentNodeEvent
-	67,  // 109: ondewo.nlu.StreamingDetectIntentResponse.turn_control_ack:type_name -> ondewo.nlu.TurnControlAck
-	63,  // 110: ondewo.nlu.TurnControl.cancel_turn:type_name -> ondewo.nlu.CancelTurn
-	65,  // 111: ondewo.nlu.TurnControl.heard_report:type_name -> ondewo.nlu.HeardReport
-	66,  // 112: ondewo.nlu.TurnControl.discard_draft:type_name -> ondewo.nlu.DiscardDraft
+	177, // 86: ondewo.nlu.LlmAgentNodeEvent.timestamp:type_name -> google.protobuf.Timestamp
+	175, // 87: ondewo.nlu.QueryResult.parameters:type_name -> google.protobuf.Struct
+	180, // 88: ondewo.nlu.QueryResult.fulfillment_messages:type_name -> ondewo.nlu.Intent.Message
+	175, // 89: ondewo.nlu.QueryResult.webhook_payload:type_name -> google.protobuf.Struct
+	174, // 90: ondewo.nlu.QueryResult.output_contexts:type_name -> ondewo.nlu.Context
+	181, // 91: ondewo.nlu.QueryResult.intent:type_name -> ondewo.nlu.Intent
+	175, // 92: ondewo.nlu.QueryResult.diagnostic_info:type_name -> google.protobuf.Struct
+	157, // 93: ondewo.nlu.QueryResult.file_resources:type_name -> ondewo.nlu.FileResource
+	49,  // 94: ondewo.nlu.QueryResult.llm_telemetry_report:type_name -> ondewo.nlu.LlmTelemetryReport
+	59,  // 95: ondewo.nlu.QueryResult.referenced_chunks:type_name -> ondewo.nlu.ReferencedChunk
+	26,  // 96: ondewo.nlu.StreamingDetectIntentRequest.query_params:type_name -> ondewo.nlu.QueryParameters
+	28,  // 97: ondewo.nlu.StreamingDetectIntentRequest.query_input:type_name -> ondewo.nlu.QueryInput
+	63,  // 98: ondewo.nlu.StreamingDetectIntentRequest.turn_control:type_name -> ondewo.nlu.TurnControl
+	76,  // 99: ondewo.nlu.StreamingDetectIntentResponse.recognition_result:type_name -> ondewo.nlu.StreamingRecognitionResult
+	60,  // 100: ondewo.nlu.StreamingDetectIntentResponse.query_result:type_name -> ondewo.nlu.QueryResult
+	172, // 101: ondewo.nlu.StreamingDetectIntentResponse.webhook_status:type_name -> google.rpc.Status
+	52,  // 102: ondewo.nlu.StreamingDetectIntentResponse.llm_call_started:type_name -> ondewo.nlu.LlmCallStartedEvent
+	53,  // 103: ondewo.nlu.StreamingDetectIntentResponse.llm_call_finished:type_name -> ondewo.nlu.LlmCallFinishedEvent
+	54,  // 104: ondewo.nlu.StreamingDetectIntentResponse.llm_tool_call_started:type_name -> ondewo.nlu.LlmToolCallStartedEvent
+	55,  // 105: ondewo.nlu.StreamingDetectIntentResponse.llm_tool_call_finished:type_name -> ondewo.nlu.LlmToolCallFinishedEvent
+	56,  // 106: ondewo.nlu.StreamingDetectIntentResponse.llm_thinking_delta:type_name -> ondewo.nlu.LlmThinkingDeltaEvent
+	57,  // 107: ondewo.nlu.StreamingDetectIntentResponse.llm_token_usage_update:type_name -> ondewo.nlu.LlmTokenUsageUpdateEvent
+	58,  // 108: ondewo.nlu.StreamingDetectIntentResponse.llm_agent_node_event:type_name -> ondewo.nlu.LlmAgentNodeEvent
+	68,  // 109: ondewo.nlu.StreamingDetectIntentResponse.turn_control_ack:type_name -> ondewo.nlu.TurnControlAck
+	64,  // 110: ondewo.nlu.TurnControl.cancel_turn:type_name -> ondewo.nlu.CancelTurn
+	66,  // 111: ondewo.nlu.TurnControl.heard_report:type_name -> ondewo.nlu.HeardReport
+	67,  // 112: ondewo.nlu.TurnControl.discard_draft:type_name -> ondewo.nlu.DiscardDraft
 	4,   // 113: ondewo.nlu.CancelTurn.turn_interruption_reason:type_name -> ondewo.nlu.TurnInterruptionReason
-	175, // 114: ondewo.nlu.CancelTurn.decided_at:type_name -> google.protobuf.Timestamp
+	177, // 114: ondewo.nlu.CancelTurn.decided_at:type_name -> google.protobuf.Timestamp
 	5,   // 115: ondewo.nlu.CancelTurn.background_work_policy:type_name -> ondewo.nlu.BackgroundWorkPolicy
-	174, // 116: ondewo.nlu.HeardMessage.platform:type_name -> ondewo.nlu.Intent.Message.Platform
+	176, // 116: ondewo.nlu.HeardMessage.platform:type_name -> ondewo.nlu.Intent.Message.Platform
 	4,   // 117: ondewo.nlu.HeardReport.turn_interruption_reason:type_name -> ondewo.nlu.TurnInterruptionReason
-	64,  // 118: ondewo.nlu.HeardReport.heard_messages:type_name -> ondewo.nlu.HeardMessage
+	65,  // 118: ondewo.nlu.HeardReport.heard_messages:type_name -> ondewo.nlu.HeardMessage
 	6,   // 119: ondewo.nlu.HeardReport.heard_text_precision:type_name -> ondewo.nlu.HeardTextPrecision
 	7,   // 120: ondewo.nlu.TurnControlAck.turn_control_ack_status:type_name -> ondewo.nlu.TurnControlAckStatus
-	62,  // 121: ondewo.nlu.InterruptTurnRequest.turn_control:type_name -> ondewo.nlu.TurnControl
-	67,  // 122: ondewo.nlu.InterruptTurnResponse.turn_control_ack:type_name -> ondewo.nlu.TurnControlAck
+	63,  // 121: ondewo.nlu.InterruptTurnRequest.turn_control:type_name -> ondewo.nlu.TurnControl
+	68,  // 122: ondewo.nlu.InterruptTurnResponse.turn_control_ack:type_name -> ondewo.nlu.TurnControlAck
 	8,   // 123: ondewo.nlu.WarmTransferIntroConfig.text_source:type_name -> ondewo.nlu.WarmTransferIntroTextSource
-	70,  // 124: ondewo.nlu.PrepareWarmTransferIntroRequest.config:type_name -> ondewo.nlu.WarmTransferIntroConfig
+	71,  // 124: ondewo.nlu.PrepareWarmTransferIntroRequest.config:type_name -> ondewo.nlu.WarmTransferIntroConfig
 	8,   // 125: ondewo.nlu.PrepareWarmTransferIntroResponse.text_source_used:type_name -> ondewo.nlu.WarmTransferIntroTextSource
 	9,   // 126: ondewo.nlu.WarmTransferIntroOutcome.decision:type_name -> ondewo.nlu.WarmTransferIntroDecision
 	10,  // 127: ondewo.nlu.WarmTransferIntroOutcome.decided_by:type_name -> ondewo.nlu.WarmTransferIntroDecidedBy
 	11,  // 128: ondewo.nlu.WarmTransferIntroOutcome.stage:type_name -> ondewo.nlu.WarmTransferIntroStage
-	20,  // 129: ondewo.nlu.StreamingRecognitionResult.message_type:type_name -> ondewo.nlu.StreamingRecognitionResult.MessageType
+	21,  // 129: ondewo.nlu.StreamingRecognitionResult.message_type:type_name -> ondewo.nlu.StreamingRecognitionResult.MessageType
 	12,  // 130: ondewo.nlu.InputAudioConfig.audio_encoding:type_name -> ondewo.nlu.AudioEncoding
-	173, // 131: ondewo.nlu.EventInput.parameters:type_name -> google.protobuf.Struct
-	80,  // 132: ondewo.nlu.Session.session_steps:type_name -> ondewo.nlu.SessionStep
-	88,  // 133: ondewo.nlu.Session.session_info:type_name -> ondewo.nlu.SessionInfo
-	175, // 134: ondewo.nlu.Session.created_at:type_name -> google.protobuf.Timestamp
-	175, // 135: ondewo.nlu.Session.modified_at:type_name -> google.protobuf.Timestamp
-	23,  // 136: ondewo.nlu.SessionStep.detect_intent_request:type_name -> ondewo.nlu.DetectIntentRequest
-	24,  // 137: ondewo.nlu.SessionStep.detect_intent_response:type_name -> ondewo.nlu.DetectIntentResponse
-	172, // 138: ondewo.nlu.SessionStep.contexts:type_name -> ondewo.nlu.Context
-	175, // 139: ondewo.nlu.SessionStep.timestamp:type_name -> google.protobuf.Timestamp
-	175, // 140: ondewo.nlu.SessionStep.created_at:type_name -> google.protobuf.Timestamp
-	175, // 141: ondewo.nlu.SessionStep.modified_at:type_name -> google.protobuf.Timestamp
-	158, // 142: ondewo.nlu.SessionStep.audio_file_resources:type_name -> ondewo.nlu.AudioFileResource
-	48,  // 143: ondewo.nlu.SessionStep.llm_telemetry_report:type_name -> ondewo.nlu.LlmTelemetryReport
-	180, // 144: ondewo.nlu.GetSessionStepRequest.field_mask:type_name -> google.protobuf.FieldMask
-	80,  // 145: ondewo.nlu.UpdateSessionStepRequest.session_step:type_name -> ondewo.nlu.SessionStep
-	180, // 146: ondewo.nlu.UpdateSessionStepRequest.update_mask:type_name -> google.protobuf.FieldMask
-	180, // 147: ondewo.nlu.UpdateSessionStepRequest.field_mask:type_name -> google.protobuf.FieldMask
-	80,  // 148: ondewo.nlu.CreateSessionStepRequest.session_step:type_name -> ondewo.nlu.SessionStep
-	180, // 149: ondewo.nlu.CreateSessionStepRequest.field_mask:type_name -> google.protobuf.FieldMask
-	21,  // 150: ondewo.nlu.ListSessionsRequest.session_view:type_name -> ondewo.nlu.Session.View
-	87,  // 151: ondewo.nlu.ListSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
-	180, // 152: ondewo.nlu.ListSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
-	13,  // 153: ondewo.nlu.ContextFilter.operator:type_name -> ondewo.nlu.ComparisonOperator
-	179, // 154: ondewo.nlu.SessionFilter.matched_intents:type_name -> ondewo.nlu.Intent
-	181, // 155: ondewo.nlu.SessionFilter.matched_entity_types:type_name -> ondewo.nlu.EntityType
-	172, // 156: ondewo.nlu.SessionFilter.input_contexts:type_name -> ondewo.nlu.Context
-	172, // 157: ondewo.nlu.SessionFilter.output_contexts:type_name -> ondewo.nlu.Context
-	174, // 158: ondewo.nlu.SessionFilter.platforms:type_name -> ondewo.nlu.Intent.Message.Platform
-	179, // 159: ondewo.nlu.SessionInfo.matched_intents:type_name -> ondewo.nlu.Intent
-	181, // 160: ondewo.nlu.SessionInfo.matched_entity_types:type_name -> ondewo.nlu.EntityType
-	169, // 161: ondewo.nlu.SessionInfo.input_context_steps:type_name -> ondewo.nlu.SessionInfo.ContextSteps
-	169, // 162: ondewo.nlu.SessionInfo.output_context_steps:type_name -> ondewo.nlu.SessionInfo.ContextSteps
-	174, // 163: ondewo.nlu.SessionInfo.platforms:type_name -> ondewo.nlu.Intent.Message.Platform
-	182, // 164: ondewo.nlu.SessionInfo.parent_comment:type_name -> ondewo.nlu.Comment
-	79,  // 165: ondewo.nlu.ListSessionsResponse.sessions:type_name -> ondewo.nlu.Session
-	21,  // 166: ondewo.nlu.GetSessionRequest.session_view:type_name -> ondewo.nlu.Session.View
-	180, // 167: ondewo.nlu.GetSessionRequest.field_mask:type_name -> google.protobuf.FieldMask
-	172, // 168: ondewo.nlu.CreateSessionRequest.contexts:type_name -> ondewo.nlu.Context
-	94,  // 169: ondewo.nlu.CreateSessionReviewRequest.session_review:type_name -> ondewo.nlu.SessionReview
-	22,  // 170: ondewo.nlu.CreateSessionReviewRequest.session_review_view:type_name -> ondewo.nlu.SessionReview.View
-	95,  // 171: ondewo.nlu.SessionReview.session_review_steps:type_name -> ondewo.nlu.SessionReviewStep
-	175, // 172: ondewo.nlu.SessionReview.created_at:type_name -> google.protobuf.Timestamp
-	175, // 173: ondewo.nlu.SessionReview.modified_at:type_name -> google.protobuf.Timestamp
-	183, // 174: ondewo.nlu.SessionReviewStep.annotated_usersays:type_name -> ondewo.nlu.Intent.TrainingPhrase
-	96,  // 175: ondewo.nlu.SessionReviewStep.detected_intents:type_name -> ondewo.nlu.DetectedIntent
-	172, // 176: ondewo.nlu.SessionReviewStep.contexts:type_name -> ondewo.nlu.Context
-	172, // 177: ondewo.nlu.SessionReviewStep.contexts_out:type_name -> ondewo.nlu.Context
-	174, // 178: ondewo.nlu.SessionReviewStep.platforms:type_name -> ondewo.nlu.Intent.Message.Platform
-	175, // 179: ondewo.nlu.SessionReviewStep.timestamp:type_name -> google.protobuf.Timestamp
-	175, // 180: ondewo.nlu.SessionReviewStep.created_at:type_name -> google.protobuf.Timestamp
-	175, // 181: ondewo.nlu.SessionReviewStep.modified_at:type_name -> google.protobuf.Timestamp
-	158, // 182: ondewo.nlu.SessionReviewStep.audio_file_resources:type_name -> ondewo.nlu.AudioFileResource
-	179, // 183: ondewo.nlu.DetectedIntent.intent:type_name -> ondewo.nlu.Intent
-	178, // 184: ondewo.nlu.DetectedIntent.fulfillment_messages:type_name -> ondewo.nlu.Intent.Message
-	87,  // 185: ondewo.nlu.ListSessionLabelsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
-	180, // 186: ondewo.nlu.ListSessionLabelsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
-	87,  // 187: ondewo.nlu.ListLanguageCodesOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
-	180, // 188: ondewo.nlu.ListLanguageCodesOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
-	87,  // 189: ondewo.nlu.ListMatchedIntentsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
-	180, // 190: ondewo.nlu.ListMatchedIntentsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
-	87,  // 191: ondewo.nlu.ListMatchedEntityTypesOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
-	180, // 192: ondewo.nlu.ListMatchedEntityTypesOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
-	87,  // 193: ondewo.nlu.ListUserIdsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
-	180, // 194: ondewo.nlu.ListUserIdsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
-	87,  // 195: ondewo.nlu.ListIdentifiedUserIdsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
-	180, // 196: ondewo.nlu.ListIdentifiedUserIdsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
-	87,  // 197: ondewo.nlu.ListTagsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
-	180, // 198: ondewo.nlu.ListTagsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
-	87,  // 199: ondewo.nlu.ListInputContextsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
-	180, // 200: ondewo.nlu.ListInputContextsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
-	87,  // 201: ondewo.nlu.ListOutputContextsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
-	180, // 202: ondewo.nlu.ListOutputContextsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
-	87,  // 203: ondewo.nlu.ListPlatformsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
-	180, // 204: ondewo.nlu.ListPlatformsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
-	87,  // 205: ondewo.nlu.ListAccountIdsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
-	180, // 206: ondewo.nlu.ListAccountIdsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
-	87,  // 207: ondewo.nlu.ListPropertyIdsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
-	87,  // 208: ondewo.nlu.ListDatastreamIdsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
-	87,  // 209: ondewo.nlu.ListOriginIdsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
-	180, // 210: ondewo.nlu.ListOriginIdsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
-	182, // 211: ondewo.nlu.AddSessionCommentRequest.comment:type_name -> ondewo.nlu.Comment
-	182, // 212: ondewo.nlu.UpdateSessionCommentsRequest.comment:type_name -> ondewo.nlu.Comment
-	180, // 213: ondewo.nlu.ListSessionCommentsRequest.field_mask:type_name -> google.protobuf.FieldMask
-	87,  // 214: ondewo.nlu.ListSessionCommentsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
-	180, // 215: ondewo.nlu.ListSessionCommentsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
-	182, // 216: ondewo.nlu.ListSessionCommentsResponse.comment:type_name -> ondewo.nlu.Comment
-	14,  // 217: ondewo.nlu.SessionFeedback.rating:type_name -> ondewo.nlu.FeedbackRating
-	15,  // 218: ondewo.nlu.SessionFeedback.author_type:type_name -> ondewo.nlu.FeedbackAuthorType
-	173, // 219: ondewo.nlu.SessionFeedback.raw:type_name -> google.protobuf.Struct
-	175, // 220: ondewo.nlu.SessionFeedback.created_at:type_name -> google.protobuf.Timestamp
-	175, // 221: ondewo.nlu.SessionFeedback.modified_at:type_name -> google.protobuf.Timestamp
-	134, // 222: ondewo.nlu.AddSessionFeedbackRequest.feedback:type_name -> ondewo.nlu.SessionFeedback
-	134, // 223: ondewo.nlu.AddSessionStepFeedbackRequest.feedback:type_name -> ondewo.nlu.SessionFeedback
-	180, // 224: ondewo.nlu.GetSessionFeedbackRequest.field_mask:type_name -> google.protobuf.FieldMask
-	134, // 225: ondewo.nlu.UpdateSessionFeedbackRequest.feedback:type_name -> ondewo.nlu.SessionFeedback
-	180, // 226: ondewo.nlu.UpdateSessionFeedbackRequest.update_mask:type_name -> google.protobuf.FieldMask
-	180, // 227: ondewo.nlu.ListSessionFeedbackRequest.field_mask:type_name -> google.protobuf.FieldMask
-	87,  // 228: ondewo.nlu.ListSessionFeedbackOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
-	180, // 229: ondewo.nlu.ListSessionFeedbackOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
-	143, // 230: ondewo.nlu.ListSessionFeedbackOfAllSessionsRequest.feedback_filter:type_name -> ondewo.nlu.FeedbackFilter
-	134, // 231: ondewo.nlu.ListSessionFeedbackResponse.feedback:type_name -> ondewo.nlu.SessionFeedback
-	14,  // 232: ondewo.nlu.FeedbackFilter.ratings:type_name -> ondewo.nlu.FeedbackRating
-	15,  // 233: ondewo.nlu.FeedbackFilter.author_types:type_name -> ondewo.nlu.FeedbackAuthorType
-	175, // 234: ondewo.nlu.FeedbackFilter.earliest:type_name -> google.protobuf.Timestamp
-	175, // 235: ondewo.nlu.FeedbackFilter.latest:type_name -> google.protobuf.Timestamp
-	16,  // 236: ondewo.nlu.FeedbackFilter.scope:type_name -> ondewo.nlu.FeedbackScope
-	144, // 237: ondewo.nlu.FeedbackStatistics.by_language:type_name -> ondewo.nlu.FeedbackBreakdownBucket
-	144, // 238: ondewo.nlu.FeedbackStatistics.by_intent:type_name -> ondewo.nlu.FeedbackBreakdownBucket
-	144, // 239: ondewo.nlu.FeedbackStatistics.by_author_type:type_name -> ondewo.nlu.FeedbackBreakdownBucket
-	144, // 240: ondewo.nlu.FeedbackStatistics.by_origin:type_name -> ondewo.nlu.FeedbackBreakdownBucket
-	144, // 241: ondewo.nlu.FeedbackStatistics.by_criterion:type_name -> ondewo.nlu.FeedbackBreakdownBucket
-	87,  // 242: ondewo.nlu.GetFeedbackStatisticsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
-	180, // 243: ondewo.nlu.GetFeedbackStatisticsRequest.field_mask:type_name -> google.protobuf.FieldMask
-	143, // 244: ondewo.nlu.GetFeedbackStatisticsRequest.feedback_filter:type_name -> ondewo.nlu.FeedbackFilter
-	145, // 245: ondewo.nlu.GetFeedbackStatisticsResponse.statistics:type_name -> ondewo.nlu.FeedbackStatistics
-	175, // 246: ondewo.nlu.FeedbackTimeSeriesBucket.bucket_start:type_name -> google.protobuf.Timestamp
-	175, // 247: ondewo.nlu.FeedbackTimeSeriesBucket.bucket_end:type_name -> google.protobuf.Timestamp
-	87,  // 248: ondewo.nlu.GetFeedbackStatisticsTimeSeriesRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
-	180, // 249: ondewo.nlu.GetFeedbackStatisticsTimeSeriesRequest.field_mask:type_name -> google.protobuf.FieldMask
-	143, // 250: ondewo.nlu.GetFeedbackStatisticsTimeSeriesRequest.feedback_filter:type_name -> ondewo.nlu.FeedbackFilter
-	17,  // 251: ondewo.nlu.GetFeedbackStatisticsTimeSeriesRequest.granularity:type_name -> ondewo.nlu.FeedbackTimeGranularity
-	175, // 252: ondewo.nlu.GetFeedbackStatisticsTimeSeriesRequest.start:type_name -> google.protobuf.Timestamp
-	175, // 253: ondewo.nlu.GetFeedbackStatisticsTimeSeriesRequest.end:type_name -> google.protobuf.Timestamp
-	148, // 254: ondewo.nlu.GetFeedbackStatisticsTimeSeriesResponse.buckets:type_name -> ondewo.nlu.FeedbackTimeSeriesBucket
-	22,  // 255: ondewo.nlu.ListSessionReviewsRequest.session_review_view:type_name -> ondewo.nlu.SessionReview.View
-	94,  // 256: ondewo.nlu.ListSessionReviewsResponse.session_reviews:type_name -> ondewo.nlu.SessionReview
-	22,  // 257: ondewo.nlu.GetSessionReviewRequest.session_review_view:type_name -> ondewo.nlu.SessionReview.View
-	180, // 258: ondewo.nlu.GetSessionReviewRequest.field_mask:type_name -> google.protobuf.FieldMask
-	22,  // 259: ondewo.nlu.GetLatestSessionReviewRequest.session_review_view:type_name -> ondewo.nlu.SessionReview.View
-	180, // 260: ondewo.nlu.GetLatestSessionReviewRequest.field_mask:type_name -> google.protobuf.FieldMask
-	156, // 261: ondewo.nlu.FileResource.document_file_resource:type_name -> ondewo.nlu.DocumentFileResource
-	158, // 262: ondewo.nlu.FileResource.audio_file_resource:type_name -> ondewo.nlu.AudioFileResource
-	157, // 263: ondewo.nlu.FileResource.image_file_resource:type_name -> ondewo.nlu.ImageFileResource
-	159, // 264: ondewo.nlu.FileResource.video_file_resource:type_name -> ondewo.nlu.VideoFileResource
-	175, // 265: ondewo.nlu.DocumentFileResource.created_at:type_name -> google.protobuf.Timestamp
-	175, // 266: ondewo.nlu.DocumentFileResource.modified_at:type_name -> google.protobuf.Timestamp
-	175, // 267: ondewo.nlu.ImageFileResource.created_at:type_name -> google.protobuf.Timestamp
-	175, // 268: ondewo.nlu.ImageFileResource.modified_at:type_name -> google.protobuf.Timestamp
-	19,  // 269: ondewo.nlu.AudioFileResource.audio_file_resource_type:type_name -> ondewo.nlu.AudioFileResourceType
-	26,  // 270: ondewo.nlu.AudioFileResource.transcriptions:type_name -> ondewo.nlu.S2tTranscription
-	175, // 271: ondewo.nlu.AudioFileResource.created_at:type_name -> google.protobuf.Timestamp
-	175, // 272: ondewo.nlu.AudioFileResource.modified_at:type_name -> google.protobuf.Timestamp
-	175, // 273: ondewo.nlu.VideoFileResource.created_at:type_name -> google.protobuf.Timestamp
-	175, // 274: ondewo.nlu.VideoFileResource.modified_at:type_name -> google.protobuf.Timestamp
-	18,  // 275: ondewo.nlu.GetAudioFilesRequest.resource_view:type_name -> ondewo.nlu.ResourceView
-	184, // 276: ondewo.nlu.GetAudioFilesRequest.sorting_mode:type_name -> ondewo.nlu.SortingMode
-	180, // 277: ondewo.nlu.GetAudioFilesRequest.field_mask:type_name -> google.protobuf.FieldMask
-	158, // 278: ondewo.nlu.GetAudioFilesResponse.audio_files:type_name -> ondewo.nlu.AudioFileResource
-	158, // 279: ondewo.nlu.AddAudioFilesRequest.audio_file_resources:type_name -> ondewo.nlu.AudioFileResource
-	158, // 280: ondewo.nlu.AddAudioFilesResponse.audio_file_resources:type_name -> ondewo.nlu.AudioFileResource
-	18,  // 281: ondewo.nlu.ListAudioFilesRequest.resource_view:type_name -> ondewo.nlu.ResourceView
-	184, // 282: ondewo.nlu.ListAudioFilesRequest.sorting_mode:type_name -> ondewo.nlu.SortingMode
-	180, // 283: ondewo.nlu.ListAudioFilesRequest.field_mask:type_name -> google.protobuf.FieldMask
-	158, // 284: ondewo.nlu.ListAudioFilesResponse.audio_files:type_name -> ondewo.nlu.AudioFileResource
-	18,  // 285: ondewo.nlu.GetAudioFileOfSessionRequest.resource_view:type_name -> ondewo.nlu.ResourceView
-	180, // 286: ondewo.nlu.GetAudioFileOfSessionRequest.field_mask:type_name -> google.protobuf.FieldMask
-	172, // 287: ondewo.nlu.SessionInfo.ContextSteps.contexts:type_name -> ondewo.nlu.Context
-	23,  // 288: ondewo.nlu.Sessions.DetectIntent:input_type -> ondewo.nlu.DetectIntentRequest
-	60,  // 289: ondewo.nlu.Sessions.StreamingDetectIntent:input_type -> ondewo.nlu.StreamingDetectIntentRequest
-	68,  // 290: ondewo.nlu.Sessions.InterruptTurn:input_type -> ondewo.nlu.InterruptTurnRequest
-	71,  // 291: ondewo.nlu.Sessions.PrepareWarmTransferIntro:input_type -> ondewo.nlu.PrepareWarmTransferIntroRequest
-	73,  // 292: ondewo.nlu.Sessions.GetWarmTransferIntroOutcome:input_type -> ondewo.nlu.GetWarmTransferIntroOutcomeRequest
-	85,  // 293: ondewo.nlu.Sessions.ListSessions:input_type -> ondewo.nlu.ListSessionsRequest
-	90,  // 294: ondewo.nlu.Sessions.GetSession:input_type -> ondewo.nlu.GetSessionRequest
-	91,  // 295: ondewo.nlu.Sessions.CreateSession:input_type -> ondewo.nlu.CreateSessionRequest
-	84,  // 296: ondewo.nlu.Sessions.CreateSessionStep:input_type -> ondewo.nlu.CreateSessionStepRequest
-	81,  // 297: ondewo.nlu.Sessions.GetSessionStep:input_type -> ondewo.nlu.GetSessionStepRequest
-	82,  // 298: ondewo.nlu.Sessions.UpdateSessionStep:input_type -> ondewo.nlu.UpdateSessionStepRequest
-	83,  // 299: ondewo.nlu.Sessions.DeleteSessionStep:input_type -> ondewo.nlu.DeleteSessionStepRequest
-	92,  // 300: ondewo.nlu.Sessions.DeleteSession:input_type -> ondewo.nlu.DeleteSessionRequest
-	97,  // 301: ondewo.nlu.Sessions.ListSessionLabels:input_type -> ondewo.nlu.ListSessionLabelsRequest
-	98,  // 302: ondewo.nlu.Sessions.ListSessionLabelsOfAllSessions:input_type -> ondewo.nlu.ListSessionLabelsOfAllSessionsRequest
-	100, // 303: ondewo.nlu.Sessions.ListLanguageCodesOfAllSessions:input_type -> ondewo.nlu.ListLanguageCodesOfAllSessionsRequest
-	102, // 304: ondewo.nlu.Sessions.ListMatchedIntentsOfAllSessions:input_type -> ondewo.nlu.ListMatchedIntentsOfAllSessionsRequest
-	104, // 305: ondewo.nlu.Sessions.ListMatchedEntityTypesOfAllSessions:input_type -> ondewo.nlu.ListMatchedEntityTypesOfAllSessionsRequest
-	106, // 306: ondewo.nlu.Sessions.ListUserIdsOfAllSessions:input_type -> ondewo.nlu.ListUserIdsOfAllSessionsRequest
-	108, // 307: ondewo.nlu.Sessions.ListIdentifiedUserIdsOfAllSessions:input_type -> ondewo.nlu.ListIdentifiedUserIdsOfAllSessionsRequest
-	110, // 308: ondewo.nlu.Sessions.ListTagsOfAllSessions:input_type -> ondewo.nlu.ListTagsOfAllSessionsRequest
-	112, // 309: ondewo.nlu.Sessions.ListInputContextsOfAllSessions:input_type -> ondewo.nlu.ListInputContextsOfAllSessionsRequest
-	114, // 310: ondewo.nlu.Sessions.ListOutputContextsOfAllSessions:input_type -> ondewo.nlu.ListOutputContextsOfAllSessionsRequest
-	116, // 311: ondewo.nlu.Sessions.ListPlatformsOfAllSessions:input_type -> ondewo.nlu.ListPlatformsOfAllSessionsRequest
-	118, // 312: ondewo.nlu.Sessions.ListAccountIdsOfAllSessions:input_type -> ondewo.nlu.ListAccountIdsOfAllSessionsRequest
-	120, // 313: ondewo.nlu.Sessions.ListPropertyIdsOfAllSessions:input_type -> ondewo.nlu.ListPropertyIdsOfAllSessionsRequest
-	122, // 314: ondewo.nlu.Sessions.ListDatastreamIdsOfAllSessions:input_type -> ondewo.nlu.ListDatastreamIdsOfAllSessionsRequest
-	124, // 315: ondewo.nlu.Sessions.ListOriginIdsOfAllSessions:input_type -> ondewo.nlu.ListOriginIdsOfAllSessionsRequest
-	126, // 316: ondewo.nlu.Sessions.AddSessionLabels:input_type -> ondewo.nlu.AddSessionLabelsRequest
-	127, // 317: ondewo.nlu.Sessions.DeleteSessionLabels:input_type -> ondewo.nlu.DeleteSessionLabelsRequest
-	128, // 318: ondewo.nlu.Sessions.AddSessionComment:input_type -> ondewo.nlu.AddSessionCommentRequest
-	129, // 319: ondewo.nlu.Sessions.DeleteSessionComments:input_type -> ondewo.nlu.DeleteSessionCommentsRequest
-	130, // 320: ondewo.nlu.Sessions.UpdateSessionComments:input_type -> ondewo.nlu.UpdateSessionCommentsRequest
-	131, // 321: ondewo.nlu.Sessions.ListSessionComments:input_type -> ondewo.nlu.ListSessionCommentsRequest
-	132, // 322: ondewo.nlu.Sessions.ListSessionCommentsOfAllSessions:input_type -> ondewo.nlu.ListSessionCommentsOfAllSessionsRequest
-	135, // 323: ondewo.nlu.Sessions.AddSessionFeedback:input_type -> ondewo.nlu.AddSessionFeedbackRequest
-	136, // 324: ondewo.nlu.Sessions.AddSessionStepFeedback:input_type -> ondewo.nlu.AddSessionStepFeedbackRequest
-	137, // 325: ondewo.nlu.Sessions.GetSessionFeedback:input_type -> ondewo.nlu.GetSessionFeedbackRequest
-	138, // 326: ondewo.nlu.Sessions.UpdateSessionFeedback:input_type -> ondewo.nlu.UpdateSessionFeedbackRequest
-	139, // 327: ondewo.nlu.Sessions.DeleteSessionFeedback:input_type -> ondewo.nlu.DeleteSessionFeedbackRequest
-	140, // 328: ondewo.nlu.Sessions.ListSessionFeedback:input_type -> ondewo.nlu.ListSessionFeedbackRequest
-	141, // 329: ondewo.nlu.Sessions.ListSessionFeedbackOfAllSessions:input_type -> ondewo.nlu.ListSessionFeedbackOfAllSessionsRequest
-	146, // 330: ondewo.nlu.Sessions.GetFeedbackStatistics:input_type -> ondewo.nlu.GetFeedbackStatisticsRequest
-	149, // 331: ondewo.nlu.Sessions.GetFeedbackStatisticsTimeSeries:input_type -> ondewo.nlu.GetFeedbackStatisticsTimeSeriesRequest
-	151, // 332: ondewo.nlu.Sessions.ListSessionReviews:input_type -> ondewo.nlu.ListSessionReviewsRequest
-	153, // 333: ondewo.nlu.Sessions.GetSessionReview:input_type -> ondewo.nlu.GetSessionReviewRequest
-	154, // 334: ondewo.nlu.Sessions.GetLatestSessionReview:input_type -> ondewo.nlu.GetLatestSessionReviewRequest
-	93,  // 335: ondewo.nlu.Sessions.CreateSessionReview:input_type -> ondewo.nlu.CreateSessionReviewRequest
-	160, // 336: ondewo.nlu.Sessions.GetAudioFiles:input_type -> ondewo.nlu.GetAudioFilesRequest
-	162, // 337: ondewo.nlu.Sessions.AddAudioFiles:input_type -> ondewo.nlu.AddAudioFilesRequest
-	164, // 338: ondewo.nlu.Sessions.DeleteAudioFiles:input_type -> ondewo.nlu.DeleteAudioFilesRequest
-	168, // 339: ondewo.nlu.Sessions.GetAudioFileOfSession:input_type -> ondewo.nlu.GetAudioFileOfSessionRequest
-	166, // 340: ondewo.nlu.Sessions.ListAudioFiles:input_type -> ondewo.nlu.ListAudioFilesRequest
-	24,  // 341: ondewo.nlu.Sessions.DetectIntent:output_type -> ondewo.nlu.DetectIntentResponse
-	61,  // 342: ondewo.nlu.Sessions.StreamingDetectIntent:output_type -> ondewo.nlu.StreamingDetectIntentResponse
-	69,  // 343: ondewo.nlu.Sessions.InterruptTurn:output_type -> ondewo.nlu.InterruptTurnResponse
-	72,  // 344: ondewo.nlu.Sessions.PrepareWarmTransferIntro:output_type -> ondewo.nlu.PrepareWarmTransferIntroResponse
-	74,  // 345: ondewo.nlu.Sessions.GetWarmTransferIntroOutcome:output_type -> ondewo.nlu.WarmTransferIntroOutcome
-	89,  // 346: ondewo.nlu.Sessions.ListSessions:output_type -> ondewo.nlu.ListSessionsResponse
-	79,  // 347: ondewo.nlu.Sessions.GetSession:output_type -> ondewo.nlu.Session
-	79,  // 348: ondewo.nlu.Sessions.CreateSession:output_type -> ondewo.nlu.Session
-	80,  // 349: ondewo.nlu.Sessions.CreateSessionStep:output_type -> ondewo.nlu.SessionStep
-	80,  // 350: ondewo.nlu.Sessions.GetSessionStep:output_type -> ondewo.nlu.SessionStep
-	80,  // 351: ondewo.nlu.Sessions.UpdateSessionStep:output_type -> ondewo.nlu.SessionStep
-	185, // 352: ondewo.nlu.Sessions.DeleteSessionStep:output_type -> google.protobuf.Empty
-	185, // 353: ondewo.nlu.Sessions.DeleteSession:output_type -> google.protobuf.Empty
-	99,  // 354: ondewo.nlu.Sessions.ListSessionLabels:output_type -> ondewo.nlu.ListSessionLabelsResponse
-	99,  // 355: ondewo.nlu.Sessions.ListSessionLabelsOfAllSessions:output_type -> ondewo.nlu.ListSessionLabelsResponse
-	101, // 356: ondewo.nlu.Sessions.ListLanguageCodesOfAllSessions:output_type -> ondewo.nlu.ListLanguageCodesResponse
-	103, // 357: ondewo.nlu.Sessions.ListMatchedIntentsOfAllSessions:output_type -> ondewo.nlu.ListMatchedIntentsResponse
-	105, // 358: ondewo.nlu.Sessions.ListMatchedEntityTypesOfAllSessions:output_type -> ondewo.nlu.ListMatchedEntityTypesResponse
-	107, // 359: ondewo.nlu.Sessions.ListUserIdsOfAllSessions:output_type -> ondewo.nlu.ListUserIdsResponse
-	109, // 360: ondewo.nlu.Sessions.ListIdentifiedUserIdsOfAllSessions:output_type -> ondewo.nlu.ListIdentifiedUserIdsResponse
-	111, // 361: ondewo.nlu.Sessions.ListTagsOfAllSessions:output_type -> ondewo.nlu.ListTagsResponse
-	113, // 362: ondewo.nlu.Sessions.ListInputContextsOfAllSessions:output_type -> ondewo.nlu.ListInputContextsResponse
-	115, // 363: ondewo.nlu.Sessions.ListOutputContextsOfAllSessions:output_type -> ondewo.nlu.ListOutputContextsResponse
-	117, // 364: ondewo.nlu.Sessions.ListPlatformsOfAllSessions:output_type -> ondewo.nlu.ListPlatformsResponse
-	119, // 365: ondewo.nlu.Sessions.ListAccountIdsOfAllSessions:output_type -> ondewo.nlu.ListAccountIdsResponse
-	121, // 366: ondewo.nlu.Sessions.ListPropertyIdsOfAllSessions:output_type -> ondewo.nlu.ListPropertyIdsResponse
-	123, // 367: ondewo.nlu.Sessions.ListDatastreamIdsOfAllSessions:output_type -> ondewo.nlu.ListDatastreamIdsResponse
-	125, // 368: ondewo.nlu.Sessions.ListOriginIdsOfAllSessions:output_type -> ondewo.nlu.ListOriginIdsResponse
-	79,  // 369: ondewo.nlu.Sessions.AddSessionLabels:output_type -> ondewo.nlu.Session
-	79,  // 370: ondewo.nlu.Sessions.DeleteSessionLabels:output_type -> ondewo.nlu.Session
-	182, // 371: ondewo.nlu.Sessions.AddSessionComment:output_type -> ondewo.nlu.Comment
-	79,  // 372: ondewo.nlu.Sessions.DeleteSessionComments:output_type -> ondewo.nlu.Session
-	79,  // 373: ondewo.nlu.Sessions.UpdateSessionComments:output_type -> ondewo.nlu.Session
-	133, // 374: ondewo.nlu.Sessions.ListSessionComments:output_type -> ondewo.nlu.ListSessionCommentsResponse
-	133, // 375: ondewo.nlu.Sessions.ListSessionCommentsOfAllSessions:output_type -> ondewo.nlu.ListSessionCommentsResponse
-	134, // 376: ondewo.nlu.Sessions.AddSessionFeedback:output_type -> ondewo.nlu.SessionFeedback
-	134, // 377: ondewo.nlu.Sessions.AddSessionStepFeedback:output_type -> ondewo.nlu.SessionFeedback
-	134, // 378: ondewo.nlu.Sessions.GetSessionFeedback:output_type -> ondewo.nlu.SessionFeedback
-	134, // 379: ondewo.nlu.Sessions.UpdateSessionFeedback:output_type -> ondewo.nlu.SessionFeedback
-	185, // 380: ondewo.nlu.Sessions.DeleteSessionFeedback:output_type -> google.protobuf.Empty
-	142, // 381: ondewo.nlu.Sessions.ListSessionFeedback:output_type -> ondewo.nlu.ListSessionFeedbackResponse
-	142, // 382: ondewo.nlu.Sessions.ListSessionFeedbackOfAllSessions:output_type -> ondewo.nlu.ListSessionFeedbackResponse
-	147, // 383: ondewo.nlu.Sessions.GetFeedbackStatistics:output_type -> ondewo.nlu.GetFeedbackStatisticsResponse
-	150, // 384: ondewo.nlu.Sessions.GetFeedbackStatisticsTimeSeries:output_type -> ondewo.nlu.GetFeedbackStatisticsTimeSeriesResponse
-	152, // 385: ondewo.nlu.Sessions.ListSessionReviews:output_type -> ondewo.nlu.ListSessionReviewsResponse
-	94,  // 386: ondewo.nlu.Sessions.GetSessionReview:output_type -> ondewo.nlu.SessionReview
-	94,  // 387: ondewo.nlu.Sessions.GetLatestSessionReview:output_type -> ondewo.nlu.SessionReview
-	94,  // 388: ondewo.nlu.Sessions.CreateSessionReview:output_type -> ondewo.nlu.SessionReview
-	161, // 389: ondewo.nlu.Sessions.GetAudioFiles:output_type -> ondewo.nlu.GetAudioFilesResponse
-	163, // 390: ondewo.nlu.Sessions.AddAudioFiles:output_type -> ondewo.nlu.AddAudioFilesResponse
-	165, // 391: ondewo.nlu.Sessions.DeleteAudioFiles:output_type -> ondewo.nlu.DeleteAudioFilesResponse
-	158, // 392: ondewo.nlu.Sessions.GetAudioFileOfSession:output_type -> ondewo.nlu.AudioFileResource
-	167, // 393: ondewo.nlu.Sessions.ListAudioFiles:output_type -> ondewo.nlu.ListAudioFilesResponse
-	341, // [341:394] is the sub-list for method output_type
-	288, // [288:341] is the sub-list for method input_type
-	288, // [288:288] is the sub-list for extension type_name
-	288, // [288:288] is the sub-list for extension extendee
-	0,   // [0:288] is the sub-list for field type_name
+	175, // 131: ondewo.nlu.EventInput.parameters:type_name -> google.protobuf.Struct
+	81,  // 132: ondewo.nlu.Session.session_steps:type_name -> ondewo.nlu.SessionStep
+	90,  // 133: ondewo.nlu.Session.session_info:type_name -> ondewo.nlu.SessionInfo
+	177, // 134: ondewo.nlu.Session.created_at:type_name -> google.protobuf.Timestamp
+	177, // 135: ondewo.nlu.Session.modified_at:type_name -> google.protobuf.Timestamp
+	24,  // 136: ondewo.nlu.SessionStep.detect_intent_request:type_name -> ondewo.nlu.DetectIntentRequest
+	25,  // 137: ondewo.nlu.SessionStep.detect_intent_response:type_name -> ondewo.nlu.DetectIntentResponse
+	174, // 138: ondewo.nlu.SessionStep.contexts:type_name -> ondewo.nlu.Context
+	177, // 139: ondewo.nlu.SessionStep.timestamp:type_name -> google.protobuf.Timestamp
+	177, // 140: ondewo.nlu.SessionStep.created_at:type_name -> google.protobuf.Timestamp
+	177, // 141: ondewo.nlu.SessionStep.modified_at:type_name -> google.protobuf.Timestamp
+	160, // 142: ondewo.nlu.SessionStep.audio_file_resources:type_name -> ondewo.nlu.AudioFileResource
+	49,  // 143: ondewo.nlu.SessionStep.llm_telemetry_report:type_name -> ondewo.nlu.LlmTelemetryReport
+	82,  // 144: ondewo.nlu.SessionStep.interruption:type_name -> ondewo.nlu.SessionStepInterruption
+	13,  // 145: ondewo.nlu.SessionStepInterruption.phase:type_name -> ondewo.nlu.SessionStepInterruptionPhase
+	4,   // 146: ondewo.nlu.SessionStepInterruption.turn_interruption_reason:type_name -> ondewo.nlu.TurnInterruptionReason
+	6,   // 147: ondewo.nlu.SessionStepInterruption.heard_text_precision:type_name -> ondewo.nlu.HeardTextPrecision
+	182, // 148: ondewo.nlu.GetSessionStepRequest.field_mask:type_name -> google.protobuf.FieldMask
+	81,  // 149: ondewo.nlu.UpdateSessionStepRequest.session_step:type_name -> ondewo.nlu.SessionStep
+	182, // 150: ondewo.nlu.UpdateSessionStepRequest.update_mask:type_name -> google.protobuf.FieldMask
+	182, // 151: ondewo.nlu.UpdateSessionStepRequest.field_mask:type_name -> google.protobuf.FieldMask
+	81,  // 152: ondewo.nlu.CreateSessionStepRequest.session_step:type_name -> ondewo.nlu.SessionStep
+	182, // 153: ondewo.nlu.CreateSessionStepRequest.field_mask:type_name -> google.protobuf.FieldMask
+	22,  // 154: ondewo.nlu.ListSessionsRequest.session_view:type_name -> ondewo.nlu.Session.View
+	89,  // 155: ondewo.nlu.ListSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
+	182, // 156: ondewo.nlu.ListSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
+	14,  // 157: ondewo.nlu.ContextFilter.operator:type_name -> ondewo.nlu.ComparisonOperator
+	181, // 158: ondewo.nlu.SessionFilter.matched_intents:type_name -> ondewo.nlu.Intent
+	183, // 159: ondewo.nlu.SessionFilter.matched_entity_types:type_name -> ondewo.nlu.EntityType
+	174, // 160: ondewo.nlu.SessionFilter.input_contexts:type_name -> ondewo.nlu.Context
+	174, // 161: ondewo.nlu.SessionFilter.output_contexts:type_name -> ondewo.nlu.Context
+	176, // 162: ondewo.nlu.SessionFilter.platforms:type_name -> ondewo.nlu.Intent.Message.Platform
+	181, // 163: ondewo.nlu.SessionInfo.matched_intents:type_name -> ondewo.nlu.Intent
+	183, // 164: ondewo.nlu.SessionInfo.matched_entity_types:type_name -> ondewo.nlu.EntityType
+	171, // 165: ondewo.nlu.SessionInfo.input_context_steps:type_name -> ondewo.nlu.SessionInfo.ContextSteps
+	171, // 166: ondewo.nlu.SessionInfo.output_context_steps:type_name -> ondewo.nlu.SessionInfo.ContextSteps
+	176, // 167: ondewo.nlu.SessionInfo.platforms:type_name -> ondewo.nlu.Intent.Message.Platform
+	184, // 168: ondewo.nlu.SessionInfo.parent_comment:type_name -> ondewo.nlu.Comment
+	80,  // 169: ondewo.nlu.ListSessionsResponse.sessions:type_name -> ondewo.nlu.Session
+	22,  // 170: ondewo.nlu.GetSessionRequest.session_view:type_name -> ondewo.nlu.Session.View
+	182, // 171: ondewo.nlu.GetSessionRequest.field_mask:type_name -> google.protobuf.FieldMask
+	174, // 172: ondewo.nlu.CreateSessionRequest.contexts:type_name -> ondewo.nlu.Context
+	96,  // 173: ondewo.nlu.CreateSessionReviewRequest.session_review:type_name -> ondewo.nlu.SessionReview
+	23,  // 174: ondewo.nlu.CreateSessionReviewRequest.session_review_view:type_name -> ondewo.nlu.SessionReview.View
+	97,  // 175: ondewo.nlu.SessionReview.session_review_steps:type_name -> ondewo.nlu.SessionReviewStep
+	177, // 176: ondewo.nlu.SessionReview.created_at:type_name -> google.protobuf.Timestamp
+	177, // 177: ondewo.nlu.SessionReview.modified_at:type_name -> google.protobuf.Timestamp
+	185, // 178: ondewo.nlu.SessionReviewStep.annotated_usersays:type_name -> ondewo.nlu.Intent.TrainingPhrase
+	98,  // 179: ondewo.nlu.SessionReviewStep.detected_intents:type_name -> ondewo.nlu.DetectedIntent
+	174, // 180: ondewo.nlu.SessionReviewStep.contexts:type_name -> ondewo.nlu.Context
+	174, // 181: ondewo.nlu.SessionReviewStep.contexts_out:type_name -> ondewo.nlu.Context
+	176, // 182: ondewo.nlu.SessionReviewStep.platforms:type_name -> ondewo.nlu.Intent.Message.Platform
+	177, // 183: ondewo.nlu.SessionReviewStep.timestamp:type_name -> google.protobuf.Timestamp
+	177, // 184: ondewo.nlu.SessionReviewStep.created_at:type_name -> google.protobuf.Timestamp
+	177, // 185: ondewo.nlu.SessionReviewStep.modified_at:type_name -> google.protobuf.Timestamp
+	160, // 186: ondewo.nlu.SessionReviewStep.audio_file_resources:type_name -> ondewo.nlu.AudioFileResource
+	181, // 187: ondewo.nlu.DetectedIntent.intent:type_name -> ondewo.nlu.Intent
+	180, // 188: ondewo.nlu.DetectedIntent.fulfillment_messages:type_name -> ondewo.nlu.Intent.Message
+	89,  // 189: ondewo.nlu.ListSessionLabelsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
+	182, // 190: ondewo.nlu.ListSessionLabelsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
+	89,  // 191: ondewo.nlu.ListLanguageCodesOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
+	182, // 192: ondewo.nlu.ListLanguageCodesOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
+	89,  // 193: ondewo.nlu.ListMatchedIntentsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
+	182, // 194: ondewo.nlu.ListMatchedIntentsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
+	89,  // 195: ondewo.nlu.ListMatchedEntityTypesOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
+	182, // 196: ondewo.nlu.ListMatchedEntityTypesOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
+	89,  // 197: ondewo.nlu.ListUserIdsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
+	182, // 198: ondewo.nlu.ListUserIdsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
+	89,  // 199: ondewo.nlu.ListIdentifiedUserIdsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
+	182, // 200: ondewo.nlu.ListIdentifiedUserIdsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
+	89,  // 201: ondewo.nlu.ListTagsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
+	182, // 202: ondewo.nlu.ListTagsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
+	89,  // 203: ondewo.nlu.ListInputContextsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
+	182, // 204: ondewo.nlu.ListInputContextsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
+	89,  // 205: ondewo.nlu.ListOutputContextsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
+	182, // 206: ondewo.nlu.ListOutputContextsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
+	89,  // 207: ondewo.nlu.ListPlatformsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
+	182, // 208: ondewo.nlu.ListPlatformsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
+	89,  // 209: ondewo.nlu.ListAccountIdsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
+	182, // 210: ondewo.nlu.ListAccountIdsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
+	89,  // 211: ondewo.nlu.ListPropertyIdsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
+	89,  // 212: ondewo.nlu.ListDatastreamIdsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
+	89,  // 213: ondewo.nlu.ListOriginIdsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
+	182, // 214: ondewo.nlu.ListOriginIdsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
+	184, // 215: ondewo.nlu.AddSessionCommentRequest.comment:type_name -> ondewo.nlu.Comment
+	184, // 216: ondewo.nlu.UpdateSessionCommentsRequest.comment:type_name -> ondewo.nlu.Comment
+	182, // 217: ondewo.nlu.ListSessionCommentsRequest.field_mask:type_name -> google.protobuf.FieldMask
+	89,  // 218: ondewo.nlu.ListSessionCommentsOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
+	182, // 219: ondewo.nlu.ListSessionCommentsOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
+	184, // 220: ondewo.nlu.ListSessionCommentsResponse.comment:type_name -> ondewo.nlu.Comment
+	15,  // 221: ondewo.nlu.SessionFeedback.rating:type_name -> ondewo.nlu.FeedbackRating
+	16,  // 222: ondewo.nlu.SessionFeedback.author_type:type_name -> ondewo.nlu.FeedbackAuthorType
+	175, // 223: ondewo.nlu.SessionFeedback.raw:type_name -> google.protobuf.Struct
+	177, // 224: ondewo.nlu.SessionFeedback.created_at:type_name -> google.protobuf.Timestamp
+	177, // 225: ondewo.nlu.SessionFeedback.modified_at:type_name -> google.protobuf.Timestamp
+	136, // 226: ondewo.nlu.AddSessionFeedbackRequest.feedback:type_name -> ondewo.nlu.SessionFeedback
+	136, // 227: ondewo.nlu.AddSessionStepFeedbackRequest.feedback:type_name -> ondewo.nlu.SessionFeedback
+	182, // 228: ondewo.nlu.GetSessionFeedbackRequest.field_mask:type_name -> google.protobuf.FieldMask
+	136, // 229: ondewo.nlu.UpdateSessionFeedbackRequest.feedback:type_name -> ondewo.nlu.SessionFeedback
+	182, // 230: ondewo.nlu.UpdateSessionFeedbackRequest.update_mask:type_name -> google.protobuf.FieldMask
+	182, // 231: ondewo.nlu.ListSessionFeedbackRequest.field_mask:type_name -> google.protobuf.FieldMask
+	89,  // 232: ondewo.nlu.ListSessionFeedbackOfAllSessionsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
+	182, // 233: ondewo.nlu.ListSessionFeedbackOfAllSessionsRequest.field_mask:type_name -> google.protobuf.FieldMask
+	145, // 234: ondewo.nlu.ListSessionFeedbackOfAllSessionsRequest.feedback_filter:type_name -> ondewo.nlu.FeedbackFilter
+	136, // 235: ondewo.nlu.ListSessionFeedbackResponse.feedback:type_name -> ondewo.nlu.SessionFeedback
+	15,  // 236: ondewo.nlu.FeedbackFilter.ratings:type_name -> ondewo.nlu.FeedbackRating
+	16,  // 237: ondewo.nlu.FeedbackFilter.author_types:type_name -> ondewo.nlu.FeedbackAuthorType
+	177, // 238: ondewo.nlu.FeedbackFilter.earliest:type_name -> google.protobuf.Timestamp
+	177, // 239: ondewo.nlu.FeedbackFilter.latest:type_name -> google.protobuf.Timestamp
+	17,  // 240: ondewo.nlu.FeedbackFilter.scope:type_name -> ondewo.nlu.FeedbackScope
+	146, // 241: ondewo.nlu.FeedbackStatistics.by_language:type_name -> ondewo.nlu.FeedbackBreakdownBucket
+	146, // 242: ondewo.nlu.FeedbackStatistics.by_intent:type_name -> ondewo.nlu.FeedbackBreakdownBucket
+	146, // 243: ondewo.nlu.FeedbackStatistics.by_author_type:type_name -> ondewo.nlu.FeedbackBreakdownBucket
+	146, // 244: ondewo.nlu.FeedbackStatistics.by_origin:type_name -> ondewo.nlu.FeedbackBreakdownBucket
+	146, // 245: ondewo.nlu.FeedbackStatistics.by_criterion:type_name -> ondewo.nlu.FeedbackBreakdownBucket
+	89,  // 246: ondewo.nlu.GetFeedbackStatisticsRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
+	182, // 247: ondewo.nlu.GetFeedbackStatisticsRequest.field_mask:type_name -> google.protobuf.FieldMask
+	145, // 248: ondewo.nlu.GetFeedbackStatisticsRequest.feedback_filter:type_name -> ondewo.nlu.FeedbackFilter
+	147, // 249: ondewo.nlu.GetFeedbackStatisticsResponse.statistics:type_name -> ondewo.nlu.FeedbackStatistics
+	177, // 250: ondewo.nlu.FeedbackTimeSeriesBucket.bucket_start:type_name -> google.protobuf.Timestamp
+	177, // 251: ondewo.nlu.FeedbackTimeSeriesBucket.bucket_end:type_name -> google.protobuf.Timestamp
+	89,  // 252: ondewo.nlu.GetFeedbackStatisticsTimeSeriesRequest.session_filter:type_name -> ondewo.nlu.SessionFilter
+	182, // 253: ondewo.nlu.GetFeedbackStatisticsTimeSeriesRequest.field_mask:type_name -> google.protobuf.FieldMask
+	145, // 254: ondewo.nlu.GetFeedbackStatisticsTimeSeriesRequest.feedback_filter:type_name -> ondewo.nlu.FeedbackFilter
+	18,  // 255: ondewo.nlu.GetFeedbackStatisticsTimeSeriesRequest.granularity:type_name -> ondewo.nlu.FeedbackTimeGranularity
+	177, // 256: ondewo.nlu.GetFeedbackStatisticsTimeSeriesRequest.start:type_name -> google.protobuf.Timestamp
+	177, // 257: ondewo.nlu.GetFeedbackStatisticsTimeSeriesRequest.end:type_name -> google.protobuf.Timestamp
+	150, // 258: ondewo.nlu.GetFeedbackStatisticsTimeSeriesResponse.buckets:type_name -> ondewo.nlu.FeedbackTimeSeriesBucket
+	23,  // 259: ondewo.nlu.ListSessionReviewsRequest.session_review_view:type_name -> ondewo.nlu.SessionReview.View
+	96,  // 260: ondewo.nlu.ListSessionReviewsResponse.session_reviews:type_name -> ondewo.nlu.SessionReview
+	23,  // 261: ondewo.nlu.GetSessionReviewRequest.session_review_view:type_name -> ondewo.nlu.SessionReview.View
+	182, // 262: ondewo.nlu.GetSessionReviewRequest.field_mask:type_name -> google.protobuf.FieldMask
+	23,  // 263: ondewo.nlu.GetLatestSessionReviewRequest.session_review_view:type_name -> ondewo.nlu.SessionReview.View
+	182, // 264: ondewo.nlu.GetLatestSessionReviewRequest.field_mask:type_name -> google.protobuf.FieldMask
+	158, // 265: ondewo.nlu.FileResource.document_file_resource:type_name -> ondewo.nlu.DocumentFileResource
+	160, // 266: ondewo.nlu.FileResource.audio_file_resource:type_name -> ondewo.nlu.AudioFileResource
+	159, // 267: ondewo.nlu.FileResource.image_file_resource:type_name -> ondewo.nlu.ImageFileResource
+	161, // 268: ondewo.nlu.FileResource.video_file_resource:type_name -> ondewo.nlu.VideoFileResource
+	177, // 269: ondewo.nlu.DocumentFileResource.created_at:type_name -> google.protobuf.Timestamp
+	177, // 270: ondewo.nlu.DocumentFileResource.modified_at:type_name -> google.protobuf.Timestamp
+	177, // 271: ondewo.nlu.ImageFileResource.created_at:type_name -> google.protobuf.Timestamp
+	177, // 272: ondewo.nlu.ImageFileResource.modified_at:type_name -> google.protobuf.Timestamp
+	20,  // 273: ondewo.nlu.AudioFileResource.audio_file_resource_type:type_name -> ondewo.nlu.AudioFileResourceType
+	27,  // 274: ondewo.nlu.AudioFileResource.transcriptions:type_name -> ondewo.nlu.S2tTranscription
+	177, // 275: ondewo.nlu.AudioFileResource.created_at:type_name -> google.protobuf.Timestamp
+	177, // 276: ondewo.nlu.AudioFileResource.modified_at:type_name -> google.protobuf.Timestamp
+	177, // 277: ondewo.nlu.VideoFileResource.created_at:type_name -> google.protobuf.Timestamp
+	177, // 278: ondewo.nlu.VideoFileResource.modified_at:type_name -> google.protobuf.Timestamp
+	19,  // 279: ondewo.nlu.GetAudioFilesRequest.resource_view:type_name -> ondewo.nlu.ResourceView
+	186, // 280: ondewo.nlu.GetAudioFilesRequest.sorting_mode:type_name -> ondewo.nlu.SortingMode
+	182, // 281: ondewo.nlu.GetAudioFilesRequest.field_mask:type_name -> google.protobuf.FieldMask
+	160, // 282: ondewo.nlu.GetAudioFilesResponse.audio_files:type_name -> ondewo.nlu.AudioFileResource
+	160, // 283: ondewo.nlu.AddAudioFilesRequest.audio_file_resources:type_name -> ondewo.nlu.AudioFileResource
+	160, // 284: ondewo.nlu.AddAudioFilesResponse.audio_file_resources:type_name -> ondewo.nlu.AudioFileResource
+	19,  // 285: ondewo.nlu.ListAudioFilesRequest.resource_view:type_name -> ondewo.nlu.ResourceView
+	186, // 286: ondewo.nlu.ListAudioFilesRequest.sorting_mode:type_name -> ondewo.nlu.SortingMode
+	182, // 287: ondewo.nlu.ListAudioFilesRequest.field_mask:type_name -> google.protobuf.FieldMask
+	160, // 288: ondewo.nlu.ListAudioFilesResponse.audio_files:type_name -> ondewo.nlu.AudioFileResource
+	19,  // 289: ondewo.nlu.GetAudioFileOfSessionRequest.resource_view:type_name -> ondewo.nlu.ResourceView
+	182, // 290: ondewo.nlu.GetAudioFileOfSessionRequest.field_mask:type_name -> google.protobuf.FieldMask
+	174, // 291: ondewo.nlu.SessionInfo.ContextSteps.contexts:type_name -> ondewo.nlu.Context
+	24,  // 292: ondewo.nlu.Sessions.DetectIntent:input_type -> ondewo.nlu.DetectIntentRequest
+	61,  // 293: ondewo.nlu.Sessions.StreamingDetectIntent:input_type -> ondewo.nlu.StreamingDetectIntentRequest
+	69,  // 294: ondewo.nlu.Sessions.InterruptTurn:input_type -> ondewo.nlu.InterruptTurnRequest
+	72,  // 295: ondewo.nlu.Sessions.PrepareWarmTransferIntro:input_type -> ondewo.nlu.PrepareWarmTransferIntroRequest
+	74,  // 296: ondewo.nlu.Sessions.GetWarmTransferIntroOutcome:input_type -> ondewo.nlu.GetWarmTransferIntroOutcomeRequest
+	87,  // 297: ondewo.nlu.Sessions.ListSessions:input_type -> ondewo.nlu.ListSessionsRequest
+	92,  // 298: ondewo.nlu.Sessions.GetSession:input_type -> ondewo.nlu.GetSessionRequest
+	93,  // 299: ondewo.nlu.Sessions.CreateSession:input_type -> ondewo.nlu.CreateSessionRequest
+	86,  // 300: ondewo.nlu.Sessions.CreateSessionStep:input_type -> ondewo.nlu.CreateSessionStepRequest
+	83,  // 301: ondewo.nlu.Sessions.GetSessionStep:input_type -> ondewo.nlu.GetSessionStepRequest
+	84,  // 302: ondewo.nlu.Sessions.UpdateSessionStep:input_type -> ondewo.nlu.UpdateSessionStepRequest
+	85,  // 303: ondewo.nlu.Sessions.DeleteSessionStep:input_type -> ondewo.nlu.DeleteSessionStepRequest
+	94,  // 304: ondewo.nlu.Sessions.DeleteSession:input_type -> ondewo.nlu.DeleteSessionRequest
+	99,  // 305: ondewo.nlu.Sessions.ListSessionLabels:input_type -> ondewo.nlu.ListSessionLabelsRequest
+	100, // 306: ondewo.nlu.Sessions.ListSessionLabelsOfAllSessions:input_type -> ondewo.nlu.ListSessionLabelsOfAllSessionsRequest
+	102, // 307: ondewo.nlu.Sessions.ListLanguageCodesOfAllSessions:input_type -> ondewo.nlu.ListLanguageCodesOfAllSessionsRequest
+	104, // 308: ondewo.nlu.Sessions.ListMatchedIntentsOfAllSessions:input_type -> ondewo.nlu.ListMatchedIntentsOfAllSessionsRequest
+	106, // 309: ondewo.nlu.Sessions.ListMatchedEntityTypesOfAllSessions:input_type -> ondewo.nlu.ListMatchedEntityTypesOfAllSessionsRequest
+	108, // 310: ondewo.nlu.Sessions.ListUserIdsOfAllSessions:input_type -> ondewo.nlu.ListUserIdsOfAllSessionsRequest
+	110, // 311: ondewo.nlu.Sessions.ListIdentifiedUserIdsOfAllSessions:input_type -> ondewo.nlu.ListIdentifiedUserIdsOfAllSessionsRequest
+	112, // 312: ondewo.nlu.Sessions.ListTagsOfAllSessions:input_type -> ondewo.nlu.ListTagsOfAllSessionsRequest
+	114, // 313: ondewo.nlu.Sessions.ListInputContextsOfAllSessions:input_type -> ondewo.nlu.ListInputContextsOfAllSessionsRequest
+	116, // 314: ondewo.nlu.Sessions.ListOutputContextsOfAllSessions:input_type -> ondewo.nlu.ListOutputContextsOfAllSessionsRequest
+	118, // 315: ondewo.nlu.Sessions.ListPlatformsOfAllSessions:input_type -> ondewo.nlu.ListPlatformsOfAllSessionsRequest
+	120, // 316: ondewo.nlu.Sessions.ListAccountIdsOfAllSessions:input_type -> ondewo.nlu.ListAccountIdsOfAllSessionsRequest
+	122, // 317: ondewo.nlu.Sessions.ListPropertyIdsOfAllSessions:input_type -> ondewo.nlu.ListPropertyIdsOfAllSessionsRequest
+	124, // 318: ondewo.nlu.Sessions.ListDatastreamIdsOfAllSessions:input_type -> ondewo.nlu.ListDatastreamIdsOfAllSessionsRequest
+	126, // 319: ondewo.nlu.Sessions.ListOriginIdsOfAllSessions:input_type -> ondewo.nlu.ListOriginIdsOfAllSessionsRequest
+	128, // 320: ondewo.nlu.Sessions.AddSessionLabels:input_type -> ondewo.nlu.AddSessionLabelsRequest
+	129, // 321: ondewo.nlu.Sessions.DeleteSessionLabels:input_type -> ondewo.nlu.DeleteSessionLabelsRequest
+	130, // 322: ondewo.nlu.Sessions.AddSessionComment:input_type -> ondewo.nlu.AddSessionCommentRequest
+	131, // 323: ondewo.nlu.Sessions.DeleteSessionComments:input_type -> ondewo.nlu.DeleteSessionCommentsRequest
+	132, // 324: ondewo.nlu.Sessions.UpdateSessionComments:input_type -> ondewo.nlu.UpdateSessionCommentsRequest
+	133, // 325: ondewo.nlu.Sessions.ListSessionComments:input_type -> ondewo.nlu.ListSessionCommentsRequest
+	134, // 326: ondewo.nlu.Sessions.ListSessionCommentsOfAllSessions:input_type -> ondewo.nlu.ListSessionCommentsOfAllSessionsRequest
+	137, // 327: ondewo.nlu.Sessions.AddSessionFeedback:input_type -> ondewo.nlu.AddSessionFeedbackRequest
+	138, // 328: ondewo.nlu.Sessions.AddSessionStepFeedback:input_type -> ondewo.nlu.AddSessionStepFeedbackRequest
+	139, // 329: ondewo.nlu.Sessions.GetSessionFeedback:input_type -> ondewo.nlu.GetSessionFeedbackRequest
+	140, // 330: ondewo.nlu.Sessions.UpdateSessionFeedback:input_type -> ondewo.nlu.UpdateSessionFeedbackRequest
+	141, // 331: ondewo.nlu.Sessions.DeleteSessionFeedback:input_type -> ondewo.nlu.DeleteSessionFeedbackRequest
+	142, // 332: ondewo.nlu.Sessions.ListSessionFeedback:input_type -> ondewo.nlu.ListSessionFeedbackRequest
+	143, // 333: ondewo.nlu.Sessions.ListSessionFeedbackOfAllSessions:input_type -> ondewo.nlu.ListSessionFeedbackOfAllSessionsRequest
+	148, // 334: ondewo.nlu.Sessions.GetFeedbackStatistics:input_type -> ondewo.nlu.GetFeedbackStatisticsRequest
+	151, // 335: ondewo.nlu.Sessions.GetFeedbackStatisticsTimeSeries:input_type -> ondewo.nlu.GetFeedbackStatisticsTimeSeriesRequest
+	153, // 336: ondewo.nlu.Sessions.ListSessionReviews:input_type -> ondewo.nlu.ListSessionReviewsRequest
+	155, // 337: ondewo.nlu.Sessions.GetSessionReview:input_type -> ondewo.nlu.GetSessionReviewRequest
+	156, // 338: ondewo.nlu.Sessions.GetLatestSessionReview:input_type -> ondewo.nlu.GetLatestSessionReviewRequest
+	95,  // 339: ondewo.nlu.Sessions.CreateSessionReview:input_type -> ondewo.nlu.CreateSessionReviewRequest
+	162, // 340: ondewo.nlu.Sessions.GetAudioFiles:input_type -> ondewo.nlu.GetAudioFilesRequest
+	164, // 341: ondewo.nlu.Sessions.AddAudioFiles:input_type -> ondewo.nlu.AddAudioFilesRequest
+	166, // 342: ondewo.nlu.Sessions.DeleteAudioFiles:input_type -> ondewo.nlu.DeleteAudioFilesRequest
+	170, // 343: ondewo.nlu.Sessions.GetAudioFileOfSession:input_type -> ondewo.nlu.GetAudioFileOfSessionRequest
+	168, // 344: ondewo.nlu.Sessions.ListAudioFiles:input_type -> ondewo.nlu.ListAudioFilesRequest
+	25,  // 345: ondewo.nlu.Sessions.DetectIntent:output_type -> ondewo.nlu.DetectIntentResponse
+	62,  // 346: ondewo.nlu.Sessions.StreamingDetectIntent:output_type -> ondewo.nlu.StreamingDetectIntentResponse
+	70,  // 347: ondewo.nlu.Sessions.InterruptTurn:output_type -> ondewo.nlu.InterruptTurnResponse
+	73,  // 348: ondewo.nlu.Sessions.PrepareWarmTransferIntro:output_type -> ondewo.nlu.PrepareWarmTransferIntroResponse
+	75,  // 349: ondewo.nlu.Sessions.GetWarmTransferIntroOutcome:output_type -> ondewo.nlu.WarmTransferIntroOutcome
+	91,  // 350: ondewo.nlu.Sessions.ListSessions:output_type -> ondewo.nlu.ListSessionsResponse
+	80,  // 351: ondewo.nlu.Sessions.GetSession:output_type -> ondewo.nlu.Session
+	80,  // 352: ondewo.nlu.Sessions.CreateSession:output_type -> ondewo.nlu.Session
+	81,  // 353: ondewo.nlu.Sessions.CreateSessionStep:output_type -> ondewo.nlu.SessionStep
+	81,  // 354: ondewo.nlu.Sessions.GetSessionStep:output_type -> ondewo.nlu.SessionStep
+	81,  // 355: ondewo.nlu.Sessions.UpdateSessionStep:output_type -> ondewo.nlu.SessionStep
+	187, // 356: ondewo.nlu.Sessions.DeleteSessionStep:output_type -> google.protobuf.Empty
+	187, // 357: ondewo.nlu.Sessions.DeleteSession:output_type -> google.protobuf.Empty
+	101, // 358: ondewo.nlu.Sessions.ListSessionLabels:output_type -> ondewo.nlu.ListSessionLabelsResponse
+	101, // 359: ondewo.nlu.Sessions.ListSessionLabelsOfAllSessions:output_type -> ondewo.nlu.ListSessionLabelsResponse
+	103, // 360: ondewo.nlu.Sessions.ListLanguageCodesOfAllSessions:output_type -> ondewo.nlu.ListLanguageCodesResponse
+	105, // 361: ondewo.nlu.Sessions.ListMatchedIntentsOfAllSessions:output_type -> ondewo.nlu.ListMatchedIntentsResponse
+	107, // 362: ondewo.nlu.Sessions.ListMatchedEntityTypesOfAllSessions:output_type -> ondewo.nlu.ListMatchedEntityTypesResponse
+	109, // 363: ondewo.nlu.Sessions.ListUserIdsOfAllSessions:output_type -> ondewo.nlu.ListUserIdsResponse
+	111, // 364: ondewo.nlu.Sessions.ListIdentifiedUserIdsOfAllSessions:output_type -> ondewo.nlu.ListIdentifiedUserIdsResponse
+	113, // 365: ondewo.nlu.Sessions.ListTagsOfAllSessions:output_type -> ondewo.nlu.ListTagsResponse
+	115, // 366: ondewo.nlu.Sessions.ListInputContextsOfAllSessions:output_type -> ondewo.nlu.ListInputContextsResponse
+	117, // 367: ondewo.nlu.Sessions.ListOutputContextsOfAllSessions:output_type -> ondewo.nlu.ListOutputContextsResponse
+	119, // 368: ondewo.nlu.Sessions.ListPlatformsOfAllSessions:output_type -> ondewo.nlu.ListPlatformsResponse
+	121, // 369: ondewo.nlu.Sessions.ListAccountIdsOfAllSessions:output_type -> ondewo.nlu.ListAccountIdsResponse
+	123, // 370: ondewo.nlu.Sessions.ListPropertyIdsOfAllSessions:output_type -> ondewo.nlu.ListPropertyIdsResponse
+	125, // 371: ondewo.nlu.Sessions.ListDatastreamIdsOfAllSessions:output_type -> ondewo.nlu.ListDatastreamIdsResponse
+	127, // 372: ondewo.nlu.Sessions.ListOriginIdsOfAllSessions:output_type -> ondewo.nlu.ListOriginIdsResponse
+	80,  // 373: ondewo.nlu.Sessions.AddSessionLabels:output_type -> ondewo.nlu.Session
+	80,  // 374: ondewo.nlu.Sessions.DeleteSessionLabels:output_type -> ondewo.nlu.Session
+	184, // 375: ondewo.nlu.Sessions.AddSessionComment:output_type -> ondewo.nlu.Comment
+	80,  // 376: ondewo.nlu.Sessions.DeleteSessionComments:output_type -> ondewo.nlu.Session
+	80,  // 377: ondewo.nlu.Sessions.UpdateSessionComments:output_type -> ondewo.nlu.Session
+	135, // 378: ondewo.nlu.Sessions.ListSessionComments:output_type -> ondewo.nlu.ListSessionCommentsResponse
+	135, // 379: ondewo.nlu.Sessions.ListSessionCommentsOfAllSessions:output_type -> ondewo.nlu.ListSessionCommentsResponse
+	136, // 380: ondewo.nlu.Sessions.AddSessionFeedback:output_type -> ondewo.nlu.SessionFeedback
+	136, // 381: ondewo.nlu.Sessions.AddSessionStepFeedback:output_type -> ondewo.nlu.SessionFeedback
+	136, // 382: ondewo.nlu.Sessions.GetSessionFeedback:output_type -> ondewo.nlu.SessionFeedback
+	136, // 383: ondewo.nlu.Sessions.UpdateSessionFeedback:output_type -> ondewo.nlu.SessionFeedback
+	187, // 384: ondewo.nlu.Sessions.DeleteSessionFeedback:output_type -> google.protobuf.Empty
+	144, // 385: ondewo.nlu.Sessions.ListSessionFeedback:output_type -> ondewo.nlu.ListSessionFeedbackResponse
+	144, // 386: ondewo.nlu.Sessions.ListSessionFeedbackOfAllSessions:output_type -> ondewo.nlu.ListSessionFeedbackResponse
+	149, // 387: ondewo.nlu.Sessions.GetFeedbackStatistics:output_type -> ondewo.nlu.GetFeedbackStatisticsResponse
+	152, // 388: ondewo.nlu.Sessions.GetFeedbackStatisticsTimeSeries:output_type -> ondewo.nlu.GetFeedbackStatisticsTimeSeriesResponse
+	154, // 389: ondewo.nlu.Sessions.ListSessionReviews:output_type -> ondewo.nlu.ListSessionReviewsResponse
+	96,  // 390: ondewo.nlu.Sessions.GetSessionReview:output_type -> ondewo.nlu.SessionReview
+	96,  // 391: ondewo.nlu.Sessions.GetLatestSessionReview:output_type -> ondewo.nlu.SessionReview
+	96,  // 392: ondewo.nlu.Sessions.CreateSessionReview:output_type -> ondewo.nlu.SessionReview
+	163, // 393: ondewo.nlu.Sessions.GetAudioFiles:output_type -> ondewo.nlu.GetAudioFilesResponse
+	165, // 394: ondewo.nlu.Sessions.AddAudioFiles:output_type -> ondewo.nlu.AddAudioFilesResponse
+	167, // 395: ondewo.nlu.Sessions.DeleteAudioFiles:output_type -> ondewo.nlu.DeleteAudioFilesResponse
+	160, // 396: ondewo.nlu.Sessions.GetAudioFileOfSession:output_type -> ondewo.nlu.AudioFileResource
+	169, // 397: ondewo.nlu.Sessions.ListAudioFiles:output_type -> ondewo.nlu.ListAudioFilesResponse
+	345, // [345:398] is the sub-list for method output_type
+	292, // [292:345] is the sub-list for method input_type
+	292, // [292:292] is the sub-list for extension type_name
+	292, // [292:292] is the sub-list for extension extendee
+	0,   // [0:292] is the sub-list for field type_name
 }
 
 func init() { file_ondewo_nlu_session_proto_init() }
@@ -17075,11 +17262,11 @@ func file_ondewo_nlu_session_proto_init() {
 		(*TurnControl_DiscardDraft)(nil),
 	}
 	file_ondewo_nlu_session_proto_msgTypes[47].OneofWrappers = []any{}
-	file_ondewo_nlu_session_proto_msgTypes[108].OneofWrappers = []any{}
 	file_ondewo_nlu_session_proto_msgTypes[109].OneofWrappers = []any{}
-	file_ondewo_nlu_session_proto_msgTypes[111].OneofWrappers = []any{}
-	file_ondewo_nlu_session_proto_msgTypes[120].OneofWrappers = []any{}
-	file_ondewo_nlu_session_proto_msgTypes[132].OneofWrappers = []any{
+	file_ondewo_nlu_session_proto_msgTypes[110].OneofWrappers = []any{}
+	file_ondewo_nlu_session_proto_msgTypes[112].OneofWrappers = []any{}
+	file_ondewo_nlu_session_proto_msgTypes[121].OneofWrappers = []any{}
+	file_ondewo_nlu_session_proto_msgTypes[133].OneofWrappers = []any{
 		(*FileResource_DocumentFileResource)(nil),
 		(*FileResource_AudioFileResource)(nil),
 		(*FileResource_ImageFileResource)(nil),
@@ -17090,8 +17277,8 @@ func file_ondewo_nlu_session_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_ondewo_nlu_session_proto_rawDesc), len(file_ondewo_nlu_session_proto_rawDesc)),
-			NumEnums:      23,
-			NumMessages:   147,
+			NumEnums:      24,
+			NumMessages:   148,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
