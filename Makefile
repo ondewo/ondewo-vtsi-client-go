@@ -149,7 +149,7 @@ GH_REPO_PATH=ondewo/ondewo-vtsi-client-go
 # directory and deleted before the release starts (run_release_with_devops). When the environment
 # variable DEVOPS_ACCOUNT_DIR names an existing directory (the release driver's single clone, an
 # absolute path), that one is read instead and nothing is cloned.
-DEVOPS_ACCOUNT_GIT_URL?=git@bitbucket.org:ondewo/ondewo-devops-accounts.git
+DEVOPS_ACCOUNT_GIT_URL?=git@ssh.bitbucket.org:ondewo/ondewo-devops-accounts.git
 
 # --- gh, pinned
 # The GitHub CLI is the pinned, checksum-verified release binary of the utils image (GH_VERSION in
